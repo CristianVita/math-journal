@@ -49,7 +49,11 @@ import { KINDS as K8B } from './grade8puisor2'
 import { KINDS as K8C } from './grade8puisor3'
 import { KINDS as K8E } from './geometry8e'
 import { KINDS as K8F } from './geometry8f'
+import { KINDS as K8G } from './geometry8g'
 import { KINDS as KFIG, CONTEST as CFIG } from './grade5drawn'
+import { KINDS as K6B1 } from './grade6book1'
+import { KINDS as K6B2 } from './grade6book2'
+import { KINDS as K6B3 } from './grade6book3'
 
 export type Level = 1 | 2 | 3 | 4
 export type Grade = 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
@@ -929,6 +933,12 @@ const expressions: Kind = {
   make: (rng, level) => H.expressions(rng, level as 1 | 2 | 3),
 }
 
+// grade6book3.ts (29 November 2026): the percents and proportions of Mate 2000+ Consolidare, grade VI, chapter 3, added
+// after the forms of these two kinds (they are not made with fromKinds); its ratios join vi-ratios through PUISOR
+function book3(id: string, l: 1 | 2 | 3): Form[] {
+  return K6B3.filter((k) => k.joins === id).flatMap((k) => k.forms[l])
+}
+
 export const GENERATORS: Generator[] = [
   withForms(orderOfOps, { 1: [F.opsParens, F.opsTwoProducts], 2: [F.opsSquare], 3: [F.opsBraces] }),
   withForms(powersV, { 1: [F.powersCompare], 2: [F.powersSameBase], 3: [F.powersLastDigit] }),
@@ -937,8 +947,8 @@ export const GENERATORS: Generator[] = [
   withForms(rectangleV, { 1: [F.squarePerimeterToArea], 2: [F.rectangleArea], 3: [F.samePerimeter] }),
 
   withForms(fractionsVI, { 1: [F.fractionOfNumber], 2: [F.fractionSquare], 3: [F.fractionMixed] }),
-  withForms(percents, { 1: [F.fractionOfNumber], 2: [F.percentWhole], 3: [F.percentTwice] }),
-  withForms(proportions, { 1: [F.proportionCross], 2: [F.proportionInverse], 3: [F.proportionInverseSplit] }),
+  withForms(percents, { 1: [F.fractionOfNumber, ...book3('vi-percent', 1)], 2: [F.percentWhole, ...book3('vi-percent', 2)], 3: [F.percentTwice, ...book3('vi-percent', 3)] }),
+  withForms(proportions, { 1: [F.proportionCross, ...book3('vi-proportion', 1)], 2: [F.proportionInverse, ...book3('vi-proportion', 2)], 3: [F.proportionInverseSplit, ...book3('vi-proportion', 3)] }),
   withForms(integers, { 1: [F.integersAbs], 2: [F.integersEquation], 3: [F.integersSigns] }),
   withForms(anglesVI, { 1: [F.anglesIsosceles], 2: [F.anglesVertical], 3: [F.anglesExterior] }),
 
@@ -1062,7 +1072,10 @@ const DRAWN: GradeKinds = [
   { id: 'v-fraction-figures', label: 'Fracții pe figuri: părți hașurate', topic: 'Algebră', forms: { 1: [], 2: [], 3: [] } },
   { id: 'v-count-figures', label: 'Numărarea figurilor: segmente, unghiuri, triunghiuri, pătrate', topic: 'Geometrie', forms: { 1: [], 2: [], 3: [] } },
 ]
-const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG]
+// K6B1, K6B2, K6B3: grade VI, Mate 2000+ Consolidare, chapters "Mulțimi", "Divizibilitate", "Rapoarte și proporții"
+// (29 November 2026), joined to vi-sets, vi-gcd-lcm and vi-ratios (K6B3 also to vi-percent and vi-proportion, above);
+// the new kind of K6B2 (vi-divisibility) is registered with the grade VI kinds below
+const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG, ...K6B1, ...K6B2.filter((k) => k.joins), ...K6B3]
 export const JOINED = new Set(PUISOR.flatMap((k) => (k.joins ? [k.joins] : [])))
 const joinedForms = (id: string, l: 1 | 2 | 3) => PUISOR.filter((k) => k.joins === id).flatMap((k) => k.forms[l])
 const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
@@ -1073,7 +1086,7 @@ const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
     { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
   )
 })
-GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, K6), ...fromKinds(7, K7))
+GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins)]), ...fromKinds(7, K7))
 // grade V after the Mate 2000+ Consolidare workbook, part I, photographed by the user (13 November 2026);
 // levels by the stars of its sections (Supermate counted as hard)
 GENERATORS.push(...fromKinds(5, KB1), ...fromKinds(5, KB2), ...fromKinds(5, KB3))
@@ -1112,8 +1125,8 @@ GENERATORS.push(
 /** Where each of these forms ended up: its kind, level and number (for the tests of the workbook, `tests8.ts`). */
 export const FORM8 = new Map<Form, { gen: string; level: Level; form: number }>()
 // geometry8e.ts (27 November 2026): what the tests of chapter 5 of the same workbook ask, joined to the geometry kinds;
-// geometry8f.ts (28 November 2026): the same for chapter 6
-for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F]) {
+// geometry8f.ts (28 November 2026): the same for chapter 6; geometry8g.ts (28 November 2026): lessons 5.1, 5.5–5.8
+for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G]) {
   const i = k.joins ? GENERATORS.findIndex((g) => g.id === k.joins) : -1
   const g = i < 0 ? null : GENERATORS[i]
   for (const l of [1, 2, 3] as const) k.forms[l].forEach((f, n) => FORM8.set(f, { gen: g?.id ?? k.id, level: l, form: (g?.forms(l) ?? 0) + n }))
