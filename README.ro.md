@@ -35,6 +35,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - **Construiește un unghi** din trei puncte (al doilea este vârful), cu măsura exactă și lungimile exacte ale laturilor scrise într-un dialog
 - **Arce și sectoare de cerc**, cu gradele afișate din 1° în 1°; cu bifa **Arată măsura** gradele rămân scrise pe tablă
 - Dialogurile păstrează ce ai scris când o valoare e greșită și spun ce trebuie corectat
+- Desenezi un punct, o dreaptă sau un cerc după coordonate sau ecuație: alegi ce desenezi, apoi scrii sub un exemplu (A(2, -3), y = 2x + 1, (x - 1)^2 + (y + 2)^2 = 9)
 - Mijloc, intersecție (și între laturi de poligon sau muchii de corp), **perpendiculara dintr-un punct până la picior** (cu distanța și cu prelungire punctată, dacă piciorul iese din segment), **mediatoare**, paralele și perpendiculare de lungime aleasă, **bisectoare** până la latura opusă sau de lungime aleasă
 - Perpendiculara și paralela au **previzualizare** înainte de clic, iar un clic pe un loc liber creează punctul
 - Punctele noi **se lipesc de linii, cercuri și intersecții**, cu previzualizare înainte de click; punctele lipite rămân pe linie și se plimbă de-a lungul ei
@@ -71,7 +72,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - **Zoom fluid** între 50% și 300%: rotița mouse-ului sau touchpad-ul, Ctrl cu + sau -, Ctrl+0 pentru revenire, sau butoanele
 - Export în PDF, Word sau PNG
 - **⧉ Fereastră nouă:** deschide aplicația într-o a doua fereastră (pe al doilea ecran, de exemplu); ce se schimbă într-una se vede și în cealaltă
-- **Iconiță în zona de notificări** (Windows): clic stânga readuce aplicația; meniul de la clic dreapta o afișează, îi ascunde ferestrele sau o închide, după ce salvează tot
+- **Iconiță în zona de notificări** (Windows): clic stânga readuce aplicația; meniul de la clic dreapta o afișează, îi ascunde ferestrele sau o închide pe loc, după ce salvează tot (butonul X întreabă în continuare)
 
 **Fișe de lucru** (clasele V–VIII, până la Evaluarea Națională)
 - Exerciții generate de aplicație, pe clasă, tip și nivel (ușor, mediu, greu), fiecare cu rezolvarea scrisă în română: ordinea operațiilor, puteri, fracții, zecimale, procente, proporții, numere întregi, radicali, ecuații și inecuații de gradul I, sisteme, descompuneri în factori, ecuații de gradul II prin descompunere; unghiuri, dreptunghiul, Pitagora, arii de patrulatere, Thales și asemănarea, rapoarte trigonometrice în triunghiul dreptunghic, arii și volume ale corpurilor, distanțe și unghiuri în spațiu (teorema celor trei perpendiculare, unghiul diedru), trunchiuri, sfera și secțiuni paralele cu baza

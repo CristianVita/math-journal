@@ -2037,10 +2037,28 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
 
   /** A point, a line or a circle written by the user: A(2, −3), 2x − 3y + 6 = 0, (x − 1)² + (y + 2)² = 9. */
   const addTyped = async () => {
-    const text = await ask('Scrie un punct, o dreaptă sau un cerc — ex: A(2, -3) · 2x - 3y + 6 = 0 · y = 2x + 1 · (x - 1)^2 + (y + 2)^2 = 9', '')
-    if (!text) return
-    const t = parseTyped(text)
-    if (t.kind === 'error') return void (await ask(t.message, '', true))
+    // one kind at a time, each with its own example (28 November 2026: one box with all the examples was hard to read)
+    const KINDS = [
+      { value: 'point', label: 'un punct, după coordonate' },
+      { value: 'line', label: 'o dreaptă, după ecuație' },
+      { value: 'circle', label: 'un cerc, după ecuație' },
+    ]
+    const vals = await askForm('Desenez după coordonate sau ecuație', [
+      { label: 'Ce desenez', value: 'point', options: KINDS },
+      { label: 'Punctul', placeholder: 'A(2, -3)', hint: 'Litera, apoi x și y în paranteză. Fără literă, primește una singur.', showIf: { field: 0, value: 'point' } },
+      { label: 'Ecuația dreptei', placeholder: 'y = 2x + 1', hint: 'Merge și forma generală: 2x - 3y + 6 = 0.', showIf: { field: 0, value: 'line' } },
+      { label: 'Ecuația cercului', placeholder: '(x - 1)^2 + (y + 2)^2 = 9', hint: '^2 înseamnă „la pătrat”. Exemplul are centrul (1, -2) și raza 3.', showIf: { field: 0, value: 'circle' } },
+    ], (v) => {
+      const i = ['point', 'line', 'circle'].indexOf(v[0]) + 1
+      if (!v[i].trim()) return 'Scrie ' + ['punctul', 'ecuația dreptei', 'ecuația cercului'][i - 1] + ', ca în exemplul din căsuță.'
+      const p = parseTyped(v[i])
+      if (p.kind === 'error') return p.message
+      if (p.kind !== v[0]) return `Ce ai scris e ${{ point: 'un punct', line: 'o dreaptă', circle: 'un cerc' }[p.kind]}; alege-l mai sus la „Ce desenez” sau scrie altceva.`
+      return null
+    })
+    if (!vals) return
+    const t = parseTyped(vals[['point', 'line', 'circle'].indexOf(vals[0]) + 1])
+    if (t.kind === 'error') return
     const objs = [...sceneRef.current.objects]
     if (t.kind === 'point') {
       const p = newPoint(objs, { x: t.x, y: t.y })

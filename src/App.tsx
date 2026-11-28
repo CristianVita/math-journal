@@ -67,8 +67,9 @@ export default function App() {
         if (asking) return
         asking = true
         try {
+          // the whole app closes from the tray or from X in the main window; only X asks first (28 November 2026, asked)
           const confirmClose = quitFromTray || !isExtraWindow()
-          if (confirmClose && !(await confirmRef.current('Închizi aplicația?', 'Închide', false, {
+          if (confirmClose && !quitFromTray && !(await confirmRef.current('Închizi aplicația?', 'Închide', false, {
             detail: 'Tot ce ai lucrat — jurnalul, caietul și tabla — e salvat automat. Îl regăsești exact așa data viitoare.',
             cancelLabel: 'Rămân',
           }))) return

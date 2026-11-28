@@ -41,6 +41,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - **Construct an angle** from three points (the second is the vertex), with the exact measure and the exact lengths of its sides typed in a dialog
 - Circular **arcs and sectors**, with the degrees shown in steps of 1°; tick **Show measure** to keep them written on the board
 - Dialogs keep what you typed when a value is wrong, and say what to fix
+- Draw a point, a line or a circle from its coordinates or equation: choose what to draw, then type it under an example (A(2, -3), y = 2x + 1, (x - 1)^2 + (y + 2)^2 = 9)
 - Midpoint, intersection (also of polygon sides and solid edges), **perpendicular from a point to its foot** (with the distance, and a dashed extension when the foot falls beyond a segment), **perpendicular bisector**, parallel and perpendicular lines of a chosen length, **angle bisector** to the opposite side or of a chosen length
 - Perpendicular and parallel lines show a **preview** before the click, and a click on a free spot creates the point
 - New points **snap onto lines, circles and intersections**, with a preview before the click; snapped points stay on their line and slide along it
@@ -77,7 +78,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - **Smooth zoom** from 50% to 300%: mouse wheel or touchpad, Ctrl with + or -, Ctrl+0 to reset, or the buttons
 - Export to PDF, Word or PNG
 - **⧉ New window:** open a second window of the app (on a second screen, say); what changes in one shows in the other
-- **Icon in the notification area** (Windows): a left click brings the app back; the right-click menu shows it, hides its windows or closes it, saving everything first
+- **Icon in the notification area** (Windows): a left click brings the app back; the right-click menu shows it, hides its windows or closes it at once, saving everything first (the X button still asks)
 
 **Worksheets** (grades V–VIII, up to the national exam)
 - Exercises made by the app, by grade, type and level (easy, medium, hard), each with its worked solution in Romanian: order of operations, powers, fractions, decimals, percentages, proportions, integers, radicals, linear equations and inequalities, systems, factoring, quadratic equations by factoring; angles, rectangles, Pythagoras, areas of quadrilaterals, Thales and similarity, trigonometric ratios in a right triangle, areas and volumes of solids, distances and angles in space (the theorem of the three perpendiculars, dihedral angles), frustums, the sphere and sections parallel to the base
