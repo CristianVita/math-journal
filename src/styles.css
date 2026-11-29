@@ -536,3 +536,62 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .nb-figure-bar .nb-fig-field { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .nb-figure-bar .nb-fig-field input { width: 56px; padding: 2px 4px; }
 .nb-figure-bar .nb-fig-error { color: #dc2626; }
+
+/* ---------- dark theme (theme.ts sets data-theme on <html>) ----------
+   The chrome takes dark colours; the places with a white background written in the rules above get them from
+   --field / --hover below. The worksheet paper keeps its light colours and is inverted on screen only (the PDF and
+   Word copies come from .ws-print-page, which is not inside it), so its black figures turn light. The board and the
+   notebook stay white: their ink colours are the ones the student sees on the shared screen. */
+.topbar .theme-toggle { flex-shrink: 0; font-size: 16px; line-height: 1; }
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --panel: #1b1e25;
+  --ink: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #313642;
+  --accent: #818cf8;
+  --accent-soft: #272b4d;
+  --danger: #f87171;
+  --ok: #4ade80;
+  --field: #14161c;
+  --hover: #262a33;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .topbar { background: #0b0d11; border-bottom: 1px solid var(--line); }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .topics, :root[data-theme="dark"] math-field { background: var(--field); }
+:root[data-theme="dark"] .btn, :root[data-theme="dark"] .chip, :root[data-theme="dark"] .seg button,
+:root[data-theme="dark"] .modal, :root[data-theme="dark"] .sym, :root[data-theme="dark"] .ws-listbar,
+:root[data-theme="dark"] .en-chip { background: var(--panel); }
+:root[data-theme="dark"] .btn:hover, :root[data-theme="dark"] .student-item:hover, :root[data-theme="dark"] .count,
+:root[data-theme="dark"] .tool:hover, :root[data-theme="dark"] .en-chip:hover, :root[data-theme="dark"] .en-group-head:hover,
+:root[data-theme="dark"] .en-list-item:hover { background: var(--hover); }
+:root[data-theme="dark"] .btn.primary { color: #111318; background: var(--accent); }
+:root[data-theme="dark"] .btn.primary:hover { background: #a5b4fc; }
+:root[data-theme="dark"] .btn.active, :root[data-theme="dark"] .seg button.active, :root[data-theme="dark"] .avatar,
+:root[data-theme="dark"] .en-list-item.active { background: var(--accent-soft); }
+:root[data-theme="dark"] .chip.active, :root[data-theme="dark"] .en-chip.active { color: #111318; background: var(--accent); border-color: var(--accent); }
+:root[data-theme="dark"] .board-toolbar, :root[data-theme="dark"] .inspector, :root[data-theme="dark"] .latex-out,
+:root[data-theme="dark"] .expr-preview, :root[data-theme="dark"] .ws-preview, :root[data-theme="dark"] .trig-table thead th { background: var(--field); }
+:root[data-theme="dark"] .card.result { background: var(--panel); }
+:root[data-theme="dark"] .hw { background: #3b1d1d; }
+:root[data-theme="dark"] .hw.done, :root[data-theme="dark"] .badge.ok, :root[data-theme="dark"] .en-chip.done { background: #14301f; color: var(--ok); border-color: #1f5130; }
+:root[data-theme="dark"] .badge.warn, :root[data-theme="dark"] .note.warn, :root[data-theme="dark"] .en-answer { background: #33270f; color: #fcd34d; }
+:root[data-theme="dark"] .modal-error { background: #3b1d1d; color: #fca5a5; }
+:root[data-theme="dark"] .en-flash { background: #14301f; border-color: #1f5130; color: #bbf7d0; }
+:root[data-theme="dark"] .en-done, :root[data-theme="dark"] .backup-status.warn, :root[data-theme="dark"] .ws-photo-warn,
+:root[data-theme="dark"] .rc-note { color: #fbbf24; }
+:root[data-theme="dark"] .ws-solution { background: var(--field); }
+:root[data-theme="dark"] .modal-backdrop { background: rgba(0, 0, 0, .6); }
+/* the worksheet paper: light colours inside, inverted on screen (hue-rotate keeps red red and blue blue) */
+:root[data-theme="dark"] .ws-paper {
+  --bg: #f6f7fb; --panel: #ffffff; --ink: #000000; --muted: #6b7280; --line: #e5e7eb; --accent: #4f46e5;
+  --accent-soft: #eef2ff; --danger: #dc2626; --ok: #16a34a; --field: #ffffff; --hover: #f3f4f6;
+  color: var(--ink); color-scheme: light; filter: invert(.9) hue-rotate(180deg);
+}
+/* the figures of the E.N. models and the review pages (black lines on no background) */
+:root[data-theme="dark"] .en-fig { filter: invert(1) hue-rotate(180deg); }
+/* on the worksheet paper the whole sheet is inverted already: once is enough */
+:root[data-theme="dark"] .ws-paper .en-fig { filter: none; }
+:root[data-theme="dark"] .ws-paper .btn.primary { color: #fff; }
+:root[data-theme="dark"] .ws-paper .btn.primary:hover { background: #4338ca; }

@@ -461,7 +461,7 @@ export function problemsRatio(rng: Rng): Made {
     text: `${name} se pregătește pentru un concurs de matematică. Într-o lună rezolvă $\\frac{${p}}{${q}}$ din problemele pe care și le-a propus, iar în luna următoare, restul. Calculați raportul dintre numărul problemelor rezolvate în prima lună și numărul problemelor rămase pentru a doua lună, dacă ${name} avea de rezolvat: a) ${de(N1)} probleme; b) ${de(N2)} probleme. Ce observați?`,
     solution: lines(
       'a)', part(N1), 'b)', part(N2),
-      `Raportul este același, $${frac(p, q - p)}$, oricâte probleme ar fi: în prima lună rezolvă $${p}$ părți din $${q}$, iar în a doua, celelalte $${q - p}$.`,
+      `Raportul este același, $${frac(p, q - p)}$, oricâte probleme ar fi: în prima lună rezolvă ${p === 1 ? 'o parte' : `$${p}$ părți`} din $${q}$, iar în a doua, ${q - p === 1 ? 'cealaltă' : `celelalte $${q - p}$`}.`,
     ),
     verify: () => reduce(p * t1, (q - p) * t1).join() === reduce(p, q - p).join() && Number.isInteger((N2 * p) / q),
   }
@@ -1143,8 +1143,8 @@ export function propSystem(rng: Rng): Made {
   return {
     text: `Aflați două numere $x$ și $y$, știind că: a) $x - y = ${d}$ și $\\frac{x}{y} = \\frac{${p}}{${q}}$; b) $${m}x - y = ${e}$ și $\\frac{x}{y} = \\frac{${p2}}{${q2}}$.`,
     solution: lines(
-      `a) $x = ${p}k$, $y = ${cf(q)}k$: $${p}k - ${cf(q)}k = ${d} \\Rightarrow ${cf(p - q)}k = ${d} \\Rightarrow k = ${t}$, deci $x = ${p * t}$ și $y = ${q * t}$.`,
-      `b) $x = ${cf(p2)}k$, $y = ${cf(q2)}k$: $${m * p2}k - ${cf(q2)}k = ${e} \\Rightarrow ${cf(m * p2 - q2)}k = ${e} \\Rightarrow k = ${t2}$, deci $x = ${p2 * t2}$ și $y = ${q2 * t2}$.`,
+      `a) $x = ${p}k$, $y = ${cf(q)}k$: $${p}k - ${cf(q)}k = ${d}${p - q === 1 ? '' : ` \\Rightarrow ${cf(p - q)}k = ${d}`} \\Rightarrow k = ${t}$, deci $x = ${p * t}$ și $y = ${q * t}$.`,
+      `b) $x = ${cf(p2)}k$, $y = ${cf(q2)}k$: $${m * p2}k - ${cf(q2)}k = ${e}${m * p2 - q2 === 1 ? '' : ` \\Rightarrow ${cf(m * p2 - q2)}k = ${e}`} \\Rightarrow k = ${t2}$, deci $x = ${p2 * t2}$ și $y = ${q2 * t2}$.`,
     ),
     verify: () => p * t - q * t === d && m * p2 * t2 - q2 * t2 === e,
   }

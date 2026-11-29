@@ -15,6 +15,7 @@ import { autoBackup } from './backup'
 import './symbols/insert'
 import { usePrompt } from './components/PromptDialog'
 import { isDesktop, isExtraWindow, openWindow } from './platform'
+import { currentTheme, followTheme, setTheme, type Theme } from './theme'
 
 type Page = 'journal' | 'board' | 'notebook' | 'worksheets' | 'models' | 'trig' | 'calculus' | 'symbols'
 
@@ -36,6 +37,8 @@ export default function App() {
   const [studentId, setStudentId] = useState<number>()
   const [sessionId, setSessionId] = useState<number>()
   const [board, setBoard] = useState<Scene>(loadBoard)
+  const [theme, setThemeState] = useState<Theme>(currentTheme)
+  useEffect(() => followTheme(setThemeState), [])
 
   useEffect(() => writeLocal(BOARD_KEY, JSON.stringify(board)), [board])
   useEffect(() => onLocalChange(BOARD_KEY, () => setBoard(loadBoard())), [])
@@ -146,6 +149,10 @@ export default function App() {
         </nav>
         <button className="nav new-window" title="Deschide pagina aceasta într-o fereastră nouă (de exemplu pe celălalt ecran)" onClick={() => openWindow(page)}>
           <span className="nav-icon">⧉</span> Fereastră nouă
+        </button>
+        <button className="nav theme-toggle" title={theme === 'dark' ? 'Trece la culorile deschise' : 'Trece la culorile închise (pentru seară)'}
+          onClick={() => { const t: Theme = theme === 'dark' ? 'light' : 'dark'; setTheme(t); setThemeState(t) }}>
+          {theme === 'dark' ? '☀' : '☾'}
         </button>
       </header>
       <div className="main">

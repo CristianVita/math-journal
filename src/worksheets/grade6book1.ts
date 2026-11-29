@@ -206,7 +206,7 @@ export function setsBetween(rng: Rng): Made {
     text: `Scrieți toate mulțimile $X$ care îndeplinesc condițiile: $${set(base)} \\subset X$ și $X \\subset ${set(S)}$.`,
     solution: lines(
       `Mulțimea $X$ conține sigur elementele $${base.join('$ și $')}$ și poate conține oricare dintre elementele $${rest.join(', ')}$ (incluziunea poate fi și egalitate):`,
-      show(all.map((s) => set(s)).join(',\\ ')),
+      all.map((s) => `$${set(s)}$`).join(', '),
       `Sunt $2^${rest.length} = ${all.length}$ mulțimi.`,
     ),
     verify: () => all.length === 2 ** rest.length && all.every((x) => sub(base, x) && sub(x, S)),
@@ -265,7 +265,7 @@ export function setsWhichEqual(rng: Rng): Made {
     text: `Care dintre mulțimile de mai jos sunt egale? ${chosen.map((d, i) => `$${names[i]} = ${d.tex}$`).join('; ')}.`,
     solution: lines(
       'Scriem elementele fiecărei mulțimi:',
-      show(chosen.map((d, i) => `${names[i]} = ${set(d.els)}`).join(',\\quad ')),
+      chosen.map((d, i) => `$${names[i]} = ${set(d.els)}$`).join(', '),
       `Sunt egale mulțimile $${equal.join('$, $')}$ (au aceleași elemente); celelalte au alte elemente.`,
     ),
     verify: () => equal.length === 3 && chosen.filter((d) => !same(d.els, target)).length === 2,
@@ -318,7 +318,7 @@ export function setsUnionMissing(rng: Rng): Made {
   return {
     text: `Dacă $M \\cup ${set(T)} = ${set(S)}$, enumerați elementele mulțimii $M$ (scrieți toate posibilitățile).`,
     solution: lines(
-      `Mulțimea $M$ are doar elemente din $${set(S)}$. Elementele $${must.join(', ')}$ nu sunt în $${set(T)}$, deci sunt sigur în $M$; ${T.length === 1 ? `elementul $${T[0]}$ poate` : `elementele $${T.join('$ și $')}$ pot`} să fie sau nu în $M$:`,
+      `Mulțimea $M$ are doar elemente din $${set(S)}$. ${must.length === 1 ? `Elementul $${must[0]}$ nu este` : `Elementele $${must.join(', ')}$ nu sunt`} în $${set(T)}$, deci ${must.length === 1 ? 'este' : 'sunt'} sigur în $M$; ${T.length === 1 ? `elementul $${T[0]}$ poate` : `elementele $${T.join('$ și $')}$ pot`} să fie sau nu în $M$:`,
       show(sols.map((s) => `M = ${set(s)}`).join(' \\quad \\text{sau} \\quad ')),
     ),
     verify: () => subsets(S).filter((m) => same(cup(m, T), S)).length === sols.length,
@@ -1159,11 +1159,13 @@ export function setsInequality(rng: Rng): Made {
     if (bound < 2 || bound > 12) continue
     const A = range(1, bound)
     const sum = A.reduce((s, x) => s + x, 0)
+    const cd = c * d - e
+    const rhs = cd === 0 ? `${coef(c)}x` : cd > 0 ? `${coef(c)}x + ${cd}` : `${coef(c)}x - ${-cd}`
     return {
       text: `Se consideră mulțimea $A = \\{x \\in ${NS} \\mid ${a}(x - ${b}) \\le ${coef(c)}(x + ${d}) - ${e}\\}$. a) Determinați mulțimea $A$. b) Calculați suma elementelor mulțimii $A$ și $${card('A')}$.`,
       solution: lines(
         'a) Desfacem parantezele și grupăm termenii cu $x$:',
-        show(`${a}x - ${a * b} \\le ${coef(c)}x + ${c * d - e} \\Rightarrow ${a}x - ${coef(c)}x \\le ${c * d - e} + ${a * b} \\Rightarrow ${coef(a - c)}x \\le ${R}`),
+        show(`${a}x - ${a * b} \\le ${rhs} \\Rightarrow ${a}x - ${coef(c)}x \\le ${cd} + ${a * b} \\Rightarrow ${coef(a - c)}x \\le ${R}`),
         (a - c === 1 ? `Deci $x \\le ${R}$` : `Deci $x \\le ${R} : ${a - c}$, adică $x \\le ${bound}$ (pentru că $${a - c} \\cdot ${bound} = ${(a - c) * bound} \\le ${R} < ${(a - c) * (bound + 1)}$)`) +
           ` și $A = ${set(A)}$.`,
         `b) Suma elementelor este $${A.join(' + ')} = ${sum}$, iar $${card('A')} = ${A.length}$.`,

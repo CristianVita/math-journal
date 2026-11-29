@@ -1059,8 +1059,8 @@ export function gcdCoprimeSum(rng: Rng): Made {
     text: `Scrieți perechile de numere naturale prime între ele a căror sumă este: a) $${s1}$; b) $${s2}$.`,
     solution: lines(
       'Dacă $a + b = s$, un divizor comun al lui $a$ și $b$ divide și pe $s$; deci $a$ și $b$ sunt prime între ele exact când $(a, s) = 1$.',
-      `a) ${show(P1.map(([a, b]) => `(${a}, ${b})`).join(',\\ '))}`,
-      `b) ${show(P2.map(([a, b]) => `(${a}, ${b})`).join(',\\ '))}`,
+      `a) ${P1.map(([a, b]) => `$(${a}, ${b})$`).join(', ')}`,
+      `b) ${P2.map(([a, b]) => `$(${a}, ${b})$`).join(', ')}`,
     ),
     verify: () => [...P1, ...P2].every(([a, b]) => gcd(a, b) === 1),
   }
