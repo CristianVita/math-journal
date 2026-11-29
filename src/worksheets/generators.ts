@@ -55,6 +55,12 @@ import { KINDS as K6B1 } from './grade6book1'
 import { KINDS as K6B2 } from './grade6book2'
 import { KINDS as K6B3 } from './grade6book3'
 import { KINDS as K6B4 } from './grade6book4'
+import { KINDS as K6B5 } from './grade6book5'
+import { KINDS as K6B6 } from './grade6book6'
+import { KINDS as K6B7 } from './grade6book7'
+import { KINDS as K6B8 } from './grade6book8'
+import { KINDS as K6B9 } from './grade6book9'
+import { KINDS as K6B10 } from './grade6book10'
 
 export type Level = 1 | 2 | 3 | 4
 export type Grade = 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
@@ -459,7 +465,7 @@ const integers: Kind = {
 }
 
 const anglesVI: Kind = {
-  id: 'vi-angles', grade: 6, topic: 'Geometrie', label: 'Unghiuri în triunghi, complement și suplement',
+  id: 'vi-angles', grade: 6, topic: 'Geometrie', label: 'Unghiuri: măsuri, opuse la vârf, complement, în triunghi',
   make(rng, level) {
     if (level === 1) {
       const A = int(rng, 30, 90)
@@ -937,7 +943,7 @@ const expressions: Kind = {
 // grade6book3.ts & grade6book4.ts (29 November 2026): Mate 2000+ Consolidare, grade VI, chapters 3 and 4, added after
 // the forms of these two kinds (they are not made with fromKinds)
 function bookProportion(id: string, l: 1 | 2 | 3): Form[] {
-  return [...K6B3, ...K6B4].filter((k) => k.joins === id).flatMap((k) => k.forms[l])
+  return [...K6B3, ...K6B4, ...K6B5, ...K6B9, ...K6B10].filter((k) => k.joins === id).flatMap((k) => k.forms[l])
 }
 
 export const GENERATORS: Generator[] = [
@@ -951,7 +957,7 @@ export const GENERATORS: Generator[] = [
   withForms(percents, { 1: [F.fractionOfNumber, ...bookProportion('vi-percent', 1)], 2: [F.percentWhole, ...bookProportion('vi-percent', 2)], 3: [F.percentTwice, ...bookProportion('vi-percent', 3)] }),
   withForms(proportions, { 1: [F.proportionCross, ...bookProportion('vi-proportion', 1)], 2: [F.proportionInverse, ...bookProportion('vi-proportion', 2)], 3: [F.proportionInverseSplit, ...bookProportion('vi-proportion', 3)] }),
   withForms(integers, { 1: [F.integersAbs], 2: [F.integersEquation], 3: [F.integersSigns] }),
-  withForms(anglesVI, { 1: [F.anglesIsosceles], 2: [F.anglesVertical], 3: [F.anglesExterior] }),
+  withForms(anglesVI, { 1: [F.anglesIsosceles, ...bookProportion('vi-angles', 1)], 2: [F.anglesVertical, ...bookProportion('vi-angles', 2)], 3: [F.anglesExterior, ...bookProportion('vi-angles', 3)] }),
 
   withForms(radicals, { 1: [F.radicalsProduct], 2: [F.radicalsRationalize] }, [H.radicalsHard, F.radicalsCompare]),
   withForms(linear, { 1: [F.linearProblem] }, [H.linearHard, F.linearFractionsSum]),
@@ -1076,7 +1082,7 @@ const DRAWN: GradeKinds = [
 // K6B1, K6B2, K6B3, K6B4: grade VI, Mate 2000+ Consolidare, chapters 1–4
 // (29 November 2026), joined to vi-sets, vi-gcd-lcm and vi-ratios (K6B3/K6B4 also to vi-percent and vi-proportion, above);
 // the new kinds (vi-divisibility, vi-data) are registered with the grade VI kinds below
-const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG, ...K6B1, ...K6B2.filter((k) => k.joins), ...K6B3, ...K6B4.filter((k) => k.joins === 'vi-ratios')]
+const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG, ...K6B1, ...K6B2.filter((k) => k.joins), ...K6B3, ...K6B4.filter((k) => k.joins === 'vi-ratios'), ...K6B6, ...K6B7, ...K6B8, ...K6B9.filter((k) => k.joins === 'vi-lines-circle'), ...K6B10.filter((k) => ['vi-sets', 'vi-gcd-lcm', 'vi-lines-circle'].includes(k.joins!))]
 export const JOINED = new Set(PUISOR.flatMap((k) => (k.joins ? [k.joins] : [])))
 const joinedForms = (id: string, l: 1 | 2 | 3) => PUISOR.filter((k) => k.joins === id).flatMap((k) => k.forms[l])
 const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
