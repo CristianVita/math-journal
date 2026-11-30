@@ -589,6 +589,15 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
   --accent-soft: #eef2ff; --danger: #dc2626; --ok: #16a34a; --field: #ffffff; --hover: #f3f4f6;
   color: var(--ink); color-scheme: light; filter: invert(.9) hue-rotate(180deg);
 }
+/* the board and the notebook stay white on purpose: inside them, the light colours again, so that the letters of the
+   points, the measures and the tool hints stay dark on the white paper (no inversion: what is drawn keeps its colour) */
+:root[data-theme="dark"] .notebook-sheet-wrap .notebook-page, :root[data-theme="dark"] .board-body {
+  --bg: #f6f7fb; --panel: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --accent: #4f46e5;
+  --accent-soft: #eef2ff; --danger: #dc2626; --ok: #16a34a; --field: #ffffff; --hover: #f3f4f6;
+  color: var(--ink); color-scheme: light;
+}
+/* the Notebook page itself also has the class notebook-page: only its sheet is white */
+:root[data-theme="dark"] .page.notebook-page { background: transparent; }
 /* the figures of the E.N. models and the review pages (black lines on no background) */
 :root[data-theme="dark"] .en-fig { filter: invert(1) hue-rotate(180deg); }
 /* on the worksheet paper the whole sheet is inverted already: once is enough */

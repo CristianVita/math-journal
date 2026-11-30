@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), part I, "Teste recapitulative" (pp. 203–218, Testele 1–14),
-// photographed by the user on 28 November 2026 (`clasa6\Geometrie\Culegerea mate2000+ paralela 45\5 Teste
+// photographed by the user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\5 Teste
 // recapitulative (p. 203-218)`). Only the items that the earlier forms do not already cover: angles around a point,
 // chains of bisectors, consecutive angles, two concurrent lines, and three circle items. The levels go by content.
 // The angle forms join `vi-angles` (generators.ts, through `bookProportion`), the circle forms `vi-lines-circle`
@@ -50,7 +50,7 @@ function raysFig(dirs: Record<string, number>, o: { arcs?: string[]; right?: str
     const lo = Math.min(u, v), hi = Math.max(u, v), mid = hi - lo <= 180 ? (lo + hi) / 2 : (hi + lo + 360) / 2
     return inside(mid % 360, [a, b])
   })) ?? gaps[0]
-  const [lx, ly] = onCircle(O, 15, (free[0] + free[1]) / 2)
+  const [lx, ly] = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((Math.min(free[1] - free[0], 180) * Math.PI) / 360))), (free[0] + free[1]) / 2)
   return { w, h, p, s: Object.keys(dirs).map((n) => `O-${n}`).join(' '), dot: Object.keys(dirs).join(' '), ang: o.arcs, ra: o.right, t: [{ at: [lx, ly + 5], s: 'O', italic: true, size: 14 }], l: { O: '' } }
 }
 

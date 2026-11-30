@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), geometry of part I, unit 3 "Perpendicularitate",
-// photographed by the user on 28 November 2026 (`clasa6\Geometrie\Culegerea mate2000+ paralela 45\3 Perpendicularitate`):
+// photographed by the user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Geometrie\3 Perpendicularitate`):
 // lessons 3.1 "Drepte perpendiculare, oblice" (pp. 171–172), 3.3 "Distanța de la un punct la o dreaptă" (pp. 174–176),
 // 3.4 "Mediatoarea unui segment, simetria față de o dreaptă" (pp. 178–180), Testele 1–3 (pp. 181–184) and the
 // self-assessment test (pp. 185–186). No stars: the levels go by content. Every form joins `vi-lines-circle`
@@ -22,7 +22,7 @@ const cm = (t: number) => (t % 10 ? `${Math.floor(t / 10)}{,}${t % 10}` : `${t /
 const tenths = (rng: Rng, lo: number, hi: number) => (rng() < 0.5 ? int(rng, lo, hi) * 10 : int(rng, lo * 10, hi * 10))
 
 /** Rays from O at the given directions (degrees, counterclockwise from east), as in grade6book5. */
-function raysFig(dirs: Record<string, number>, o: { arcs?: string[]; right?: string[] } = {}): Fig {
+function raysFig(dirs: Record<string, number>, o: { arcs?: string[]; right?: string[]; text?: [number, number, string][] } = {}): Fig {
   const base = Object.values(dirs).every((d) => d >= 0 && d <= 180)
   const w = 280, h = base ? 160 : 240
   const O: Pt = [140, base ? 135 : 120]
@@ -38,8 +38,14 @@ function raysFig(dirs: Record<string, number>, o: { arcs?: string[]; right?: str
     const lo = Math.min(u, v), hi = Math.max(u, v), mid = hi - lo <= 180 ? (lo + hi) / 2 : (hi + lo + 360) / 2
     return inside(mid % 360, [a, b])
   })) ?? gaps[0]
-  const [lx, ly] = onCircle(O, 15, (free[0] + free[1]) / 2)
-  return { w, h, p, s: Object.keys(dirs).map((n) => `O-${n}`).join(' '), dot: Object.keys(dirs).join(' '), ang: o.arcs, ra: o.right, t: [{ at: [lx, ly + 5], s: 'O', italic: true, size: 14 }], l: { O: '' } }
+  const [lx, ly] = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((Math.min(free[1] - free[0], 180) * Math.PI) / 360))), (free[0] + free[1]) / 2)
+  // the measures written inside the angles (between two directions), farther out in the narrow ones
+  const t: NonNullable<Fig['t']> = (o.text ?? []).map(([u, v, s]) => {
+    const [x, y] = onCircle(O, Math.abs(u - v) < 30 ? 82 : 62, (u + v) / 2)
+    return { at: [x, y + 4] as Pt, s, size: 11 }
+  })
+  t.push({ at: [lx, ly + 5], s: 'O', italic: true, size: 14 })
+  return { w, h, p, s: Object.keys(dirs).map((n) => `O-${n}`).join(' '), dot: Object.keys(dirs).join(' '), ang: o.arcs, ra: o.right, t, l: { O: '' } }
 }
 
 // ================= 3.1 Drepte perpendiculare, oblice =================
@@ -449,6 +455,16 @@ export function perpAroundX(rng: Rng): Made {
         `a) $${ang('EOA')} = 90^\\circ$: $${deg(a)} + x + x + ${deg(c)} + ${deg(e)} + 90^\\circ = 360^\\circ$, deci $2x = ${deg(2 * x1)}$ și $x = ${deg(x1)}$.`,
         `b) $${ang('COD')} = 90^\\circ$: $x + ${deg(c)} = 90^\\circ$, $x = ${deg(x2)}$. Atunci $${ang('AOE')} = 360^\\circ - ${deg(a)} - ${deg(x2)} - 90^\\circ - ${deg(e)} = ${deg(aoe)}$.`,
       ),
+      // two drawings side by side, a) with EO ⊥ AO and b) with DO ⊥ CO, each with its right angle marked
+      fig: (() => {
+        const draw = (x: number, right: string, tag: string) => {
+          const B = 90 - a, C = B - x, D = C - x - c, E = D - e
+          const f = raysFig({ A: 90, B, C, D, E }, { right: [right], text: [[90, B, `${a}°`], [B, C, 'x'], [C, D, `x + ${c}°`], [D, E, `${e}°`]] })
+          f.t!.push({ at: [8, 16], s: tag, size: 12, anchor: 'start' })
+          return f
+        }
+        return { ...draw(x1, 'EOA', 'a)'), detail: draw(x2, 'COD', 'b)') }
+      })(),
       verify: () => a + 2 * x1 + c + e + 90 === 360 && a + x2 + 90 + e + aoe === 360,
     }
   }

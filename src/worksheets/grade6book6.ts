@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), geometry of part I, unit 2 "Paralelism", photographed by
-// the user on 28 November 2026 (`clasa6\Geometrie\Culegerea mate2000+ paralela 45\2 Paralelism`): lessons 2.1
+// the user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Geometrie\2 Paralelism`): lessons 2.1
 // "Drepte paralele, axioma paralelelor" (pp. 149–151), 2.2 "Criterii de paralelism. Unghiuri formate de două drepte
 // paralele cu o secantă" (pp. 155–157), 2.3 "Aplicații practice în poligoane și corpuri geometrice" (pp. 160–161),
 // the tests (pp. 162–164) and the self-assessment test (pp. 165–166). No stars: the levels go by content. Every form

@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), chapter 2 "Divizibilitate", photographed by the user on
-// 28 November 2026 (`clasa6\Algebra\Culegerea mate2000+ paralela 45\2 Divizibilitate`): lessons 2.1–2.5 (pp. 36–52)
+// 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Algebra\2 Divizibilitate`): lessons 2.1–2.5 (pp. 36–52)
 // and the tests of the chapter (pp. 54–58). Levels by the stars of the sections (* = 1, ** = 2, *** and **** = 3); the
 // tests go by their content. Two kinds: `vi-divisibility` is new (primes, divisors, the properties of divisibility),
 // registered on its own for grade VI; the g.c.d. and l.c.m. forms join `vi-gcd-lcm` (grade6.ts), after its nine.

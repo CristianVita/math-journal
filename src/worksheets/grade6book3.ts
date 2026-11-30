@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), chapter 3 "Rapoarte și proporții", photographed by the user
-// on 28 November 2026 (`clasa6\Algebra\Culegerea mate2000+ paralela 45\3 Rapoarte si proportii`): lessons 3.1 Rapoarte
+// on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Algebra\3 Rapoarte si proportii`): lessons 3.1 Rapoarte
 // (pp. 64–67), 3.2 Procente (pp. 68–72), 3.3 Proporții (pp. 72–78) and the tests of the chapter (pp. 81–86). Levels by
 // the stars of the sections (* = 1, ** = 2, *** and **** = 3); the tests go by their content. Three kinds, each joined
 // to an existing one: ratios to `vi-ratios` (grade6.ts), percents to `vi-percent` and proportions to `vi-proportion`

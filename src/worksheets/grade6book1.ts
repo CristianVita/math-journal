@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), chapter 1 "Mulțimi", photographed by the user on 28 November
-// 2026 (`clasa6\Algebra\Culegerea mate2000+ paralela 45\1 Multimi`): lessons 1.1–1.4 (pp. 15–27) and the tests of the
+// 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Algebra\1 Multimi`): lessons 1.1–1.4 (pp. 15–27) and the tests of the
 // chapter (pp. 28–32). The levels follow the stars of the sections (* = 1, ** = 2, *** and **** = 3); the tests, which
 // have no stars, go by their content. Every kind joins `vi-sets` (grade6.ts): the forms come after its own nine.
 // Every form names its page and exercise. Skipped: the Venn diagrams to read (p. 24, ex. 1), the proofs (p. 22, ex. 16)

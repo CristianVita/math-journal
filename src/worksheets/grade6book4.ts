@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), chapter 4 "Proporționalitate și organizarea datelor",
-// photographed by the user on 28 November 2026 (`clasa6\Algebra\Culegerea mate2000+ paralela 45\4 Proportionalitate si organizarea datelor`):
+// photographed by the user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Algebra\4 Proportionalitate si organizarea datelor`):
 // lessons 4.1–4.6 (pp. 90–114) and the chapter tests (pp. 115–120).
 // Levels follow the stars of the workbook (* = 1, ** = 2, *** and **** = 3); tests without stars go by content.
 // 4.1–4.2 join `vi-proportion`; 4.3, 4.5, 4.6 join `vi-ratios`; 4.4 becomes the new kind `vi-data`.

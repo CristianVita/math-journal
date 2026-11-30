@@ -27,7 +27,7 @@ function raysFig(dirs: Record<string, number>, o: { right?: string[] } = {}): Fi
   for (const [n, d] of Object.entries(dirs)) p[n] = onCircle(O, R, d)
   const ds = [...new Set(Object.values(dirs).map(norm))].sort((a, b) => a - b)
   const gaps = ds.map((d, i) => [d, i + 1 < ds.length ? ds[i + 1] : ds[0] + 360]).sort((u, v) => (v[1] - v[0]) - (u[1] - u[0]))
-  const [lx, ly] = onCircle(O, 15, (gaps[0][0] + gaps[0][1]) / 2)
+  const [lx, ly] = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((Math.min(gaps[0][1] - gaps[0][0], 180) * Math.PI) / 360))), (gaps[0][0] + gaps[0][1]) / 2)
   return { w, h, p, s: Object.keys(dirs).map((n) => `O-${n}`).join(' '), dot: Object.keys(dirs).join(' '), ra: o.right, t: [{ at: [lx, ly + 5], s: 'O', italic: true, size: 14 }], l: { O: '' } }
 }
 
@@ -137,7 +137,10 @@ export function olyCircleBis(rng: Rng): Made {
   const dirs: Record<string, number> = { A: 180, B: 0, C: 180 - 2 * e, D: 360 - 2 * e, E: 180 - e, F: 360 - e, G: 270 - e }
   const p: Record<string, Pt> = { O }
   for (const [n, d] of Object.entries(dirs)) p[n] = onCircle(O, R, d)
-  const fig: Fig = { w: 220, h: 220, p, c: [{ at: 'O', r: R }], s: 'A-O-B C-O-D E-O-F O-G', ra: ['EOG'], dot: 'O A B C D E F G', t: [{ at: onCircle(O, 16, 90 - e), s: 'O', italic: true, size: 14 }], l: { O: '' } }
+  // the letter O in the widest gap between the radii that holds no right-angle mark: BOC, or DOF when e > 45°
+  const [gap, mid] = e <= 45 ? [180 - 2 * e, 90 - e] : [e, 360 - 1.5 * e]
+  const labelO = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((gap * Math.PI) / 360))), mid)
+  const fig: Fig = { w: 220, h: 220, p, c: [{ at: 'O', r: R }], s: 'A-O-B C-O-D E-O-F O-G', ra: ['EOG'], dot: 'O A B C D E F G', t: [{ at: [labelO[0], labelO[1] + 5] as Pt, s: 'O', italic: true, size: 14 }], l: { O: '' } }
   return {
     text: `În cercul $\\mathcal{C}(O, r)$ se consideră două diametre $AB$ și $CD$. Construim diametrul $EF$, astfel încât semidreapta $OE$ este bisectoarea unghiului $AOC$. Arătați că raza $OG$, unde $G$ este mijlocul arcului mic $${arc('AD')}$, este perpendiculară pe $EF$. Dacă măsura arcului $${arc('AE')}$ este $${deg(e)}$, calculați măsura unghiului $GOD$.`,
     solution: lines(

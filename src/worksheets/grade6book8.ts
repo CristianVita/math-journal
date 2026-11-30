@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), geometry of part I, unit 4 "Cercul", photographed by the
-// user on 28 November 2026 (`clasa6\Geometrie\Culegerea mate2000+ paralela 45\4 Cercul`): lessons 4.1 "Cercul,
+// user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Geometrie\4 Cercul`): lessons 4.1 "Cercul,
 // elemente în cerc" (pp. 190–191), 4.2 "Unghi la centru. Măsuri" (pp. 192–193), 4.3 "Pozițiile relative ale unei
 // drepte față de un cerc. Pozițiile relative a două cercuri" (pp. 194–195), Testele 1–3 (pp. 196–198) and the
 // self-assessment test (pp. 199–200). No stars: the levels go by content. Every form joins `vi-lines-circle`
@@ -43,7 +43,7 @@ function circleFig(dirs: Record<string, number>, o: { s?: string; ra?: string[] 
   let label: Pt = [O[0] + 4, O[1] + 16]
   if (joined.length) {
     const gaps = joined.map((d, i) => [d, i + 1 < joined.length ? joined[i + 1] : joined[0] + 360]).sort((u, v) => (v[1] - v[0]) - (u[1] - u[0]))
-    const [x, y] = onCircle(O, 15, (gaps[0][0] + gaps[0][1]) / 2)
+    const [x, y] = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((Math.min(gaps[0][1] - gaps[0][0], 180) * Math.PI) / 360))), (gaps[0][0] + gaps[0][1]) / 2)
     label = [x, y + 5]
   }
   return { w: 220, h: 220, p, c: [{ at: 'O', r: R }], s: o.s, ra: o.ra, dot: ['O', ...Object.keys(dirs)].join(' '), t: [{ at: label, s: 'O', italic: true, size: 14 }], l: { O: '' } }

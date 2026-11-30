@@ -46,6 +46,18 @@ interface Note {
 
 type Item = Stroke | Note
 
+/** How far the writing goes, right and down, with a little room: [x, y] in the sheet's pixels. */
+const reachOf = (items: Item[]) => items.reduce((m, it) => {
+  const pts = it.tool === 'text' ? [[it.x + 40, it.y + it.size * 2]] : it.points
+  return pts.reduce(([x, y], p) => [Math.max(x, p[0] + 20), Math.max(y, p[1] + 20)], m)
+}, [0, 0])
+/**
+ * The sheet's own size: the frame at 100%, larger when zoomed out so that the paper fills the window, and never
+ * smaller than the writing (what was written zoomed out stays within reach of the scrollbars at 100%).
+ */
+const sheetSize = (frame: { w: number; h: number }, zoom: number, reach: number[]) =>
+  [Math.max(frame.w / Math.min(zoom, 1), reach[0]), Math.max(frame.h / Math.min(zoom, 1), reach[1])]
+
 interface Notebook {
   paper: Paper
   pages: Item[][]
@@ -346,6 +358,8 @@ export default function NotebookPage() {
   const wrapRef = useRef<HTMLDivElement>(null)
   // the size the sheet has at 100%: that of its frame, with or without scrollbars
   const [frame, setFrame] = useState<{ w: number; h: number } | null>(null)
+  // how far the writing on this page goes (set below, once the page is known)
+  const reachNow = useRef<number[]>([0, 0])
   useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
@@ -370,8 +384,11 @@ export default function NotebookPage() {
     const k = z / zoomNow.current
     const x = (wrap.scrollLeft + ax) * k - ax
     const y = (wrap.scrollTop + ay) * k - ay
-    sizer.style.width = frame.w * z + 'px'
-    sizer.style.height = frame.h * z + 'px'
+    const [pw, ph] = sheetSize(frame, z, reachNow.current)
+    sizer.style.width = pw * z + 'px'
+    sizer.style.height = ph * z + 'px'
+    page.style.width = pw + 'px'
+    page.style.height = ph + 'px'
     page.style.transform = `scale(${z})`
     wrap.scrollLeft = x
     wrap.scrollTop = y
@@ -450,6 +467,8 @@ export default function NotebookPage() {
   }, [])
 
   const strokes = nb.pages[nb.current]
+  const reach = useMemo(() => reachOf(strokes), [strokes])
+  reachNow.current = reach
   const scene = nb.scenes[nb.current]
   const blankPage = !strokes.length && !scene.objects.length
   // the edge of a solid drawn as ink breaks the lines behind it only where it was not rubbed out;
@@ -978,9 +997,11 @@ export default function NotebookPage() {
   }
 
   const exportAs = async (kind: 'pdf' | 'docx' | 'png') => {
-    // the size of the sheet, whatever the zoom
+    // the size of the sheet at 100%, whatever the zoom; larger only if something was written beyond it while zoomed out
     if (!bounds) return
-    const { w: width, h: height } = bounds
+    const far = reachOf(nb.pages.flat())
+    const width = Math.min(bounds.w, Math.max(frame?.w ?? bounds.w, far[0]))
+    const height = Math.min(bounds.h, Math.max(frame?.h ?? bounds.h, far[1]))
     const pages = kind === 'png' ? [nb.current] : nb.pages.map((_, i) => i).filter((i) => nb.pages[i].length || nb.scenes[i].objects.length)
     setBusy(true)
     try {
@@ -1136,8 +1157,11 @@ export default function NotebookPage() {
         })()}
 
         <div className="notebook-sheet-wrap" ref={wrapRef} onScroll={syncFloating}>
-        <div style={frame ? { width: frame.w * zoom, height: frame.h * zoom } : { height: '100%' }}>
-        <div className="notebook-page" style={frame ? { width: frame.w, height: frame.h, transform: `scale(${zoom})` } : { height: '100%' }}>
+        {(() => {
+          const [pw, ph] = frame ? sheetSize(frame, zoom, reach) : [0, 0]
+          return (
+        <div style={frame ? { width: pw * zoom, height: ph * zoom } : { height: '100%' }}>
+        <div className="notebook-page" style={frame ? { width: pw, height: ph, transform: `scale(${zoom})` } : { height: '100%' }}>
         <svg
           ref={svgRef}
           className={'notebook-sheet tool-' + tool + (tool === 'text' && overNote ? ' over-note' : '') + (inst.hover ? ' over-' + inst.hover : '')}
@@ -1221,6 +1245,8 @@ export default function NotebookPage() {
         )}
         </div>
         </div>
+          )
+        })()}
         </div>
       </div>
       {dialog}

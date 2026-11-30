@@ -1,5 +1,5 @@
 // Grade VI forms from Mate 2000+ Consolidare (Paralela 45), geometry of part I, unit 1 "Unghiul", photographed by the
-// user on 28 November 2026 (`clasa6\Geometrie\Culegerea mate2000+ paralela 45\1 Unghiul`): lessons 1.1 "Recapitulare
+// user on 28 November 2026 (`clasa6\Mate2000+ Consolidare (Paralela 45)\Partea I\Geometrie\1 Unghiul`): lessons 1.1 "Recapitulare
 // și completări" (pp. 127–128) and 1.2 "Unghiuri opuse la vârf" (pp. 129–131). The geometry of this workbook has no
 // stars, so the levels go by content. Every form joins `vi-angles` (generators.ts, through `bookAngles`).
 // Skipped: drawing and measuring with the protractor (1.1/1–2, 9–12; 1.2/10), filling in definitions (1.2/2, 4),
@@ -50,7 +50,7 @@ function raysFig(dirs: Record<string, number>, o: { base?: boolean; arcs?: strin
     const lo = Math.min(u, v), hi = Math.max(u, v), mid = hi - lo <= 180 ? (lo + hi) / 2 : (hi + lo + 360) / 2
     return inside(mid % 360, [a, b])
   })) ?? gaps[0]
-  const [lx, ly] = onCircle(O, 15, (free[0] + free[1]) / 2)
+  const [lx, ly] = onCircle(O, Math.min(40, Math.max(17, 11 / Math.sin((Math.min(free[1] - free[0], 180) * Math.PI) / 360))), (free[0] + free[1]) / 2)
   t.push({ at: [lx, ly + 5], s: 'O', italic: true, size: 14 })
   return { w, h, p, s: Object.keys(dirs).map((n) => `O-${n}`).join(' '), dot: Object.keys(dirs).join(' '), ang: o.arcs, ra: o.right, t, l: { O: '' } }
 }
