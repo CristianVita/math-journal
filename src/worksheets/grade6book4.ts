@@ -693,7 +693,7 @@ export function ipAnglesAroundPoint(rng: Rng): Made {
         'Suma măsurilor unghiurilor în jurul unui punct este $360^\\circ$. Inversele numerelor date sunt:',
         show(picked.map((s) => `\\frac{1}{${s.tex}} = ${s.d}`).join(',\\quad ')),
         show(`(${ws.join(' + ')})k = 360^\\circ \\Rightarrow ${sum}k = 360^\\circ \\Rightarrow k = ${k}^\\circ`),
-        `Măsurile unghiurilor sunt $${angs.map((a) => `${a}^\\circ`).join(',\\ ')}$ .`,
+        `Măsurile unghiurilor sunt $${angs.map((a) => `${a}^\\circ`).join(',\\ ')}$.`,
       ),
       verify: () => angs.reduce((a, b) => a + b, 0) === 360 && angs.every((a, i) => near(a * (picked[i].n / picked[i].d), k)),
     }

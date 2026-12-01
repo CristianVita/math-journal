@@ -113,10 +113,10 @@ export function olySquaresAround(rng: Rng): Made {
     // two rays OA_x, OA_y at 90° from each other (also through the last angle)
     const pairs: [number, number][] = []
     for (let u = 0; u <= n; u++) for (let v = u + 1; v <= n; v++) if ([90, 270].includes(part[v] - part[u])) pairs.push([u, v])
-    const formula = sq ? `${c === 1 ? '' : `${c}`}n^2` : `${c}n`
+    const formula = sq ? `${c === 1 ? '' : `${c}`}k^2` : `${c}k`
     const fk = (k: number) => (sq ? `${c === 1 ? '' : `${c} \\cdot `}${k}^2` : `${c} \\cdot ${k}`)
     return {
-      text: `În jurul punctului $O$ considerăm unghiurile $A_0OA_1$, $A_1OA_2$, $A_2OA_3$, …, $A_{n-1}OA_n$, $A_nOA_0$, astfel încât $${ang('A_{n-1}OA_n')} = ${formula}$ grade (pentru fiecare $n$), iar $${ang('A_nOA_0')} = a$ grade, cu $a > 0$. a) Calculați măsura unghiului $A_0OA_${j}$. b) Determinați valoarea maximă a lui $n$ și măsura unghiului $A_nOA_0$ pentru acest $n$.${pairs.length ? ' c) Arătați că există două semidrepte $OA_x$ și $OA_y$, astfel încât $OA_x \\perp OA_y$.' : ''}`,
+      text: `În jurul punctului $O$ considerăm unghiurile $A_0OA_1$, $A_1OA_2$, $A_2OA_3$, …, $A_{n-1}OA_n$, $A_nOA_0$, astfel încât $${ang('A_{k-1}OA_k')} = ${formula}$ grade (pentru $k = 1, 2, \\ldots, n$), iar $${ang('A_nOA_0')} = a$ grade, cu $a > 0$. a) Calculați măsura unghiului $A_0OA_${j}$. b) Determinați valoarea maximă a lui $n$ și măsura unghiului $A_nOA_0$ pentru acest $n$.${pairs.length ? ' c) Arătați că există două semidrepte $OA_x$ și $OA_y$, astfel încât $OA_x \\perp OA_y$.' : ''}`,
       solution: lines(
         `a) Primele unghiuri au ${Array.from({ length: j }, (_, i) => `$${f(i + 1)}^\\circ$`).join(', ')}, deci $${ang(`A_0OA_${j}`)} = ${part[j]}^\\circ$${part[j] > 180 ? ` (unghiul propriu are $${360 - part[j]}^\\circ$)` : ''}.`,
         `b) Suma tuturor unghiurilor din jurul lui $O$ este $360^\\circ$, iar $a > 0$, deci $${Array.from({ length: Math.min(n, 4) }, (_, i) => fk(i + 1)).join(' + ')}${n > 4 ? ' + \\ldots + ' + fk(n) : ''} < 360$. Sumele parțiale sunt ${part.slice(1).map((s) => `$${s}$`).join(', ')}, iar următoarea ar fi $${part[n] + f(n + 1)} \\ge 360$. Deci $n = ${n}$ și $${ang(`A_${n}OA_0`)} = 360^\\circ - ${part[n]}^\\circ = ${deg(a)}$.`,

@@ -686,8 +686,8 @@ export function figureFor(text: string): Fig | undefined {
 }
 
 /** The student-facing figure, with text inference only for exercises without an authored solution drawing. */
-export function statementFigure(exercise: Pick<Made, 'text' | 'fig' | 'solutionFig'>, infer = true): Fig | undefined {
-  return exercise.fig ?? (infer && !exercise.solutionFig ? figureFor(exercise.text) : undefined)
+export function statementFigure(exercise: Pick<Made, 'text' | 'fig' | 'solutionFig' | 'noFig'>, infer = true): Fig | undefined {
+  return exercise.fig ?? (infer && !exercise.solutionFig && !exercise.noFig ? figureFor(exercise.text) : undefined)
 }
 
 /** The same, failing loudly: for the tests. */

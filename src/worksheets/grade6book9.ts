@@ -197,7 +197,7 @@ export function recBisChain(rng: Rng): Made {
     solution: lines(
       `Notăm $${ang('AOB')} = x$. Fiecare bisectoare înjumătățește unghiul: ${idx.map((i) => `$${ang(`AOM_${i}`)} = \\frac{x}{${2 ** i}}$`).join(', ')}.`,
       `$OM_${k}$ este în interiorul unghiului $AOM_1$, deci`,
-      show(`${ang(`M_1OM_${k}`)} = \\frac{x}{2} - \\frac{x}{${den}} = \\frac{${num}x}{${den}} = ${deg(v)} \\Rightarrow x = ${deg(a)}`),
+      show(`${ang(`M_1OM_${k}`)} = \\frac{x}{2} - \\frac{x}{${den}} = \\frac{${num === 1 ? '' : num}x}{${den}} = ${deg(v)} \\Rightarrow x = ${deg(a)}`),
     ),
     verify: () => (a * num) / den === v && a < 180,
   }
@@ -317,6 +317,7 @@ export function recTangentX(rng: Rng): Made {
         `Convine doar un număr natural pentru care ambele raze sunt pozitive: $x = ${sols.join('$ sau $x = ')}$ (razele $${sols.map((x) => `${p * x + q}$ cm și $${s * x}`).join('$ cm; $')}$ cm).`,
       ),
       verify: () => sols.length >= 1 && (inner ? Math.abs(r1 - r2) === d : r1 + r2 === d),
+      noFig: true,
     }
   }
 }

@@ -323,7 +323,7 @@ export function ratioChain(rng: Rng): Made {
   return {
     text: `Raportul dintre ${X} și ${Z} este $\\frac{${a}}{${b}}$, iar raportul dintre ${Y} și ${Z} este $\\frac{${c}}{${d}}$. Aflați raportul dintre ${X} și ${Y}.`,
     solution: lines(
-      `Notăm cele trei mărimi cu $x$, $y$ și $z$. Atunci:`,
+      `Notăm cu $x$ și $y$ cele două mărimi din întrebare, în ordine, și cu $z$ mărimea cu care sunt comparate amândouă. Atunci:`,
       show(`\\frac{x}{y} = \\frac{x}{z} : \\frac{y}{z} = \\frac{${a}}{${b}} : \\frac{${c}}{${d}} = \\frac{${a}}{${b}} \\cdot \\frac{${d}}{${c}} = ${frac(a * d, b * c)}`),
     ),
     verify: () => near(a / b / (c / d), reduce(a * d, b * c)[0] / reduce(a * d, b * c)[1]),

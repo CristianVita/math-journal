@@ -135,12 +135,12 @@ export function perpAcute(rng: Rng): Made {
       ? lines(
         `a) $${ang('NOA')} = ${ang('NOB')} - ${ang('AOB')} = 90^\\circ - ${deg(a)} = ${deg(90 - a)}$, iar $OA$ este în interiorul unghiului $MON$:`,
         show(`${ang('MON')} = ${ang('MOA')} + ${ang('AON')} = 90^\\circ + ${deg(90 - a)} = ${deg(180 - a)}`),
-        `b) $${ang('AOB')} + ${ang('MON')} = ${deg(a)} + ${deg(180 - a)} = 180^\\circ$: aici unghiurile sunt suplementare. (Dacă $M$ ar fi de cealaltă parte a dreptei $OA$, ar ieși congruente: depinde de desen.)`,
+        `b) $${ang('AOB')} + ${ang('MON')} = ${deg(a)} + ${deg(180 - a)} = 180^\\circ$, deci unghiurile sunt suplementare.`,
       )
       : lines(
         `a) $${ang('NOA')} = 90^\\circ - ${deg(a)} = ${deg(90 - a)}$, iar $N$ e în interiorul unghiului drept $MOA$:`,
         show(`${ang('MON')} = ${ang('MOA')} - ${ang('NOA')} = 90^\\circ - ${deg(90 - a)} = ${deg(a)}`),
-        `b) Unghiurile $AOB$ și $MON$ sunt congruente. (Dacă $M$ ar fi de aceeași parte a dreptei $OA$ cu $B$, ar ieși suplementare: depinde de desen.)`,
+        `b) Unghiurile $AOB$ și $MON$ sunt congruente (au aceeași măsură).`,
       ),
     fig: raysFig({ A: 0, B: a, M: same ? 90 : -90, N: a - 90 }, { right: [same ? 'AOM' : 'MOA', 'NOB'] }),
     verify: () => (same ? 90 + (90 - a) : 90 - (90 - a)) === (same ? 180 - a : a),

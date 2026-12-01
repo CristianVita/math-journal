@@ -61,6 +61,22 @@ import { KINDS as K6B7 } from './grade6book7'
 import { KINDS as K6B8 } from './grade6book8'
 import { KINDS as K6B9 } from './grade6book9'
 import { KINDS as K6B10 } from './grade6book10'
+import { KINDS as K6B11 } from './grade6book11'
+import { KINDS as K6B12 } from './grade6book12'
+import { KINDS as K6B13 } from './grade6book13'
+import { KINDS as K6B14 } from './grade6book14'
+import { KINDS as K6B15 } from './grade6book15'
+import { KINDS as K6B16 } from './grade6book16'
+import { KINDS as K6B17 } from './grade6book17'
+import { KINDS as K6B18 } from './grade6book18'
+import { KINDS as K6B19 } from './grade6book19'
+import { KINDS as K6B20 } from './grade6book20'
+import { KINDS as K6B21 } from './grade6book21'
+import { KINDS as K6B22 } from './grade6book22'
+import { KINDS as K6B23 } from './grade6book23'
+import { CONTEST_TRIANGLE } from './grade6book24'
+import { KINDS as K6B25 } from './grade6book25'
+import { KINDS as K6B26 } from './grade6book26'
 
 export type Level = 1 | 2 | 3 | 4
 export type Grade = 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
@@ -79,6 +95,8 @@ export interface Made {
   fig?: Fig
   /** a construction reserved for the solution; when `fig` is absent, the statement is text-only */
   solutionFig?: Fig
+  /** no figure guessed from the text (it would be wrong or would give the answer away) */
+  noFig?: boolean
 }
 
 /** One kind of exercise as first written: one form for each level. */
@@ -943,7 +961,7 @@ const expressions: Kind = {
 // grade6book3.ts & grade6book4.ts (29 November 2026): Mate 2000+ Consolidare, grade VI, chapters 3 and 4, added after
 // the forms of these two kinds (they are not made with fromKinds)
 function bookProportion(id: string, l: 1 | 2 | 3): Form[] {
-  return [...K6B3, ...K6B4, ...K6B5, ...K6B9, ...K6B10].filter((k) => k.joins === id).flatMap((k) => k.forms[l])
+  return [...K6B3, ...K6B4, ...K6B5, ...K6B9, ...K6B10, ...K6B12, ...K6B13, ...K6B14, ...K6B25, ...K6B26].filter((k) => k.joins === id).flatMap((k) => k.forms[l])
 }
 
 export const GENERATORS: Generator[] = [
@@ -956,7 +974,7 @@ export const GENERATORS: Generator[] = [
   withForms(fractionsVI, { 1: [F.fractionOfNumber], 2: [F.fractionSquare], 3: [F.fractionMixed] }),
   withForms(percents, { 1: [F.fractionOfNumber, ...bookProportion('vi-percent', 1)], 2: [F.percentWhole, ...bookProportion('vi-percent', 2)], 3: [F.percentTwice, ...bookProportion('vi-percent', 3)] }),
   withForms(proportions, { 1: [F.proportionCross, ...bookProportion('vi-proportion', 1)], 2: [F.proportionInverse, ...bookProportion('vi-proportion', 2)], 3: [F.proportionInverseSplit, ...bookProportion('vi-proportion', 3)] }),
-  withForms(integers, { 1: [F.integersAbs], 2: [F.integersEquation], 3: [F.integersSigns] }),
+  withForms(integers, { 1: [F.integersAbs, ...bookProportion('vi-integers', 1)], 2: [F.integersEquation, ...bookProportion('vi-integers', 2)], 3: [F.integersSigns, ...bookProportion('vi-integers', 3)] }),
   withForms(anglesVI, { 1: [F.anglesIsosceles, ...bookProportion('vi-angles', 1)], 2: [F.anglesVertical, ...bookProportion('vi-angles', 2)], 3: [F.anglesExterior, ...bookProportion('vi-angles', 3)] }),
 
   withForms(radicals, { 1: [F.radicalsProduct], 2: [F.radicalsRationalize] }, [H.radicalsHard, F.radicalsCompare]),
@@ -1042,9 +1060,9 @@ function fromForms(id: string, label: string, topic: Kind['topic'], forms: Recor
  * A kind of the contest level only, as in the school competitions of each grade: at the other levels it has no forms,
  * so the page does not offer it there.
  */
-function contest(id: string, grade: Grade, label: string, list: Form[]): Generator {
+function contest(id: string, grade: Grade, label: string, list: Form[], topic: Generator['topic'] = 'Algebră'): Generator {
   return {
-    id, grade, topic: 'Algebră', label,
+    id, grade, topic, label,
     forms: (level) => (level === 4 ? list.length : 0),
     make(rng, _level, form) {
       const i = form ?? Math.floor(rng() * list.length)
@@ -1060,6 +1078,7 @@ GENERATORS.push(
   contest('vi-contest-divisibility', 6, 'Divizibilitate, c.m.m.d.c., c.m.m.m.c.', [C.remainders, C.gcdProduct, C.countMultiples, C2.primesParity]),
   contest('vi-contest-fractions', 6, 'Fracții: sume, ireductibile, numere naturale', [C.telescopingFractions, C.irreducible, C.naturalFraction, C2.reducibleFraction, C2.squaresSumBound]),
   contest('vi-contest-olympiad', 6, 'Șiruri, proporții, probleme', [C3.proportionChain, C3.geometricCount, C3.periodicSequence, C3.horseshoes, C3.squareConsecutiveSum]),
+  contest('vi-contest-triangle', 6, 'Triunghiul: demonstrații de concurs (Mate 2000+)', CONTEST_TRIANGLE, 'Geometrie'),
   contest('vii-contest-reals', 7, 'Radicali: sume, comparații, radicali dubli', [C.rootTelescoping, C.compareRoots, C.nestedRoot, C2.threeDigitRoot]),
   contest('vii-contest-algebra', 7, 'Ecuații în numere întregi, minime, divizibilitate', [C.integerEquation, C.minimumSquares, C.sumProduct, C2.minMaxQuadratic, C2.linearDivisibility, C2.absoluteTriples]),
   contest('vii-contest-olympiad', 7, 'Resturi, ecuații în întregi, triunghiul din relații', [C3.squaresModulo, C3.equilateralFromRelations, C3.squareTimesAbs, C3.noIntegerSolutions]),
@@ -1082,7 +1101,7 @@ const DRAWN: GradeKinds = [
 // K6B1, K6B2, K6B3, K6B4: grade VI, Mate 2000+ Consolidare, chapters 1–4
 // (29 November 2026), joined to vi-sets, vi-gcd-lcm and vi-ratios (K6B3/K6B4 also to vi-percent and vi-proportion, above);
 // the new kinds (vi-divisibility, vi-data) are registered with the grade VI kinds below
-const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG, ...K6B1, ...K6B2.filter((k) => k.joins), ...K6B3, ...K6B4.filter((k) => k.joins === 'vi-ratios'), ...K6B6, ...K6B7, ...K6B8, ...K6B9.filter((k) => k.joins === 'vi-lines-circle'), ...K6B10.filter((k) => ['vi-sets', 'vi-gcd-lcm', 'vi-lines-circle'].includes(k.joins!))]
+const PUISOR = [...KPU1, ...KPU2, ...KPU3, ...KPU4, ...KFIG, ...KB5, ...KB5FIG, ...K6B1, ...K6B2.filter((k) => k.joins), ...K6B3, ...K6B4.filter((k) => k.joins === 'vi-ratios'), ...K6B6, ...K6B7, ...K6B8, ...K6B9.filter((k) => k.joins === 'vi-lines-circle'), ...K6B10.filter((k) => ['vi-sets', 'vi-gcd-lcm', 'vi-lines-circle'].includes(k.joins!)), ...K6B15, ...K6B18, ...K6B19, ...K6B20, ...K6B21, ...K6B22, ...K6B23, ...[...K6B25, ...K6B26].filter((k) => !['vi-percent', 'vi-proportion', 'vi-angles', 'vi-integers'].includes(k.joins!))]
 export const JOINED = new Set(PUISOR.flatMap((k) => (k.joins ? [k.joins] : [])))
 const joinedForms = (id: string, l: 1 | 2 | 3) => PUISOR.filter((k) => k.joins === id).flatMap((k) => k.forms[l])
 const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
@@ -1093,7 +1112,7 @@ const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
     { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
   )
 })
-GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins)]), ...fromKinds(7, K7))
+GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, K7))
 // grade V after the Mate 2000+ Consolidare workbook, part I, photographed by the user (13 November 2026);
 // levels by the stars of its sections (Supermate counted as hard)
 GENERATORS.push(...fromKinds(5, KB1), ...fromKinds(5, KB2), ...fromKinds(5, KB3))

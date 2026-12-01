@@ -75,6 +75,7 @@ export function cPointPos(rng: Rng): Made {
       `d) Discul este format din cerc și interiorul lui: ${items.filter((it) => it.k !== 'out').map((it) => `$${it.n}$`).join(', ')}.`,
     ),
     verify: () => items.every((it) => (it.k === 'in' ? it.v < r : it.k === 'out' ? it.v > r : it.v === r)),
+    noFig: true,
   }
 }
 
@@ -107,7 +108,7 @@ export function cArcFromAngle(rng: Rng): Made {
   return {
     text: `Punctele $A$, $B$, $C$, $D$ sunt pe cercul $\\mathcal{C}(O, r)$. a) Dacă $${ang('AOB')} = ${dm(a)}$, aflați măsura arcului mic și măsura arcului mare $AB$. b) Dacă măsura arcului mare $CD$ este $${dm(b)}$, aflați măsura arcului mic $CD$ și măsura unghiului la centru $COD$.`,
     solution: lines(
-      `a) Arcul mic are măsura unghiului la centru: $${arc('AB')} = ${dm(a)}$. Arcul mare: $360^\\circ - ${dm(a)} = 359^\\circ 60' - ${dm(a)} = ${dm(21600 - a)}$.`,
+      `a) Arcul mic are măsura unghiului la centru: $${arc('AB')} = ${dm(a)}$. Arcul mare: $360^\\circ - ${dm(a)} = ${a % 60 ? `359^\\circ 60' - ${dm(a)} = ` : ''}${dm(21600 - a)}$.`,
       `b) Arcul mic $CD$: $360^\\circ - ${dm(b)} = ${dm(21600 - b)}$, iar $${ang('COD')} = ${dm(21600 - b)}$.`,
     ),
     verify: () => a < 10800 && b > 10800,
@@ -186,6 +187,7 @@ export function cTwoCircles(rng: Rng): Made {
       rows.map(([a, b, d], i) => `${L[i]}) $r_1 + r_2 = ${a + b}$ cm, $r_1 - r_2 = ${a - b}$ cm, $O_1O_2 = ${d}$ cm: cercuri ${POS[posOf(a, b, d)]}.`).join('\n\n'),
     ),
     verify: () => rows.every((row, i) => posOf(...row) === kinds[i]),
+    noFig: true,
   }
 }
 
@@ -365,6 +367,7 @@ export function cTwoDiameters(rng: Rng): Made {
         `c) $O_1O_2 = r_1 + r_2$, deci cercurile sunt tangente exterior (în punctul $P$).`,
       ),
       verify: () => p / 2 + (a - p) / 2 === a / 2,
+      noFig: true,
     }
   }
   for (;;) {
@@ -379,6 +382,7 @@ export function cTwoDiameters(rng: Rng): Made {
         `$${cm(pq)} ${pq > 2 * s ? '>' : pq === 2 * s ? '=' : '<'} ${cm(2 * s)}$${pq < 2 * s ? ' și $PQ > r_1 - r_2 = 0$' : ''}, deci cercurile sunt ${POS[k]}.`,
       ),
       verify: () => ['ext', 'tanExt', 'sec'].includes(k),
+      noFig: true,
     }
   }
 }
@@ -417,6 +421,7 @@ export function cParamCircles(rng: Rng): Made {
         `d) $x - ${c} = ${r1 + r2}$, $x = ${c + r1 + r2}$.`,
       ),
       verify: () => posOf(r1, r2, lo - c) === 'sec' && posOf(r1, r2, hi - c) === 'sec',
+      noFig: true,
     }
   }
   for (;;) {
@@ -429,6 +434,7 @@ export function cParamCircles(rng: Rng): Made {
         `b) Tangente exterior: $x + ${r2} = ${d}$, $x = ${d - r2}$.`,
       ),
       verify: () => posOf(d + r2, r2, d) === 'tanInt' && posOf(Math.max(d - r2, r2), Math.min(d - r2, r2), d) === 'tanExt',
+      noFig: true,
     }
   }
 }

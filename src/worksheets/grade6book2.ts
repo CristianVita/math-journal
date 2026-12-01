@@ -118,7 +118,7 @@ export function divPrimesInRange(rng: Rng): Made {
   return {
     text: `Se consideră mulțimea de numere $M = \\{${a}, ${a + 1}, \\ldots, ${a + 19}\\}$. Aflați: a) mulțimea $A$ a numerelor prime din $M$; b) mulțimea $B$ a numerelor compuse din $M$.`,
     solution: lines(
-      `Un număr compus are un divizor prim $p$ cu $p \\cdot p$ cel mult egal cu numărul. Aici ajunge să încercăm numerele prime până la $${pm}$, pentru că $${pm}^2 = ${pm * pm} \\le ${a + 19}$.`,
+      `Un număr compus are un divizor prim $p$ cu $p \\cdot p$ cel mult egal cu numărul. Aici ajunge să încercăm numerele prime până la $${pm}$, pentru că următorul număr prim, $${primesTo(200).find((p) => p > pm)}$, are pătratul $${primesTo(200).find((p) => p > pm)! ** 2} > ${a + 19}$.`,
       `Numerele compuse, cu câte un divizor: ${C.map((x) => `$${x} = ${spf(x)} \\cdot ${x / spf(x)}$`).join(', ')}.`,
       `a) $A = ${set(P)}$`,
       `b) $B$ are celelalte $${C.length}$ numere din $M$, scrise mai sus.`,
@@ -136,7 +136,10 @@ export function divIsPrime(rng: Rng): Made {
     small: range(37, 2000).filter((n) => !isPrime(n) && n % 2 !== 0 && n % 5 !== 0),
   }
   const { primes, semi, small } = pools
-  const ns = shuffle(rng, [...shuffle(rng, primes).slice(0, 2), pick(rng, semi), pick(rng, small)])
+  const s1 = pick(rng, semi)
+  let s2 = pick(rng, small)
+  while (s2 === s1) s2 = pick(rng, small)
+  const ns = shuffle(rng, [...shuffle(rng, primes).slice(0, 2), s1, s2])
   const why = (n: number) => {
     if (!isPrime(n)) return `$${n} = ${spf(n)} \\cdot ${n / spf(n)}$, deci este compus.`
     const ps = primesTo(Math.floor(Math.sqrt(n)))
@@ -150,7 +153,7 @@ export function divIsPrime(rng: Rng): Made {
       'Dacă un număr nu are divizori primi $p$ cu $p \\cdot p$ mai mic sau egal cu el, atunci este prim.',
       ...ns.map((n, i) => `${L[i]}) $${n}$: ${why(n)}`),
     ),
-    verify: () => ns.filter(isPrime).length === 2,
+    verify: () => ns.filter(isPrime).length === 2 && new Set(ns).size === 4,
   }
 }
 
@@ -767,7 +770,7 @@ export function divPowerExpression(rng: Rng): Made {
       solution: lines(
         `Scoatem factor comun $${b}^n$:`,
         show(`A = ${b}^n(${inside}) = ${b}^n \\cdot ${s}`),
-        `$${s} = ${d} \\cdot ${s / d}$, deci $A = ${d} \\cdot ${s / d} \\cdot ${b}^n$ se divide cu $${d}$.`,
+        s === d ? `Deci $A$ se divide cu $${d}$.` : `$${s} = ${d} \\cdot ${s / d}$, deci $A = ${d} \\cdot ${s / d} \\cdot ${b}^n$ se divide cu $${d}$.`,
       ),
       verify: () => range(0, 6).every((n) => (cs[0] * b ** n + cs[1] * b ** (n + 1) + cs[2] * b ** (n + 2)) % d === 0),
     }
