@@ -37,6 +37,8 @@ describe('each generator, at each level, in each of its forms', () => {
               // "de" glued to the next word
               expect(t, `${g.id} ${level}/${form}`).not.toMatch(/\bde(cifre|pagini|termeni|lei|ani|picioare|ori)\b/)
               expect((t.replace(/\$\$[\s\S]+?\$\$/g, '').match(/\$/g) ?? []).length % 2, `${g.id} ${level}/${form}: unmatched $`).toBe(0)
+              // LaTeX outside the formulas is printed as it is: "12{,}9 cm" (2 December 2026)
+              expect(t.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g, ''), `${g.id} ${level}/${form} seed ${seed}`).not.toMatch(/\{,\}|\\(frac|cdot|circ|sqrt|text)\b/)
             }
             // a figure drawn by the form: its points defined, inside its size, and it draws
             if (m.fig) {

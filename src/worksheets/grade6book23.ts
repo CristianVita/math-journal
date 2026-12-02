@@ -377,7 +377,7 @@ export function rtBisector60(rng: Rng): Made {
     solution: lines(
       `$${ang('AOM')} = ${ang('BOM')} = 30^\\circ$. Fie $P$ piciorul perpendicularei din $M$ pe $OA$.`,
       `În triunghiul dreptunghic $OPM$, cateta $MP$ se opune unghiului de $30^\\circ$: $MP = \\dfrac{OM}{2} = ${num(d / 2)}$ cm.`,
-      `Punctele bisectoarei sunt egal depărtate de laturi, deci distanța de la $M$ la $OB$ este tot ${num(d / 2)} cm.`,
+      `Punctele bisectoarei sunt egal depărtate de laturi, deci distanța de la $M$ la $OB$ este tot $${num(d / 2)}$ cm.`,
     ),
     noFig: true,
     verify: () => d > 0,

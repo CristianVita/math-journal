@@ -508,7 +508,8 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .en-choices { margin-top: 4px; }
 .en-part { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; }
 .en-part-text { flex: 1; min-width: 0; }
-.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
+/* only the box round a figure: a margin on the svg itself made html2canvas cut its right edge (1 December 2026) */
+div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 .en-fig svg { display: block; }
 .en-answer { margin-top: 6px; padding: 4px 8px; background: #fefce8; border-left: 3px solid #eab308; font-size: 15px; }
 .en-note { margin-top: 18px; font-style: italic; font-size: 14px; }
@@ -602,5 +603,7 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 :root[data-theme="dark"] .en-fig { filter: invert(1) hue-rotate(180deg); }
 /* on the worksheet paper the whole sheet is inverted already: once is enough */
 :root[data-theme="dark"] .ws-paper .en-fig { filter: none; }
+/* the PDF and Word pages are white and never inverted: their figures stay black */
+:root[data-theme="dark"] .ws-print-page .en-fig { filter: none; }
 :root[data-theme="dark"] .ws-paper .btn.primary { color: #fff; }
 :root[data-theme="dark"] .ws-paper .btn.primary:hover { background: #4338ca; }

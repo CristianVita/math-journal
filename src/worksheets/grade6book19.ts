@@ -77,7 +77,7 @@ function natureCase(rng: Rng, kind: number, t: string): Nature {
       let b = a
       if (!same) do b = int(rng, 15, 60); while (b === a || !valid(a, a, b))
       return [`$${XY} = ${cm(a)}$ cm, $${YZ} = ${num(b / 100)}$ dm și $${XZ} = ${a}$ mm`, same
-        ? `$${YZ} = ${num(b / 100)}$ dm $= ${cm(b)}$ cm și $${XZ} = ${a}$ mm $= ${cm(a)}$ cm: toate laturile au ${cm(a)} cm, deci triunghiul este echilateral`
+        ? `$${YZ} = ${num(b / 100)}$ dm $= ${cm(b)}$ cm și $${XZ} = ${a}$ mm $= ${cm(a)}$ cm: toate laturile au $${cm(a)}$ cm, deci triunghiul este echilateral`
         : `$${YZ} = ${num(b / 100)}$ dm $= ${cm(b)}$ cm și $${XZ} = ${a}$ mm $= ${cm(a)}$ cm, deci $${XY} = ${XZ}$ și triunghiul este isoscel`]
     }
   }
@@ -103,7 +103,7 @@ export function triPerimeter(rng: Rng): Made {
   const AB = r * 2 * int(rng, 1, 5), BC = (AB * p) / r, AC = (AB + BC) / 2
   const mm = int(rng, 15, 60), cmc = int(rng, 10, 40), dmc = int(rng, 10, 40)
   return {
-    text: `Calculați perimetrul unui triunghi $ABC$ dacă: a) semiperimetrul este ${cm(s)} cm; b) $AB = ${AB}$ cm, $BC = ${frac(p, r)} \\cdot AB$, iar lungimea laturii $AC$ este media aritmetică a lungimilor laturilor $AB$ și $BC$; c) $AB = ${mm}$ mm, $BC = ${cm(cmc)}$ cm și $AC = ${num(dmc / 100)}$ dm.`,
+    text: `Calculați perimetrul unui triunghi $ABC$ dacă: a) semiperimetrul este $${cm(s)}$ cm; b) $AB = ${AB}$ cm, $BC = ${frac(p, r)} \\cdot AB$, iar lungimea laturii $AC$ este media aritmetică a lungimilor laturilor $AB$ și $BC$; c) $AB = ${mm}$ mm, $BC = ${cm(cmc)}$ cm și $AC = ${num(dmc / 100)}$ dm.`,
     solution: lines(
       `a) $\\mathcal{P} = 2 \\cdot ${cm(s)} = ${cm(2 * s)}$ cm.`,
       `b) $BC = ${frac(p, r)} \\cdot ${AB} = ${BC}$ cm, $AC = \\frac{${AB} + ${BC}}{2} = ${num(AC)}$ cm, deci $\\mathcal{P} = ${AB} + ${BC} + ${num(AC)} = ${num(AB + BC + AC)}$ cm.`,
@@ -121,9 +121,9 @@ export function triSidesFromPerimeter(rng: Rng): Made {
   do { u = int(rng, 6, 25); d = int(rng, 2, 15) } while (!valid(k * u, m * u, k * u + d))
   const AB = k * u, BC = m * u, AC = AB + d, P = AB + BC + AC
   return {
-    text: `Aflați lungimile laturilor unui triunghi $ABC$ știind că perimetrul triunghiului este de ${cm(P)} cm, $AC$ este cu ${cm(d)} cm mai mare decât $AB$ și $AB$ reprezintă $${frac(k, m)}$ din $BC$.`,
+    text: `Aflați lungimile laturilor unui triunghi $ABC$ știind că perimetrul triunghiului este de $${cm(P)}$ cm, $AC$ este cu $${cm(d)}$ cm mai mare decât $AB$ și $AB$ reprezintă $${frac(k, m)}$ din $BC$.`,
     solution: lines(
-      `Împărțim $BC$ în ${m} părți egale: $AB$ are ${k} astfel de părți, iar $AC$ are ${k} părți și încă ${cm(d)} cm.`,
+      `Împărțim $BC$ în ${m} părți egale: $AB$ are ${k} astfel de părți, iar $AC$ are ${k} părți și încă $${cm(d)}$ cm.`,
       show(`${m + 2 * k} \\text{ parti} + ${cm(d)} = ${cm(P)} \\Rightarrow \\text{o parte} = (${cm(P)} - ${cm(d)}) : ${m + 2 * k} = ${cm(u)}`),
       `$BC = ${m} \\cdot ${cm(u)} = ${cm(BC)}$ cm, $AB = ${k} \\cdot ${cm(u)} = ${cm(AB)}$ cm, $AC = ${cm(AB)} + ${cm(d)} = ${cm(AC)}$ cm.`,
     ),
@@ -311,7 +311,7 @@ export function triIsoscelesTwoCases(rng: Rng): Made {
   const legA = (P - s) / 2, okA = legA > 0 && s < 2 * legA
   const baseB = P - 2 * s, okB = baseB > 0 && baseB < 2 * s
   const check = (b: number, l: number, ok: boolean) => ok
-    ? `$${num(b)} < ${num(l)} + ${num(l)}$, deci triunghiul există: laturile au ${num(l)} cm, ${num(l)} cm și ${num(b)} cm.`
+    ? `$${num(b)} < ${num(l)} + ${num(l)}$, deci triunghiul există: laturile au $${num(l)}$ cm, $${num(l)}$ cm și $${num(b)}$ cm.`
     : b <= 0 ? 'baza ar avea lungimea negativă sau zero: cazul nu este posibil.' : `$${num(b)} \\geq ${num(l)} + ${num(l)}$: triunghiul nu există.`
   const both = okA && okB
   return {

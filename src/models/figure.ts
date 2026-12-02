@@ -78,7 +78,10 @@ function splitAngle(a: string): string[] {
 const fmt = (n: number) => Number(n.toFixed(1))
 const line = (pts: Pt[]) => pts.map((q, i) => `${i ? 'L' : 'M'}${fmt(q[0])} ${fmt(q[1])}`).join(' ')
 
-function figureBody(fig: Fig): string {
+/** left, top, right, bottom of what is drawn */
+type Box = [number, number, number, number]
+
+function figureBody(fig: Fig, box?: Box): string {
   const parts: string[] = []
   const stroke = 'stroke="#111" stroke-width="1.3" fill="none" stroke-linejoin="round"'
   const dash = 'stroke-dasharray="5 4"'
@@ -191,6 +194,13 @@ function figureBody(fig: Fig): string {
     const lx = x + off[0] * 10
     const ly = y + off[1] * 10 + 5
     placed.push([lx, ly - 5])
+    if (box) {
+      const hw = 5.5 * name.length
+      box[0] = Math.min(box[0], lx - hw)
+      box[1] = Math.min(box[1], ly - 13)
+      box[2] = Math.max(box[2], lx + hw)
+      box[3] = Math.max(box[3], ly + 4)
+    }
     parts.push(`<text x="${fmt(lx)}" y="${fmt(ly)}" text-anchor="middle" font-style="italic" font-size="14">${letter(name)}</text>`)
   }
   for (const t of fig.t ?? []) {
@@ -204,16 +214,27 @@ function figureBody(fig: Fig): string {
 }
 
 export function figureSvg(fig: Fig): string {
-  // a margin all round, so that a letter by the edge is never cut
+  // a margin all round, wide enough for the letters, so that a letter by the edge is never cut
+  // (the C of a triangle was cut on the worksheets, 1 December 2026)
   const pad = 10
   const { detail } = fig
   const height = Math.max(fig.h, detail?.h ?? 0)
-  const width = fig.w + 2 * pad + (detail ? detail.w + 2 * pad : 0)
-  const main = figureBody(fig)
-  const body = detail
-    ? `<g transform="translate(0 ${(height - fig.h) / 2})">${main}</g><g transform="translate(${fig.w + 2 * pad} ${(height - detail.h) / 2})">${figureBody(detail)}</g>`
-    : main
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="en-fig" width="${width}" height="${height + 2 * pad}" viewBox="${-pad} ${-pad} ${width} ${height + 2 * pad}" font-family="'Times New Roman', Times, serif" fill="#111">${body}</svg>`
+  const draw = (f: Fig) => {
+    const b: Box = [0, 0, f.w, f.h]
+    const svg = figureBody(f, b)
+    const dy = (height - f.h) / 2
+    return { svg, dy, l: Math.max(pad, 2 - b[0]), r: Math.max(pad, b[2] - f.w + 2), t: Math.max(pad, 2 - b[1] - dy), b: Math.max(pad, b[3] - f.h + 2 - dy) }
+  }
+  const m = draw(fig)
+  const d = detail ? draw(detail) : undefined
+  const top = Math.ceil(Math.max(m.t, d?.t ?? 0))
+  const bottom = Math.ceil(Math.max(m.b, d?.b ?? 0))
+  const left = Math.ceil(m.l)
+  const width = Math.ceil(left + fig.w + m.r + (d && detail ? d.l + detail.w + d.r : 0))
+  const body = d && detail
+    ? `<g transform="translate(0 ${m.dy})">${m.svg}</g><g transform="translate(${fmt(fig.w + m.r + d.l)} ${d.dy})">${d.svg}</g>`
+    : m.svg
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="en-fig" width="${width}" height="${height + top + bottom}" viewBox="${-left} ${-top} ${width} ${height + top + bottom}" font-family="'Times New Roman', Times, serif" fill="#111">${body}</svg>`
 }
 
 // ---------- helpers for writing the figures ----------
