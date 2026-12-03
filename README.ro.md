@@ -30,6 +30,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 
 **Tablă (geometrie)**
 - Punct, segment (cu lungime), dreaptă, semidreaptă, cerc, poligon, poligon regulat cu n laturi
+- **Rândul Figuri**, ca în Caiet: triunghiuri, pătrat, dreptunghi, paralelogram, romb, trapeze (isoscel, oarecare, dreptunghic), zmeu, cerc, desenate prin tragere, cu litere la vârfuri. Tras de un vârf, figura rămâne de tipul ei: trapezul își păstrează bazele paralele (deci cel isoscel devine oarecare), paralelogramul rămâne paralelogram, pătratul pătrat
 - **Triunghiuri** după tip și dimensiuni: dreptunghic (catete), ascuțitunghic și obtuzunghic (trei laturi, verificate față de tip), echilateral, isoscel
 - **Unghiul dintre două linii**, cu măsura afișată (grade sau radiani) și marcaj automat de unghi drept; măsurile de la același vârf nu se suprapun
 - **Construiește un unghi** din trei puncte (al doilea este vârful), cu măsura exactă și lungimile exacte ale laturilor scrise într-un dialog
@@ -68,7 +69,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Mărimea literelor punctelor se alege, de la mici la uriașe
 - Rândul Figuri (segment, triunghiuri, patrulatere, zmeu, cerc, elipsă), cu vârfuri cu litere pe care se poate construi; scrii datele problemei (laturi, înălțime, un unghi) și figura ia forma lor, în același loc pe pagină
 - Rândul Construcții: toate uneltele Tablei, separat pe fiecare pagină
-- **Unealta „Ecuație”** (tasta Q): scrii o ecuație, tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali
+- **Unealta „Ecuație”** (tasta Q): scrii o ecuație, tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali. Exponentul unei puteri singure pe partea ei, tras peste egal, pune cealaltă parte sub un radical de același ordin, cu ± la ordin par: din x² = 9 iese x = ±√9
 - Instrumentele de desen, care stau deasupra construcțiilor, și corpurile 3D, care **se rotesc în spațiu** ca pe Tablă
 - **Zoom fluid** între 50% și 300%: rotița mouse-ului sau touchpad-ul, Ctrl cu + sau -, Ctrl+0 pentru revenire, sau butoanele. Micșorată, foaia crește cât fereastra, iar ce scrii acolo rămâne de găsit la 100%
 - Export în PDF, Word sau PNG

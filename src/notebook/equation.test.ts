@@ -69,7 +69,39 @@ describe('equations whose terms go across the equals sign', () => {
     expect(carried(eq('√2x = 4'), P('l', 'fac', 0, 0), true)).toBe(': √2')
   })
 
+  it('the exponent of a power alone on its side puts the other side under a root', () => {
+    expect(moved('x² = 9', P('l', 'exp', 0, 0))).toBe('x = ±√9')
+    expect(moved('x³ = 8', P('l', 'exp', 0, 0))).toBe('x = ³√8')
+    expect(moved('x⁴ = 16', P('l', 'exp', 0, 0))).toBe('x = ±⁴√16')
+    expect(moved('(x + 1)² = 5', P('l', 'exp', 0, 0))).toBe('x + 1 = ±√5')
+    expect(moved('x² = 2y + 1', P('l', 'exp', 0, 0))).toBe('x = ±√(2y + 1)')
+    expect(moved('x² = 9/4', P('l', 'exp', 0, 0))).toBe('x = ±√(9/4)')
+    expect(moved('25 = (x − 3)²', P('r', 'exp', 0, 0))).toBe('±√25 = x − 3')
+    // not alone, or with a sign or a number before it: the whole term goes
+    expect(moved('2x² = 8', P('l', 'exp', 0, 0))).toBe('0 = 8 − 2x²')
+    expect(moved('x² − 4 = 0', P('l', 'exp', 0, 0))).toBe('−4 = −x²')
+    expect(carried(eq('x² = 9'), P('l', 'exp', 0, 0), false)).toBe('²')
+    expect(carried(eq('x² = 9'), P('l', 'exp', 0, 0), true)).toBe('±√')
+    expect(carried(eq('x³ = 8'), P('l', 'exp', 0, 0), true)).toBe('³√')
+    // what comes out is read back, and a ± term keeps its sign when it moves again
+    for (const s of ['x = ±√9', 'x = ³√8', 'x = ±⁴√16', 'x = 1 ± √5'])
+      expect(equationText(eq(s)), s).toBe(s)
+    expect(equationText(eq('x = ∛8'))).toBe('x = ³√8')
+    expect(moved('±√25 = x − 3', P('r', 'term', 1))).toBe('±√25 + 3 = x')
+  })
+
+  it('finds the exponent drawn, before what it raises', () => {
+    const measure = (t: string) => t.length * 10
+    const l = layoutEquation(eq('x² = 9'), 20, measure)
+    const two = l.pieces.find((p) => p.kind === 'text' && p.text === '2')!
+    if (two.kind === 'text') expect(partAt(l, 20, two.x + 1, two.y - 4)?.part).toEqual(P('l', 'exp', 0, 0))
+    const r = layoutEquation(eq('x = ³√8'), 20, measure)
+    expect(r.pieces.some((p) => p.kind === 'text' && p.small && p.text === '3')).toBe(true)
+  })
+
   it('says why a move cannot be made', () => {
+    expect(typeof moveAcross(eq('x⁰ = 1'), P('l', 'exp', 0, 0))).toBe('string')
+    expect(typeof moveAcross(eq('x¹ = 1'), P('l', 'exp', 0, 0))).toBe('string')
     expect(typeof moveAcross(eq('0x = 4'), P('l', 'fac', 0, 0))).toBe('string')
     expect(typeof moveAcross(eq('1x = 4'), P('l', 'fac', 0, 0))).toBe('string')
   })

@@ -1,5 +1,6 @@
 // Equations in the notebook whose terms are dragged across the equals sign (asked for by the user on 3 December 2026):
-// "7x + 3 = 0", drag +3 to the right: "7x = −3"; "5x = 9", drag 5 to the right: "x = 9/5" with a fraction bar.
+// "7x + 3 = 0", drag +3 to the right: "7x = −3"; "5x = 9", drag 5 to the right: "x = 9/5" with a fraction bar;
+// "x² = 9", drag the exponent to the right: "x = ±√9" (asked for on 3 December 2026).
 // Powers (x^2 or x²), brackets (3(x + 1)) and fractions anywhere ((x + 3)/4, 3/(x + 1)) are read too.
 // Nothing is computed: the student does the arithmetic and writes the result by editing the line.
 
@@ -8,19 +9,19 @@ export type Factor =
   | { kind: 'num'; n: string; exp?: string }
   | { kind: 'var'; v: string; exp?: string }
   | { kind: 'group'; terms: Term[]; exp?: string }
-  /** a square root: √2, √x, √(x + 1) */
-  | { kind: 'root'; terms: Term[]; exp?: string }
-/** A term: a sign, a product of factors and an optional denominator (also a product). */
-export interface Term { neg: boolean; factors: Factor[]; den: Factor[] | null }
+  /** a root: √2, √x, √(x + 1); `n` = its order when not 2 (³√8) */
+  | { kind: 'root'; terms: Term[]; exp?: string; n?: string }
+/** A term: a sign (`pm` = ±), a product of factors and an optional denominator (also a product). */
+export interface Term { neg: boolean; pm?: boolean; factors: Factor[]; den: Factor[] | null }
 /** A side of the equation: the sum of its terms. */
 export type Side = Term[]
 export interface Equation { l: Side; r: Side }
 
 /**
- * What is dragged: a whole term, a number multiplying a term alone on its side (j = −1: its minus sign), or a factor
- * of the denominator of a term alone on its side.
+ * What is dragged: a whole term, a number multiplying a term alone on its side (j = −1: its minus sign), a factor
+ * of the denominator of a term alone on its side, or the exponent of a power alone on its side (j = the factor).
  */
-export interface Part { side: 'l' | 'r'; kind: 'term' | 'fac' | 'den'; i: number; j: number }
+export interface Part { side: 'l' | 'r'; kind: 'term' | 'fac' | 'den' | 'exp'; i: number; j: number }
 
 // ---------- reading ----------
 
@@ -28,7 +29,9 @@ const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 
 function normalize(text: string) {
   return text
-    .replace(/(?:sqrt|rad)\s*\(/gi, '√(')
+    .replace(/(?:sqrt|rad)\s*\(/gi, '√(').replace(/∛/g, '√[3]').replace(/∜/g, '√[4]')
+    // ³√8: the order of a root, written small before it
+    .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√/g, (_, m: string) => '√[' + [...m].map((c) => SUPS.indexOf(c)).join('') + ']')
     .replace(/[−–]/g, '-').replace(/[·×*]/g, '*').replace(/[:÷]/g, '/').replace(/\s+/g, '').replace(/\./g, ',')
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + [...m].map((c) => SUPS.indexOf(c)).join(''))
 }
@@ -57,15 +60,16 @@ function parseSide(s: string): Side | null {
 function readSum(p: Reader): Term[] | null {
   const terms: Term[] = []
   do {
-    let neg = false
-    while (p.c === '+' || p.c === '-') {
+    let neg = false, pm = false
+    while (p.c === '+' || p.c === '-' || p.c === '±') {
       if (p.c === '-') neg = !neg
+      if (p.c === '±') pm = true
       p.i++
     }
     const t = readTerm(p, neg)
     if (!t) return null
-    terms.push(t)
-  } while (p.c === '+' || p.c === '-')
+    terms.push(pm ? { ...t, neg: false, pm } : t)
+  } while (p.c === '+' || p.c === '-' || p.c === '±')
   return terms
 }
 
@@ -113,10 +117,13 @@ function readFactor(p: Reader): Factor | null {
     p.i++
   } else if (p.c === '√') {
     p.i++
+    const order = /^\[(\d+)\]/.exec(p.s.slice(p.i))
+    if (order) p.i += order[0].length
     const inner = readFactor(p)
     if (!inner) return null
     // √(x + 1) holds the bracket's terms; √2 and √x a single term
     f = { kind: 'root', terms: inner.kind === 'group' && !inner.exp ? inner.terms : [{ neg: false, factors: [inner], den: null }] }
+    if (order && order[1] !== '2') f.n = order[1]
     return f
   } else if (p.c === '(') {
     p.i++
@@ -151,14 +158,14 @@ const factorText = (f: Factor): string => {
   if (f.kind === 'root') {
     const t = f.terms[0]
     const simple = f.terms.length === 1 && !t.neg && !t.den && t.factors.length === 1 && t.factors[0].kind !== 'group' && t.factors[0].kind !== 'root' && !t.factors[0].exp
-    return '√' + (simple ? factorText(t.factors[0]) : `(${sumText(f.terms)})`)
+    return (f.n ? supText(f.n) : '') + '√' + (simple ? factorText(t.factors[0]) : `(${sumText(f.terms)})`)
   }
   return (f.kind === 'num' ? f.n : f.kind === 'var' ? f.v : `(${sumText(f.terms)})`) + (f.exp ? supText(f.exp) : '')
 }
 const productText = (fs: Factor[]) => fs.map((f, k) => (k > 0 && f.kind === 'num' ? '·' : '') + factorText(f)).join('')
 const termText = (t: Term) => productText(t.factors) + (t.den ? '/' + (t.den.length === 1 ? factorText(t.den[0]) : `(${productText(t.den)})`) : '')
 const sumText = (terms: Term[]): string =>
-  terms.map((t, i) => (i === 0 ? (t.neg ? '−' : '') : t.neg ? ' − ' : ' + ') + termText(t)).join('')
+  terms.map((t, i) => (i === 0 ? (t.pm ? '±' : t.neg ? '−' : '') : t.pm ? ' ± ' : t.neg ? ' − ' : ' + ') + termText(t)).join('')
 
 /** The equation as a line of text, which `parseEquation` reads back. */
 export const equationText = (e: Equation) => `${sumText(e.l)} = ${sumText(e.r)}`
@@ -181,6 +188,8 @@ export function resolvePart(e: Equation, part: Part): Part {
   if (!t || part.kind === 'term') return part
   const whole: Part = { ...part, kind: 'term', j: 0 }
   if (s.length !== 1) return whole
+  // the exponent of a power alone on its side: x² = 9, (x + 1)³ = 8; not 2x² = 8, nor −x² = 4
+  if (part.kind === 'exp') return !t.neg && !t.pm && !t.den && t.factors.length === 1 && t.factors[part.j]?.exp ? part : whole
   if (part.kind === 'den') return t.den?.[part.j] ? part : whole
   // a number dividing the unknown: not a lone number, which goes across as a term
   const ok = hasUnknown(t) && (part.j === -1 ? t.neg : isConst(t.factors[part.j]))
@@ -223,6 +232,15 @@ export function moveAcross(e: Equation, part: Part): Equation | string {
     const left = t.factors.filter((_, k) => k !== p.j)
     from[0] = { ...t, neg: false, factors: left.length ? left : [NUM('1')] }
     next = divide(to, [d])
+  } else if (p.kind === 'exp') {
+    // the exponent: the other side under a root of the same order, ± for an even order
+    const f = t.factors[p.j], n = f.exp!
+    if (n === '0') return 'Puterea 0 nu se poate scoate cu un radical.'
+    const { exp: _, ...base } = f
+    from[0] = { ...t, factors: [base as Factor] }
+    if (n === '1') return 'Exponentul este 1: nu mai are ce să treacă dincolo.'
+    const root: Factor = n === '2' ? { kind: 'root', terms: to } : { kind: 'root', terms: to, n }
+    next = [{ neg: false, ...(+n % 2 === 0 ? { pm: true } : {}), factors: [root], den: null }]
   } else {
     const m = t.den![p.j]
     const den = t.den!.filter((_, k) => k !== p.j)
@@ -244,7 +262,11 @@ function bare(side: Side): Side {
 export function carried(e: Equation, part: Part, across: boolean): string {
   const p = resolvePart(e, part), t = e[p.side][p.i]
   if (!t) return ''
-  if (p.kind === 'term') return ((t.neg !== across) ? '−' : '+') + termText(t)
+  if (p.kind === 'term') return (t.pm ? '±' : (t.neg !== across) ? '−' : '+') + termText(t)
+  if (p.kind === 'exp') {
+    const n = t.factors[p.j].exp!
+    return !across ? supText(n) : (+n % 2 === 0 ? '±' : '') + (n === '2' ? '' : supText(n)) + '√'
+  }
   if (p.kind === 'den') return (across ? '· ' : '') + factorText(t.den![p.j])
   const f = t.factors[p.j]
   if (p.j === -1) return across ? '· (−1)' : '−'
@@ -265,7 +287,7 @@ export type Piece =
 export interface EqLayout { w: number; h: number; pieces: Piece[]; /** the middle of the equals sign */ eqX: number }
 
 type Measure = (text: string) => number
-type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]] } | { root: Item[]; part?: Part }
+type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]] } | { root: Item[]; part?: Part; n?: string }
 interface Built { w: number; up: number; down: number; pieces: Piece[] }
 
 const MINUS = '−'
@@ -275,29 +297,30 @@ export const SUP_SCALE = 0.62
 /** The equation laid out in lines of text, exponents and fraction bars, at this font size. */
 export function layoutEquation(e: Equation, size: number, measure: Measure): EqLayout {
   const gap = size * 0.28
-  const factorItems = (f: Factor, part: Part | undefined, bare: boolean): Item[] => {
-    const exp: Item[] = f.exp ? [{ text: f.exp, sup: true, part }] : []
+  const factorItems = (f: Factor, part: Part | undefined, bare: boolean, expPart?: Part): Item[] => {
+    const exp: Item[] = f.exp ? [{ text: f.exp, sup: true, part: expPart ?? part }] : []
     if (f.kind === 'num') return [{ text: f.n, part }, ...exp]
     if (f.kind === 'var') return [{ text: f.v, part }, ...exp]
-    if (f.kind === 'root') return [{ root: sumItems(f.terms, () => part), part }, ...exp]
+    if (f.kind === 'root') return [{ root: sumItems(f.terms, () => part), part, n: f.n }, ...exp]
     const inner = sumItems(f.terms, () => part)
     // a bracket alone over or under a fraction bar needs no brackets
     return bare && !f.exp ? inner : [{ text: '(', part }, ...inner, { text: ')', part }, ...exp]
   }
-  const productItems = (fs: Factor[], partOf: (k: number) => Part | undefined, inFraction: boolean): Item[] =>
+  const productItems = (fs: Factor[], partOf: (k: number) => Part | undefined, inFraction: boolean, expOf?: (k: number) => Part | undefined): Item[] =>
     fs.flatMap((f, k) => [
       ...(k > 0 && f.kind === 'num' ? [{ text: '·', gap: gap * 0.5, part: partOf(k) }] : []),
-      ...factorItems(f, partOf(k), inFraction && fs.length === 1),
+      ...factorItems(f, partOf(k), inFraction && fs.length === 1, expOf?.(k)),
     ])
   /** The terms of a sum; `whole(i)` is what a term drags, `own` the parts of its numbers and denominator, if any. */
-  function sumItems(terms: Term[], whole: (i: number) => Part | undefined, own?: (i: number, kind: 'fac' | 'den', j: number) => Part): Item[] {
+  function sumItems(terms: Term[], whole: (i: number) => Part | undefined, own?: (i: number, kind: 'fac' | 'den' | 'exp', j: number) => Part): Item[] {
     return terms.flatMap((t, i) => {
       const part = whole(i)
       const fac = (k: number) => (own && isConst(t.factors[k]) ? own(i, 'fac', k) : part)
-      const sign: Item[] = i > 0 ? [{ text: t.neg ? MINUS : '+', part, gap }] : []
-      const num = productItems(t.factors, fac, !!t.den)
+      const sign: Item[] = i > 0 ? [{ text: t.pm ? '±' : t.neg ? MINUS : '+', part, gap }] : []
+      const num = productItems(t.factors, fac, !!t.den, (k) => (own && t.factors[k].exp ? own(i, 'exp', k) : undefined))
       let lead: Item[] = []
-      if (i === 0 && t.neg) {
+      if (i === 0 && t.pm) lead = [{ text: '±', part }]
+      else if (i === 0 && t.neg) {
         const first = num[0]
         // "−5" is one piece: the number and its sign go across together
         if (plainNum(t.factors[0]) && first && 'text' in first) num[0] = { ...first, text: MINUS + first.text }
@@ -350,6 +373,12 @@ function build(items: Item[], size: number, measure: Measure): Built {
     }
     if ('root' in it) {
       const inner = build(it.root, size, measure)
+      // the order of the root, small over the start of the tick, which moves right to make room for it
+      if (it.n) {
+        const w = measure(it.n) * SUP_SCALE
+        pieces.push({ kind: 'text', x, y: -size * 0.45, w, text: it.n, small: true, part: it.part })
+        x += Math.max(0, w - size * 0.1)
+      }
       // the tick, down to the baseline, up over the top of what is under it, and along it
       const top = -inner.up - size * 0.08, lead = size * 0.5, pad = size * 0.08
       const points = [[x + size * 0.02, -size * 0.3], [x + size * 0.12, -size * 0.36], [x + size * 0.26, size * 0.08], [x + lead - size * 0.06, top], [x + lead + inner.w + pad, top]]
@@ -379,15 +408,17 @@ const samePart = (a: Part, b: Part) => a.side === b.side && a.kind === b.kind &&
 
 /** The part drawn at (x, y), from the top left corner of the equation, if any. */
 export function partAt(layout: EqLayout, size: number, x: number, y: number): { part: Part; text: string } | null {
-  for (const p of layout.pieces) {
+  // exponents first: they sit within reach of what they raise
+  const small = (p: Piece) => p.kind === 'text' && !!p.small
+  for (const p of [...layout.pieces.filter(small), ...layout.pieces.filter((q) => !small(q))]) {
     if (p.kind === 'radical' && p.part) {
       // the sign itself: its first part, before what is under it
       const [a, , , d] = p.points
       if (x >= a[0] - 2 && x <= d[0] + 2 && y >= d[1] - 2 && y <= p.points[2][1] + 2) return { part: p.part, text: '√' }
     }
     if (p.kind !== 'text' || !p.part) continue
-    const pad = size * 0.12
-    if (x >= p.x - pad && x <= p.x + p.w + pad && y >= p.y - size * 0.8 && y <= p.y + size * 0.3) return { part: p.part, text: p.text }
+    const pad = p.small ? size * 0.06 : size * 0.12
+    if (p.small ? x >= p.x - pad && x <= p.x + p.w + pad && y >= p.y - size * 0.5 && y <= p.y + size * 0.1 : x >= p.x - pad && x <= p.x + p.w + pad && y >= p.y - size * 0.8 && y <= p.y + size * 0.3) return { part: p.part, text: p.text }
   }
   return null
 }

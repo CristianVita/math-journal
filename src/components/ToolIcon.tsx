@@ -1,6 +1,7 @@
 // Icons of the drawing tools, used by the board, the notebook and the instruments bar.
 // They are drawn in currentColor, so they follow the state of their button (active, disabled).
 import type { ReactNode } from 'react'
+import { shapeStrokes, type ShapeId } from '../notebook/shapes'
 import { solidStrokes, type SolidId } from '../notebook/solids'
 
 const Dot = ({ x, y, r = 2.2 }: { x: number; y: number; r?: number }) => (
@@ -59,6 +60,7 @@ const ICONS = {
   equation: <><path d="M3 11l5 7" /><path d="M8 11l-5 7" /><path d="M12 13h9" /><path d="M12 17h9" /><path d="M5 8C8 3 14 2 18 7" /><path d="M18 7l-3.4-.3" /><path d="M18 7l.6-3.3" /></>,
   text: <><path d="M5 7V4h14v3" /><path d="M12 4v16" /><path d="M9 20h6" /></>,
   pen: PEN,
+  figure: <><path d="M7 6h10l4 13H3z" /></>,
   solid: <>
     <path d="M4 8h12v12H4z" /><path d="M4 8l4-4h12v12l-4 4" /><path d="M16 8l4-4" />
   </>,
@@ -111,6 +113,16 @@ export function ToolIcon({ name }: { name: ToolIconName }) {
   return (
     <svg className="tool-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICONS[name]}
+    </svg>
+  )
+}
+
+/** A figure as a small picture for its button (the notebook and the board). */
+export function ShapeIcon({ shape }: { shape: ShapeId }) {
+  const sides = shapeStrokes(shape, shape === 'segment' ? [2, 14] : [2, 3], 14, shape === 'segment' ? 2 : 13)
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+      {sides.map((p, i) => <polyline key={i} points={p.map(([x, y]) => x + ',' + y).join(' ')} />)}
     </svg>
   )
 }

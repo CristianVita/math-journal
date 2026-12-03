@@ -125,6 +125,8 @@ export interface PolygonObj {
   id: string
   type: 'polygon'
   points: string[]
+  /** a figure from the row of figures (`SHAPES`): dragging a corner keeps it of its kind (`keepShape`) */
+  shape?: string
   color: string
   fill: string
   width: number

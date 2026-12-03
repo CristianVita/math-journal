@@ -53,7 +53,8 @@ import {
 import { LabelSpace, alongSegment, aroundPoint, boxAt, clearance, directionsFrom, type ScreenDot, type ScreenLine } from './labelSpace'
 import { circleEquation, explicitForm, generalForm, lengthText, lineThrough, numText, parseTyped, signedArea, slope, vectorText } from './analytic'
 import { usePrompt } from '../components/PromptDialog'
-import { SolidIcon, ToolIcon } from '../components/ToolIcon'
+import { ShapeIcon, SolidIcon, ToolIcon } from '../components/ToolIcon'
+import { keepShape, SHAPES, shapeGeometry, shapeStrokes, type ShapeId } from '../notebook/shapes'
 import { addInsideSolid, defaultView, fitSolidPart, fitsOf, frameIn, glueSolid, removeSolidPart, setSolidCut, setSolidView, type InsideId, solidLines, solidObjects, SOLIDS, type SolidId, tuneSolidPart } from '../notebook/solids'
 import { saveFile } from '../platform'
 import { createPortal } from 'react-dom'
@@ -149,7 +150,7 @@ export function triangleFromInput(kind: string, values: string[]): Triangle | st
 type Tool =
   | 'move' | 'pan' | 'point' | 'segment' | 'line' | 'ray' | 'vector' | 'circle' | 'arc' | 'sector' | 'triangle' | 'polygon' | 'regular'
   | 'lineAngle' | 'construct' | 'midpoint' | 'perpendicular' | 'mediatrix' | 'parallel' | 'bisector'
-  | 'intersection' | 'text' | 'pen' | 'delete' | 'solid'
+  | 'intersection' | 'text' | 'pen' | 'delete' | 'solid' | 'figure'
 
 const TOOLS: { id: Tool; label: string; hint: string[] }[] = [
   { id: 'move', label: 'Cursor', hint: ['Selectează și trage puncte sau figuri; pe un loc gol, trage un dreptunghi ca să prinzi scrisul cu pixul și apoi mută-l (Delete îl șterge); tabla o muți cu Mută tabla; rotița = zoom'] },
@@ -177,7 +178,12 @@ const TOOLS: { id: Tool; label: string; hint: string[] }[] = [
   { id: 'pen', label: 'Desen liber', hint: ['Desenează liber cu mouse-ul sau stylus-ul'] },
   { id: 'delete', label: 'Șterge', hint: ['Click pe obiectul de șters (se șterge și ce depinde de el)'] },
   { id: 'solid', label: 'Corp geometric', hint: ['Trage cu mouse-ul de la un colț la cel opus'] },
+  { id: 'figure', label: 'Figură', hint: ['Trage cu mouse-ul de la un colț la cel opus; apoi vârfurile se pot muta cu Cursorul'] },
 ]
+
+/** The figures of the notebook that the board draws: not the segment (a tool of its own) nor the ellipse (no such object). */
+const BOARD_SHAPES = SHAPES.filter((f): f is Extract<(typeof SHAPES)[number], { id: Exclude<ShapeId, 'segment' | 'ellipse'> }> => f.id !== 'segment' && f.id !== 'ellipse')
+type BoardShape = (typeof BOARD_SHAPES)[number]['id']
 
 /** Tools whose clicks place points (they get the snapping preview). */
 const POINT_TOOLS = new Set<string>(['point', 'segment', 'line', 'ray', 'vector', 'circle', 'arc', 'sector', 'polygon', 'regular', 'construct', 'midpoint'])
@@ -244,6 +250,9 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const [pending, setPending] = useState<Pick[]>([])
   const [solid, setSolid] = useState<SolidId>('cube')
   const [solidDrag, setSolidDrag] = useState<{ from: Vec; to: Vec } | null>(null)
+  // the figures of the notebook, on the board too (asked for on 3 December 2026)
+  const [shapeKind, setShapeKind] = useState<BoardShape>('trapezoid')
+  const [figureDrag, setFigureDrag] = useState<{ from: Vec; to: Vec } | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [hover, setHover] = useState<string | null>(null)
   const [mouse, setMouse] = useState<Vec | null>(null)
@@ -281,6 +290,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
     | { mode: 'move'; ids: string[]; start: Vec; orig: Map<string, Vec>; moved: boolean }
     | { mode: 'pen'; id: string }
     | { mode: 'solid' }
+    | { mode: 'figure' }
     | { mode: 'slide'; id: string; moved: boolean }
     | { mode: 'xform'; kind: 'scale' | 'rotate'; pivot: Vec; start: Vec; base: XformBase; moved: boolean }
     | { mode: 'orbit'; holder: string; start: Vec; yaw: number; pitch: number; moved: boolean }
@@ -643,6 +653,25 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
     const p: PointObj = { id: uid(), type: 'point', x: w.x, y: w.y, label: nextLabel({ objects: objs, view }), color, dep }
     objs.push(p)
     return p
+  }
+  /**
+   * A figure dragged from one corner of its box to the other, as on a notebook page: free corners with letters and a
+   * polygon on them, or a circle with its center O and a point on it. The box is worked out on the screen (y down).
+   */
+  const figureObjects = (from: Vec, to: Vec): GObj[] => {
+    const objs = [...sceneRef.current.objects]
+    const a = toScreen(from), b = toScreen(to)
+    const g = shapeGeometry(shapeKind, [a.x, a.y], b.x, b.y)
+    if (g.center) {
+      const c = newPoint(objs, toWorld({ x: g.center[0], y: g.center[1] }))
+      c.label = 'O'
+      const on = newPoint(objs, toWorld({ x: g.center[0] + g.rx, y: g.center[1] }))
+      objs.push({ id: uid(), type: 'circle', center: c.id, through: on.id, color, width: 2 } satisfies CircleObj)
+      return objs
+    }
+    const ids = g.corners.map(([x, y]) => newPoint(objs, toWorld({ x, y })).id)
+    objs.push({ id: uid(), type: 'polygon', points: ids, color, fill: color + '18', width: 2, shape: shapeKind } satisfies PolygonObj)
+    return objs
   }
   const newLine = (objs: GObj[], type: LineObj['type'], dep: LineObj['dep'], extra: Partial<LineObj> = {}) => {
     const l: LineObj = { id: uid(), type, dep, color, width: 2, showLength: false, ...extra }
@@ -1668,6 +1697,12 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
       drag.current = { mode: 'solid' }
       return
     }
+    if (tool === 'figure') {
+      const from = snap(toWorld(s))
+      setFigureDrag({ from, to: from })
+      drag.current = { mode: 'figure' }
+      return
+    }
     if (tool !== 'move') {
       void onToolClick(s)
       return
@@ -1822,6 +1857,8 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
       })
     } else if (d.mode === 'solid') {
       setSolidDrag((sd) => sd && { ...sd, to: snap(w) })
+    } else if (d.mode === 'figure') {
+      setFigureDrag((fd) => fd && { ...fd, to: snap(w) })
     } else if (d.mode === 'lasso') {
       setMarquee(rectOf([d.start.x, d.start.y], [w.x, w.y]))
     } else if (d.mode === 'move') {
@@ -1845,6 +1882,20 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           return { ...o, points: pathOrig.current.get(o.id)!.map(([x, y]) => [x + delta.x, y + delta.y] as [number, number]) }
         return o
       }) }
+      // a corner of a figure from the row of figures: the others follow, so that it stays of its kind
+      const fig = d.ids.length === 1 && next.objects.find((o): o is PolygonObj => o.type === 'polygon' && !!o.shape && o.points.includes(d.ids[0]))
+      if (fig) {
+        const corners = fig.points.map((id) => next.objects.find((o): o is PointObj => o.id === id && o.type === 'point'))
+        if (corners.every((q) => q && q.dep.kind === 'free')) {
+          const k = fig.points.indexOf(d.ids[0])
+          // where the corners were before this move (the dragged one too)
+          const before = new Map(sceneRef.current.objects.filter((o): o is PointObj => o.type === 'point').map((o) => [o.id, [o.x, o.y]]))
+          const old = fig.points.map((id) => before.get(id)!)
+          const kept = keepShape(fig.shape!, old, k, [corners[k]!.x, corners[k]!.y])
+          const pos = new Map(fig.points.map((id, i) => [id, kept[i]]))
+          next.objects = next.objects.map((o) => (o.type === 'point' && pos.has(o.id) ? { ...o, x: pos.get(o.id)![0], y: pos.get(o.id)![1] } : o))
+        }
+      }
       sceneRef.current = next
       onChange(next)
     } else if (d.mode === 'orbit') {
@@ -1926,6 +1977,10 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           flash('Corpurile s-au lipit: se mută și se rotesc împreună. Ctrl+Z le desparte, iar din panou se poate scoate o parte.')
         }
       }
+    }
+    if (drag.current?.mode === 'figure') {
+      if (figureDrag && dist(figureDrag.from, figureDrag.to) > 0) commit(figureObjects(figureDrag.from, figureDrag.to))
+      setFigureDrag(null)
     }
     if (drag.current?.mode === 'solid') {
       // a click without a drag leaves nothing behind
@@ -2819,7 +2874,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const toolbar = !readOnly && (
       <div className="board-toolbar">
         {sheet && <span className="muted">Construcții:</span>}
-        {TOOLS.filter((t) => t.id !== 'solid' && (!sheet || (t.id !== 'pan' && t.id !== 'move'))).map((t) => (
+        {TOOLS.filter((t) => t.id !== 'solid' && t.id !== 'figure' && (!sheet || (t.id !== 'pan' && t.id !== 'move'))).map((t) => (
           <button
             key={t.id}
             className={'tool' + (tool === t.id && (!sheet || sheet.active) ? ' active' : '') + (t.id === 'move' || t.id === 'pan' ? ' wide labeled' : '')}
@@ -2865,6 +2920,22 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   return (
     <div className={'board' + (readOnly ? ' readonly' : '') + (sheet ? ' sheet' : '')} tabIndex={-1}>
       {sheet ? sheet.toolbar && createPortal(toolbar, sheet.toolbar) : toolbar}
+      {!readOnly && !sheet && (
+        <div className="board-toolbar notebook-toolbar shapes-bar">
+          <span className="muted">Figuri:</span>
+          {BOARD_SHAPES.map((f) => (
+            <button
+              key={f.id}
+              className={'btn small icon' + (tool === 'figure' && shapeKind === f.id ? ' active' : '')}
+              title={f.label + ': trage cu mouse-ul de la un colț la cel opus'}
+              aria-label={f.label}
+              onClick={() => { setShapeKind(f.id); changeTool('figure') }}
+            >
+              <ShapeIcon shape={f.id} />
+            </button>
+          ))}
+        </div>
+      )}
       {!readOnly && !sheet && (
         <div className="board-toolbar notebook-toolbar shapes-bar">
           <span className="muted">Corpuri:</span>
@@ -2923,6 +2994,12 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
               const b = toScreen({ x: r.x1, y: r.y0 })
               return <rect key={cls} className={cls} x={a.x} y={a.y} width={b.x - a.x} height={b.y - a.y} />
             })}
+            {figureDrag && (() => {
+              const a = toScreen(figureDrag.from), b = toScreen(figureDrag.to)
+              return shapeStrokes(shapeKind, [a.x, a.y], b.x, b.y).map((l, i) => (
+                <polyline key={'fig' + i} points={l.map(([x, y]) => x + ',' + y).join(' ')} stroke={color} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              ))
+            })()}
             {solidDrag && solidLines(solid, solidDrag.from.x, solidDrag.from.y, solidDrag.to.x, solidDrag.to.y, true).map((l, i) => (
               <polyline
                 key={i}

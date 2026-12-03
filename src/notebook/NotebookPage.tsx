@@ -13,7 +13,7 @@ import { onLocalChange, readLocal, writeLocal } from '../db'
 import { eraseLine } from './erase'
 import { boxOf, inside, rectOf, shifted, straightEnds, takesBox, takesLine, unionOf, type Rect } from './selection'
 import { defaultInstruments, InstrumentsLayer, PX_PER_CM, type Bounds, type Instruments } from './instruments'
-import { SolidIcon, ToolIcon } from '../components/ToolIcon'
+import { ShapeIcon, SolidIcon, ToolIcon } from '../components/ToolIcon'
 import { InstrumentsBar, linePoints, round, useInstruments } from './useInstruments'
 import { SHAPES, shapePoints, shapeStrokes, type ShapeId } from './shapes'
 import { SOLIDS, solidObjects, solidStrokes, type SolidId } from './solids'
@@ -271,16 +271,6 @@ const NoteText = memo(function NoteText({ n }: { n: Note }) {
     </text>
   )
 })
-
-/** A figure as a small picture for its button. */
-function ShapeIcon({ shape }: { shape: ShapeId }) {
-  const sides = shapeStrokes(shape, shape === 'segment' ? [2, 14] : [2, 3], 14, shape === 'segment' ? 2 : 13)
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
-      {sides.map((p, i) => <polyline key={i} points={p.map(([x, y]) => x + ',' + y).join(' ')} />)}
-    </svg>
-  )
-}
 
 const PageItem = ({ s }: { s: Item }) => (s.tool === 'text' ? <NoteText n={s} /> : <StrokePath s={s} />)
 
