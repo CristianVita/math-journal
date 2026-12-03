@@ -74,6 +74,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - The size of the point letters is yours to choose, from small to very large
 - A row of figures (segment, triangles, quadrilaterals, kite, circle, ellipse) with lettered corners that tools can build on; type the data of the problem (sides, height, an angle) and the figure takes its shape, in the same place on the page
 - A row of constructions: all the tools of the board, separately on each page
+- **Equation tool** (key Q): type an equation, then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals
 - The drawing instruments, which lie over the constructions, and the 3D solids, which **turn in space** as on the board
 - **Smooth zoom** from 50% to 300%: mouse wheel or touchpad, Ctrl with + or -, Ctrl+0 to reset, or the buttons. Zoomed out, the page grows to fill the window, and what is written there stays within reach at 100%
 - Export to PDF, Word or PNG
@@ -98,6 +99,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - A bank of your own exercises, with formulas, to reuse with any student
 - Swap an exercise for another of the same kind, reorder, keep it in the bank
 - A sheet on one chapter (such as radicals, or problems with real-life situations) keeps to its subject, with exercises from the books and new ones
+- The parts of an exercise (a), b), c)…) are written one under another
 - Fractions in a line of text are written large, as in the books; when a formula breaks at the end of a line, the sign of the operation is written again on the next one
 - Printed as PDF or Word on A4 pages: title, the student's name (or a blank line) and the date, room to work under each exercise, and the solutions on separate pages
 

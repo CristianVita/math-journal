@@ -2,6 +2,7 @@
 // up to the baccalaureate, by profile), each with its worked
 // solution in Romanian, written as in Romanian textbooks. Every generator takes a seeded random source and a level
 // (1 easy, 2 medium, 3 hard, 4 contest), so the same seed always gives the same exercise.
+import { splitParts } from './parts'
 import {
   addExact, exact, exactTex, frac, gcd, int, nonZero, paren, pick, poly, reduce, root, rightTriangle, rootParts, shuffle, surd,
   type Exact, type Rng,
@@ -1199,5 +1200,10 @@ GENERATORS.push(
   bac('xii-laws', 12, ['M1'], 'Algebră', 'Legi de compoziție', B2.laws),
   bac('xii-polynomials', 12, ['M1'], 'Algebră', 'Polinoame', B2.polynomials),
 )
+
+// every statement with its sub-points a), b), c)… one under the other (2 December 2026, `parts.ts`)
+GENERATORS.forEach((g, i) => {
+  GENERATORS[i] = { ...g, make: (rng, level, form) => { const m = g.make(rng, level, form); return { ...m, text: splitParts(m.text) } } }
+})
 
 export const LEVELS: Record<Level, string> = { 1: 'ușor', 2: 'mediu', 3: 'greu', 4: 'concurs' }

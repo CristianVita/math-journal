@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, type Part } from './equation'
+
+const eq = (s: string) => parseEquation(s)!
+const P = (side: 'l' | 'r', kind: Part['kind'], i: number, j = 0): Part => ({ side, kind, i, j })
+const moved = (s: string, part: Part) => {
+  const r = moveAcross(eq(s), part)
+  if (typeof r === 'string') throw new Error(r)
+  return equationText(r)
+}
+
+describe('equations whose terms go across the equals sign', () => {
+  it('reads equations and writes them back', () => {
+    for (const s of ['7x + 3 = 0', '5x = 9', '2x − 4 = 3x + 1', 'x/2 = 3', '−x = 5', '0,5x + 1,25 = 3', 'x² − 4 = 0',
+      '3(x + 1) = 2x', '(x + 1)(x − 1) = x² + 2x', '−(x − 2) = 5', '(x + 3)/4 = x/2', 'x/2 + 1/3 = (2x − 1)/6', '3/(x + 1) = 2', '2³ = x'])
+      expect(equationText(eq(s)), s).toBe(s)
+    expect(equationText(eq('7*x+3=0'))).toBe('7x + 3 = 0')
+    expect(equationText(eq('x^2 + y^10 = 2*3'))).toBe('x² + y¹⁰ = 2·3')
+    expect(equationText(eq('(5-3)/7 = x'))).toBe('(5 − 3)/7 = x')
+    expect(equationText(eq('x = 9 / 5'))).toBe('x = 9/5')
+    expect(equationText(eq('x/(2x) = 1'))).toBe('x/(2x) = 1')
+    for (const bad of ['7x + 3', '= 4', 'x = = 2', '3 + = 2', 'x = 5)', '(x + 1 = 2', 'x^ = 2', 'x2 = 4'])
+      expect(parseEquation(bad), bad).toBeNull()
+  })
+
+  it('a term changes its sign on the other side', () => {
+    expect(moved('7x + 3 = 0', P('l', 'term', 1))).toBe('7x = −3')
+    expect(moved('7x + 3 = 5', P('l', 'term', 1))).toBe('7x = 5 − 3')
+    expect(moved('2x − 4 = 3x + 1', P('r', 'term', 0))).toBe('2x − 4 − 3x = 1')
+    expect(moved('x = 4', P('l', 'term', 0))).toBe('0 = 4 − x')
+    expect(moved('x² + 3(x − 1) = 5', P('l', 'term', 1))).toBe('x² = 5 − 3(x − 1)')
+    // fractions on both sides
+    expect(moved('x/2 + 1/3 = x/4', P('r', 'term', 0))).toBe('x/2 + 1/3 − x/4 = 0')
+    // after a division, the whole fraction is a term
+    expect(moved('x = (5 − 3)/7', P('r', 'term', 0))).toBe('x − (5 − 3)/7 = 0')
+  })
+
+  it('a number multiplying the unknown divides the other side, a denominator multiplies it', () => {
+    expect(moved('5x = 9', P('l', 'fac', 0, 0))).toBe('x = 9/5')
+    expect(moved('−5x = 9', P('l', 'fac', 0, 0))).toBe('x = 9/(−5)')
+    expect(moved('−x = 9', P('l', 'fac', 0, -1))).toBe('x = −9')
+    expect(moved('−x² = 2 − √19', P('l', 'fac', 0, -1))).toBe('x² = −(2 − √19)')
+    expect(moved('−(x − 2) = 5', P('l', 'fac', 0, -1))).toBe('x − 2 = −5')
+    expect(moved('7x = 5 − 3', P('l', 'fac', 0, 0))).toBe('x = (5 − 3)/7')
+    expect(moved('3(x + 1) = 6', P('l', 'fac', 0, 0))).toBe('x + 1 = 6/3')
+    expect(moved('2x² = 18', P('l', 'fac', 0, 0))).toBe('x² = 18/2')
+    expect(moved('5x = 9/4', P('l', 'fac', 0, 0))).toBe('x = 9/(4·5)')
+    expect(moved('x/2 = 3', P('l', 'den', 0, 0))).toBe('x = 3·2')
+    expect(moved('x/2 = 3/4', P('l', 'den', 0, 0))).toBe('x = 3·2/4')
+    expect(moved('(x + 3)/4 = 2x − 1', P('l', 'den', 0, 0))).toBe('x + 3 = (2x − 1)·4')
+    expect(moved('3/(x + 1) = 2', P('l', 'den', 0, 0))).toBe('3 = 2(x + 1)')
+    // with more terms on the side, a number takes its whole term
+    expect(moved('7x + 3 = 0', P('l', 'fac', 0, 0))).toBe('3 = −7x')
+    // a lone number goes across as a term
+    expect(moved('6 = 3x', P('l', 'fac', 0, 0))).toBe('0 = 3x − 6')
+  })
+
+  it('reads square roots, written in several ways', () => {
+    for (const s of ['√2x = 4', 'x√3 = 6', '√(x + 1) = 3', '2√x − 1 = 5', 'x/√2 = 1'])
+      expect(equationText(eq(s)), s).toBe(s)
+    for (const [typed, shown] of [['rad(2)x = 4', '√2x = 4'], ['sqrt(x+1) = 3', '√(x + 1) = 3'], ['x^(1/2) = 3', '√x = 3'],
+      ['x^0.5 = 3', '√x = 3'], ['x^0,5 = 3', '√x = 3'], ['(x+1)^(1/2) = 2', '√(x + 1) = 2'], ['2^0.5x = 4', '√2x = 4']])
+      expect(equationText(eq(typed)), typed).toBe(shown)
+    // a root of numbers divides the other side like a number; a root with the unknown in it does not
+    expect(moved('√2x = 4', P('l', 'fac', 0, 0))).toBe('x = 4/√2')
+    expect(moved('x/√2 = 1', P('l', 'den', 0, 0))).toBe('x = 1√2')
+    expect(moved('2√x = 6', P('l', 'fac', 0, 0))).toBe('√x = 6/2')
+    expect(moved('2√x = 6', P('l', 'fac', 0, 1))).toBe('0 = 6 − 2√x')
+    expect(carried(eq('√2x = 4'), P('l', 'fac', 0, 0), true)).toBe(': √2')
+  })
+
+  it('says why a move cannot be made', () => {
+    expect(typeof moveAcross(eq('0x = 4'), P('l', 'fac', 0, 0))).toBe('string')
+    expect(typeof moveAcross(eq('1x = 4'), P('l', 'fac', 0, 0))).toBe('string')
+  })
+
+  it('shows what is carried, with the opposite operation over the equals sign', () => {
+    expect(carried(eq('7x + 3 = 0'), P('l', 'term', 1), false)).toBe('+3')
+    expect(carried(eq('7x + 3 = 0'), P('l', 'term', 1), true)).toBe('−3')
+    expect(carried(eq('5x = 9'), P('l', 'fac', 0, 0), true)).toBe(': 5')
+    expect(carried(eq('−5x = 9'), P('l', 'fac', 0, 0), true)).toBe(': (−5)')
+    expect(carried(eq('−x² = 1 − x'), P('l', 'fac', 0, -1), true)).toBe('· (−1)')
+    expect(carried(eq('x/2 = 3'), P('l', 'den', 0, 0), true)).toBe('· 2')
+  })
+
+  it('lays out fractions and exponents, and finds the parts drawn', () => {
+    const measure = (t: string) => t.length * 10
+    const l = layoutEquation(eq('x = 9/5'), 20, measure)
+    const text = (s: string) => l.pieces.find((p) => p.kind === 'text' && p.text === s)!
+    const bar = l.pieces.find((p) => p.kind === 'bar')!
+    const nine = text('9'), five = text('5')
+    expect(bar.kind === 'bar' && nine.kind === 'text' && five.kind === 'text' && nine.y < bar.y && bar.y < five.y).toBe(true)
+    expect(l.eqX).toBeGreaterThan(0)
+    expect(l.eqX).toBeLessThan(l.w)
+    if (five.kind === 'text') expect(partAt(l, 20, five.x + 2, five.y - 5)?.part).toEqual(P('r', 'den', 0, 0))
+    const sq = layoutEquation(eq('x² = 4'), 20, measure)
+    const two = sq.pieces.find((p) => p.kind === 'text' && p.text === '2')!, x = sq.pieces.find((p) => p.kind === 'text' && p.text === 'x')!
+    expect(two.kind === 'text' && x.kind === 'text' && two.small && two.y < x.y).toBe(true)
+    // no brackets around a bracket alone over a fraction bar
+    const fr = layoutEquation(eq('(x + 3)/4 = 1'), 20, measure)
+    expect(fr.pieces.some((p) => p.kind === 'text' && p.text === '(')).toBe(false)
+  })
+})
+

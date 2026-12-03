@@ -375,6 +375,18 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .nb-marquee { fill: rgba(37, 99, 235, .08); stroke: #2563eb; stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
 .nb-selection { fill: none; stroke: #2563eb; stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
 .notebook-sheet.tool-text.over-note { cursor: move; }
+/* Ecuație: terms are grabbed and dragged over the equals sign */
+.notebook-sheet.tool-eq { cursor: text; }
+.notebook-sheet.tool-eq.over-note { cursor: move; }
+.notebook-sheet.tool-eq .nb-eq-part { cursor: grab; }
+.nb-eq-drag { pointer-events: none; }
+.nb-eq-from { fill: #fff; stroke: #93c5fd; stroke-dasharray: 3 3; }
+.nb-eq-sign { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.nb-eq-sign.across { stroke: #16a34a; stroke-width: 2; }
+.nb-eq-ghost { fill: #1d4ed8; font-weight: 600; }
+.nb-eq-ghost.across { fill: #15803d; }
+.nb-eq-carry { fill: rgba(219, 234, 254, .9); stroke: #60a5fa; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
+.nb-eq-carry.across { fill: rgba(220, 252, 231, .9); stroke: #22c55e; }
 .nb-note-input { position: absolute; box-sizing: content-box; margin: 0; padding: 0; border: 0; outline: 1px dashed #6366f1; outline-offset: 2px; background: transparent; resize: none; overflow: hidden; white-space: pre; }
 .instruments-bar { border-top: 0; font-size: 13px; }
 .instruments-bar .instruments-help { font-size: 12px; flex-basis: 100%; }

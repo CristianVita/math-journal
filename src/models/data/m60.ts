@@ -7,7 +7,7 @@ import { graph, pol, PYR4, pyr4 } from './shapes'
 const fig7 = plane({ A: [0, 0], B: [6, 0], C: [7, 0], D: [10, 0] }, 160, { s: 'A-D', dot: 'A B C D', l: { A: 'n', B: 'n', C: 'n', D: 'n' } })
 const fig8 = plane({ O: [0, 0], A: [10, 0], B: [0, 10], C: pol(75, 10), D: pol(165, 10) }, 120, { s: 'O-A O-B O-C O-D', ra: ['AOB'], l: { O: 's' } })
 const fig9 = plane({ A: [0, 0], B: [20, 0], C: [0, 15], D: [7.2, 9.6] }, 120, { s: 'A-B-C-A A-D', ra: ['BAC', 'ADB'] })
-const fig10 = plane({ A: [0, 0], B: [15, 0], C: [10, 4], D: [3, 4], M: [1.5, 2], N: [12.5, 2], P: [5, 2], Q: [9, 2] }, 150, { s: 'A-B-C-D-A A-C B-D M-N', l: { P: 's', Q: 's' } })
+const fig10 = plane({ A: [0, 0], B: [15, 0], C: [10, 4], D: [3, 4], M: [1.5, 2], N: [12.5, 2], P: [5, 2], Q: [9, 2] }, 220, { s: 'A-B-C-D-A A-C B-D M-N', l: { P: 's', Q: 's' } })
 const fig11 = plane({ O: [0, 0], A: pol(90, 4), B: pol(210, 4), C: pol(330, 4) }, 100, { s: 'A-B-C-A', c: [{ at: 'O', r: 4 }], dot: 'O', l: { O: 'e' } })
 
 const fig15 = graph({ A: [2, 3], L1: [-1.5, -2.25], L2: [3, 4.5] }, 110, [-2, 3.5], [-2.5, 5], { s: 'L1-L2', dot: 'A', l: { L1: '', L2: '', A: 'e', O: 'se' } })

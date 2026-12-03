@@ -68,6 +68,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Mărimea literelor punctelor se alege, de la mici la uriașe
 - Rândul Figuri (segment, triunghiuri, patrulatere, zmeu, cerc, elipsă), cu vârfuri cu litere pe care se poate construi; scrii datele problemei (laturi, înălțime, un unghi) și figura ia forma lor, în același loc pe pagină
 - Rândul Construcții: toate uneltele Tablei, separat pe fiecare pagină
+- **Unealta „Ecuație”** (tasta Q): scrii o ecuație, tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali
 - Instrumentele de desen, care stau deasupra construcțiilor, și corpurile 3D, care **se rotesc în spațiu** ca pe Tablă
 - **Zoom fluid** între 50% și 300%: rotița mouse-ului sau touchpad-ul, Ctrl cu + sau -, Ctrl+0 pentru revenire, sau butoanele. Micșorată, foaia crește cât fereastra, iar ce scrii acolo rămâne de găsit la 100%
 - Export în PDF, Word sau PNG
@@ -92,6 +93,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - O bancă cu exercițiile tale, cu formule, pe care le refolosești la orice elev
 - Un exercițiu se poate înlocui cu altul de același fel, muta sau păstra în bancă
 - O fișă pe un capitol (de exemplu radicali sau probleme cu situații reale) rămâne pe subiect, cu exerciții din cărți și exerciții noi
+- Subpunctele unui exercițiu (a), b), c)…) se scriu unul sub altul
 - Fracțiile din rând se scriu mari, ca în cărți; când o formulă se rupe la capăt de rând, semnul operației se scrie din nou pe rândul următor
 - Tipărire în PDF sau Word, pe pagini A4: titlu, numele elevului (sau o linie liberă) și data, spațiu de lucru sub fiecare exercițiu, rezolvările pe pagini separate
 

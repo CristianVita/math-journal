@@ -55,6 +55,8 @@ const ICONS = {
     <path d="M3 19l18-7.5" strokeDasharray="3 2.6" />
   </>,
   intersection: <><path d="M4 20L20 4" /><path d="M4 4l16 16" /><Dot x={12} y={12} r={3.2} /></>,
+  // a term going over the equals sign (the notebook's Ecuație)
+  equation: <><path d="M3 11l5 7" /><path d="M8 11l-5 7" /><path d="M12 13h9" /><path d="M12 17h9" /><path d="M5 8C8 3 14 2 18 7" /><path d="M18 7l-3.4-.3" /><path d="M18 7l.6-3.3" /></>,
   text: <><path d="M5 7V4h14v3" /><path d="M12 4v16" /><path d="M9 20h6" /></>,
   pen: PEN,
   solid: <>

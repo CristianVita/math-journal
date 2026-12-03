@@ -18,8 +18,9 @@ import { InstrumentsBar, linePoints, round, useInstruments } from './useInstrume
 import { SHAPES, shapePoints, shapeStrokes, type ShapeId } from './shapes'
 import { SOLIDS, solidObjects, solidStrokes, type SolidId } from './solids'
 import { fieldLabel, fitCorners, measureShape, SHAPE_FIELDS, solveShape } from './fitShape'
+import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, SUP_SCALE, type EqLayout, type Part } from './equation'
 
-type Tool = 'pen' | 'marker' | 'text' | 'shape' | 'geometry' | 'eraser' | 'select'
+type Tool = 'pen' | 'marker' | 'text' | 'eq' | 'shape' | 'geometry' | 'eraser' | 'select'
 type Paper = 'grid' | 'lines' | 'blank'
 
 interface Stroke {
@@ -42,6 +43,8 @@ interface Note {
   x: number
   y: number
   text: string
+  /** an equation whose terms are dragged across the equals sign (`equation.ts`); `text` is the equation */
+  eq?: boolean
 }
 
 type Item = Stroke | Note
@@ -68,13 +71,15 @@ interface Notebook {
 }
 
 /** What the pointer is doing between pointerdown and pointerup; 'inst' = an instrument has it. */
-interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefore?: Scene; mode: 'draw' | 'erase' | 'inst' | 'note' | 'shape' | 'lasso' | 'drag' | 'corner'; note?: Note
+interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefore?: Scene; mode: 'draw' | 'erase' | 'inst' | 'note' | 'shape' | 'lasso' | 'drag' | 'corner' | 'term'; note?: Note
+  /** a part of an equation dragged across its equals sign */
+  part?: Part
   /** a corner of a figure being dragged: the figure (its group), which corner, and whether it has moved yet */
   fig?: { group: string; index: number; moved: boolean }
 }
 
 /** The text being typed; id is null for a new one. */
-interface NoteEdit { page: number; id: string | null; color: string; size: number; x: number; y: number; text: string }
+interface NoteEdit { page: number; id: string | null; color: string; size: number; x: number; y: number; text: string; eq?: boolean }
 
 const KEY = 'math-journal:notebook'
 const PEN_COLORS = [
@@ -83,9 +88,10 @@ const PEN_COLORS = [
   { name: 'roșu', value: '#dc2626' },
   { name: 'verde', value: '#15803d' },
 ]
-const COLORS: Record<'pen' | 'marker' | 'text' | 'shape', { name: string; value: string }[]> = {
+const COLORS: Record<'pen' | 'marker' | 'text' | 'eq' | 'shape', { name: string; value: string }[]> = {
   pen: PEN_COLORS,
   text: PEN_COLORS,
+  eq: PEN_COLORS,
   shape: PEN_COLORS,
   marker: [
     { name: 'galben', value: '#facc15' },
@@ -94,7 +100,7 @@ const COLORS: Record<'pen' | 'marker' | 'text' | 'shape', { name: string; value:
     { name: 'albastru', value: '#60a5fa' },
   ],
 }
-const SIZES: Record<Tool, number[]> = { pen: [2, 3.5, 6], marker: [12, 18, 26], text: [16, 22, 32], shape: [2, 3.5, 6], geometry: [2, 3.5, 6], eraser: [8, 16, 30], select: [2, 2, 2] }
+const SIZES: Record<Tool, number[]> = { pen: [2, 3.5, 6], marker: [12, 18, 26], text: [16, 22, 32], eq: [18, 24, 34], shape: [2, 3.5, 6], geometry: [2, 3.5, 6], eraser: [8, 16, 30], select: [2, 2, 2] }
 const SIZE_LABELS = ['Fin', 'Mediu', 'Gros']
 const TEXT_SIZE_LABELS = ['Mic', 'Mediu', 'Mare']
 // a font every system has: an exported page is drawn as an image, which cannot use the page's own fonts
@@ -177,8 +183,28 @@ function noteBox(text: string, size: number) {
   return { w, h: lines.length * size * NOTE_LINE }
 }
 
+const eqLayouts = new Map<string, EqLayout | null>()
+/** How an equation is drawn at this size (null if the text is no longer an equation); kept, as it is asked often. */
+function eqLayout(text: string, size: number) {
+  const key = size + '|' + text
+  if (!eqLayouts.has(key)) {
+    const e = parseEquation(text)
+    measurer ??= document.createElement('canvas').getContext('2d')
+    if (measurer) measurer.font = `${size}px ${NOTE_FONT}`
+    if (eqLayouts.size > 500) eqLayouts.clear()
+    eqLayouts.set(key, e && layoutEquation(e, size, (t) => measurer?.measureText(t).width ?? t.length * size * 0.6))
+  }
+  return eqLayouts.get(key)!
+}
+
+/** Width and height of a text or an equation on the sheet. */
+function textBox(n: Note) {
+  const l = n.eq ? eqLayout(n.text, n.size) : null
+  return l ? { w: l.w, h: l.h } : noteBox(n.text, n.size)
+}
+
 function onNote(n: Note, x: number, y: number, r: number) {
-  const { w, h } = noteBox(n.text, n.size)
+  const { w, h } = textBox(n)
   return x >= n.x - r && x <= n.x + w + r && y >= n.y - r && y <= n.y + h + r
 }
 
@@ -191,7 +217,52 @@ function noteAt(page: Item[], x: number, y: number) {
   return null
 }
 
+/** An equation: its texts in Arial and its fraction bars, so that the exported page draws it the same. */
+function EqText({ n, l }: { n: Note; l: EqLayout }) {
+  return (
+    <g fill={n.color} fontFamily={NOTE_FONT} fontSize={n.size}>
+      {l.pieces.map((p, i) => (p.kind === 'text'
+        ? <text key={i} x={round(n.x + p.x)} y={round(n.y + p.y)} fontSize={p.small ? round(n.size * SUP_SCALE, 1) : undefined} className={p.part ? 'nb-eq-part' : undefined}>{p.text}</text>
+        : p.kind === 'radical'
+          ? <polyline key={i} points={p.points.map(([x, y]) => round(n.x + x) + ',' + round(n.y + y)).join(' ')} fill="none" stroke={n.color} strokeWidth={Math.max(1.2, n.size / 16)} strokeLinejoin="round" className={p.part ? 'nb-eq-part' : undefined} />
+          : <line key={i} x1={round(n.x + p.x1)} x2={round(n.x + p.x2)} y1={round(n.y + p.y)} y2={round(n.y + p.y)} stroke={n.color} strokeWidth={Math.max(1.2, n.size / 16)} />))}
+    </g>
+  )
+}
+
+/** While a term is dragged: where it was, marked, and the term itself under the pointer. */
+function TermGhost({ note: n, part, x, y }: { note: Note; part: Part; x: number; y: number }) {
+  const l = eqLayout(n.text, n.size)
+  const e = parseEquation(n.text)
+  if (!l || !e) return null
+  // the boxes of what moves: its texts, and a root sign with its line
+  const pieces = partPieces(l, resolvePart(e, part)).map((p) => {
+    if (p.kind === 'text') return { x: p.x, y: p.y - (p.small ? n.size * 0.5 : n.size * 0.8), w: p.w, h: p.small ? n.size * 0.6 : n.size * 1.05 }
+    if (p.kind !== 'radical') return null
+    const xs = p.points.map((q) => q[0]), ys = p.points.map((q) => q[1])
+    return { x: Math.min(...xs), y: Math.min(...ys) - 2, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) + 4 }
+  }).filter((b) => b !== null)
+  if (!pieces.length) return null
+  const across = part.side === 'l' ? x > n.x + l.eqX : x < n.x + l.eqX
+  // what is carried: as written while on its own side, with the opposite operation once over the equals sign
+  const shown = carried(e, part, across)
+  measurer ??= document.createElement('canvas').getContext('2d')
+  if (measurer) measurer.font = `${n.size}px ${NOTE_FONT}`
+  const w = measurer?.measureText(shown).width ?? shown.length * n.size * 0.6
+  return (
+    <g className="nb-eq-drag">
+      {/* the term has left its place: a gap of paper where it was */}
+      {pieces.map((b, i) => <rect key={i} className="nb-eq-from" x={n.x + b.x - 2} y={n.y + b.y} width={b.w + 4} height={b.h} rx={3} />)}
+      <line className={'nb-eq-sign' + (across ? ' across' : '')} x1={n.x + l.eqX} x2={n.x + l.eqX} y1={n.y - 4} y2={n.y + l.h + 4} />
+      <rect className={'nb-eq-carry' + (across ? ' across' : '')} x={x - w / 2 - 6} y={y - n.size * 0.55} width={w + 12} height={n.size * 1.2} rx={6} />
+      <text x={x - w / 2} y={y + n.size * 0.35} fontFamily={NOTE_FONT} fontSize={n.size} className={'nb-eq-ghost' + (across ? ' across' : '')}>{shown}</text>
+    </g>
+  )
+}
+
 const NoteText = memo(function NoteText({ n }: { n: Note }) {
+  const l = n.eq ? eqLayout(n.text, n.size) : null
+  if (l) return <EqText n={n} l={l} />
   return (
     <text fontFamily={NOTE_FONT} fontSize={n.size} fill={n.color} style={{ whiteSpace: 'pre' }}>
       {n.text.split('\n').map((line, i) => (
@@ -297,7 +368,7 @@ async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, width: n
   const { renderToStaticMarkup } = await import('react-dom/server')
   let bottom = 0
   for (const s of strokes) {
-    if (s.tool === 'text') bottom = Math.max(bottom, s.y + noteBox(s.text, s.size).h)
+    if (s.tool === 'text') bottom = Math.max(bottom, s.y + textBox(s).h)
     else for (const p of s.points) bottom = Math.max(bottom, p[1] + s.size)
   }
   const height = Math.max(minHeight, Math.ceil(Math.max(bottom, sceneBottom(scene)) + 40))
@@ -313,8 +384,8 @@ async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, width: n
 export default function NotebookPage() {
   const [nb, setNb] = useState<Notebook>(load)
   const [tool, setTool] = useState<Tool>('pen')
-  const [colors, setColors] = useState({ pen: COLORS.pen[0].value, marker: COLORS.marker[0].value, text: COLORS.text[0].value, shape: COLORS.shape[0].value })
-  const [sizeIdx, setSizeIdx] = useState<Record<Tool, number>>({ pen: 1, marker: 1, text: 1, shape: 1, geometry: 1, eraser: 1, select: 1 })
+  const [colors, setColors] = useState({ pen: COLORS.pen[0].value, marker: COLORS.marker[0].value, text: COLORS.text[0].value, eq: COLORS.eq[0].value, shape: COLORS.shape[0].value })
+  const [sizeIdx, setSizeIdx] = useState<Record<Tool, number>>({ pen: 1, marker: 1, text: 1, eq: 1, shape: 1, geometry: 1, eraser: 1, select: 1 })
   const [drawing, setDrawing] = useState<Stroke | null>(null)
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
   // undo / redo: snapshots of one page's strokes (strokes are never mutated, so this is cheap)
@@ -333,6 +404,8 @@ export default function NotebookPage() {
   }, [tool, shape])
   const [editing, setEditing] = useState<NoteEdit | null>(null)
   const [overNote, setOverNote] = useState(false)
+  // a part of an equation being dragged, and where the pointer is
+  const [termDrag, setTermDrag] = useState<{ note: Note; part: Part; x: number; y: number } | null>(null)
   const noteInput = useRef<HTMLTextAreaElement>(null)
   // opened on click, not on press: on a touch screen the events after the press would take the focus away again
   const toOpen = useRef<NoteEdit | null>(null)
@@ -485,7 +558,7 @@ export default function NotebookPage() {
   useEffect(() => setSelected([]), [tool, nb.current])
   const itemBox = (s: Item): Rect | null => {
     if (s.tool === 'text') {
-      const b = noteBox(s.text, s.size)
+      const b = textBox(s)
       return { x0: s.x, y0: s.y, x1: s.x + b.w, y1: s.y + b.h }
     }
     return unionOf([boxOf(s.points)], s.size / 2)
@@ -655,13 +728,16 @@ export default function NotebookPage() {
       dropEdit.current = false
       return
     }
-    const text = ed.text.trimEnd()
     const page = nb.pages[ed.page]
     const old = page.find((s): s is Note => s.tool === 'text' && s.id === ed.id)
-    if (old ? old.text === text : !text.trim()) return
+    // an equation is written back in its own way ("7x+3=0" → "7x + 3 = 0"); one that is no longer an equation stays as text
+    const parsed = ed.eq ? parseEquation(ed.text) : null
+    const text = parsed ? equationText(parsed) : ed.text.trimEnd()
+    if (ed.eq && !parsed && text.trim()) void ask('Nu am recunoscut o ecuație, așa că rândul rămâne text obișnuit. Scrie, de exemplu: 7x + 3 = 0, 5x = 9, x/2 = 3, 2x − 4 = 3x + 1.', '', true)
+    if (old ? old.text === text && !!old.eq === !!parsed : !text.trim()) return
     remember(ed.page, page)
     if (!text.trim()) return setPage(ed.page, page.filter((s) => s !== old))
-    const note: Note = { id: ed.id ?? uid(), tool: 'text', color: ed.color, size: ed.size, x: ed.x, y: ed.y, text }
+    const note: Note = { id: ed.id ?? uid(), tool: 'text', color: ed.color, size: ed.size, x: ed.x, y: ed.y, text, ...(parsed ? { eq: true } : {}) }
     setPage(ed.page, old ? page.map((s) => (s === old ? note : s)) : [...page, note])
   }
 
@@ -743,6 +819,7 @@ export default function NotebookPage() {
       else if (k === 'p') setTool('pen')
       else if (k === 'm') setTool('marker')
       else if (k === 't') setTool('text')
+      else if (k === 'q') setTool('eq')
       else if (k === 'f') setTool('shape')
       else if (k === 'e') setTool('eraser')
       else if (k === 's') setTool('select')
@@ -826,6 +903,15 @@ export default function NotebookPage() {
       active.current = { ...base, mode: 'inst' }
     } else if (tool === 'text') {
       active.current = { ...base, mode: 'note', note: noteAt(strokes, p[0], p[1]) ?? undefined }
+    } else if (tool === 'eq') {
+      // a press on a term of an equation drags it; anywhere else on it, it moves the line or (a click) edits it
+      const n = noteAt(strokes, p[0], p[1])
+      const l = n?.eq ? eqLayout(n.text, n.size) : null
+      const hit = n && l ? partAt(l, n.size, p[0] - n.x, p[1] - n.y) : null
+      if (n && hit) {
+        active.current = { ...base, mode: 'term', note: n, part: hit.part }
+        setTermDrag({ note: n, part: hit.part, x: p[0], y: p[1] })
+      } else active.current = { ...base, mode: 'note', note: n ?? undefined }
     } else if (tool === 'shape') {
       // the second click of a segment: it ends where this press lets go
       active.current = { ...base, start: (shape === 'segment' && segFrom.current) || p, mode: 'shape' }
@@ -861,7 +947,7 @@ export default function NotebookPage() {
       return setDraft(shapeStrokes('segment', segFrom.current, px, py).map((points) =>
         ({ id: uid(), tool: 'pen', color: colors.shape, size, points, pressure: true })))
     }
-    if (tool === 'text') setOverNote(!!noteAt(strokes, px, py))
+    if (tool === 'text' || tool === 'eq') setOverNote(!!noteAt(strokes, px, py))
     // over an instrument the eraser moves it, so it does not show the eraser circle
     if (tool === 'eraser') setCursor(!a && inst.hover ? null : { x: px, y: py })
     if (!a || a.pointerId !== e.pointerId) return
@@ -892,6 +978,7 @@ export default function NotebookPage() {
       return setDraft(strokes.map((points) =>
         ({ id: uid(), tool: 'pen', color: colors.shape, size, points, pressure: true })))
     }
+    if (a.mode === 'term') return setTermDrag((d) => d && { ...d, x: px, y: py })
     if (a.mode === 'note') {
       const n = a.note
       // a slip of the hand while clicking is not a move
@@ -972,13 +1059,44 @@ export default function NotebookPage() {
       if (nb.pages[nb.current] !== a.before || nb.scenes[nb.current] !== a.sceneBefore) remember(nb.current, a.before, a.sceneBefore)
       return
     }
+    if (a.mode === 'term' && a.note && a.part) {
+      setTermDrag(null)
+      const n = a.note
+      // a click on a term edits the line, as a click on a text does
+      if (Math.hypot(ux - a.start[0], uy - a.start[1]) < 4) {
+        if (e.type === 'pointerup') toOpen.current = { page: nb.current, id: n.id, color: n.color, size: n.size, x: n.x, y: n.y, text: n.text, eq: true }
+        return
+      }
+      const l = eqLayout(n.text, n.size)
+      const before = parseEquation(n.text)
+      // dropped on its own side: nothing happens
+      if (!l || !before || e.type !== 'pointerup' || (a.part.side === 'l' ? ux <= n.x + l.eqX : ux >= n.x + l.eqX)) return
+      const after = moveAcross(before, a.part)
+      if (typeof after === 'string') return void ask(after, '', true)
+      // the new line under it, as on paper, with the equals signs one under the other
+      const text = equationText(after)
+      const nl = eqLayout(text, n.size)
+      const x = Math.max(0, n.x + l.eqX - (nl?.eqX ?? l.eqX)), w = nl?.w ?? l.w, h = nl?.h ?? l.h
+      // under it, or lower if something is already written there
+      let y = n.y + l.h + n.size * 0.45
+      for (let k = 0; k < 50; k++) {
+        const hit = a.before.filter((s) => s !== n).map(itemBox).find((b) => b && b.x0 < x + w && b.x1 > x && b.y0 < y + h && b.y1 > y)
+        if (!hit) break
+        y = hit.y1 + n.size * 0.45
+      }
+      const next: Note = { id: uid(), tool: 'text', color: n.color, size: n.size, x: round(x), y: round(y), text, eq: true }
+      remember(nb.current, a.before)
+      setPage(nb.current, [...a.before, next])
+      return
+    }
     if (a.mode === 'note') {
       if (nb.pages[nb.current] !== a.before) remember(nb.current, a.before)
       else if (e.type === 'pointerup') {
         const n = a.note
+        const eq = tool === 'eq'
         toOpen.current = n
-          ? { page: nb.current, id: n.id, color: n.color, size: n.size, x: n.x, y: n.y, text: n.text }
-          : { page: nb.current, id: null, color: colors.text, size, x: ux, y: round(Math.max(0, uy - size * NOTE_LINE / 2)), text: '' }
+          ? { page: nb.current, id: n.id, color: n.color, size: n.size, x: n.x, y: n.y, text: n.text, eq: n.eq }
+          : { page: nb.current, id: null, color: colors[eq ? 'eq' : 'text'], size, x: ux, y: round(Math.max(0, uy - size * NOTE_LINE / 2)), text: '', eq }
       }
       return
     }
@@ -1042,6 +1160,7 @@ export default function NotebookPage() {
             <button className={tool === 'pen' ? 'active' : ''} onClick={() => setTool('pen')} title="Pix (P)"><ToolIcon name="pen" />Pix</button>
             <button className={tool === 'marker' ? 'active' : ''} onClick={() => setTool('marker')} title="Evidențiator (M)"><ToolIcon name="marker" />Evidențiator</button>
             <button className={tool === 'text' ? 'active' : ''} onClick={() => setTool('text')} title="Text (T): clic pe foaie și scrii; clic pe un text ca să-l modifici, trage de el ca să-l muți"><ToolIcon name="text" />Text</button>
+            <button className={tool === 'eq' ? 'active' : ''} onClick={() => setTool('eq')} title="Ecuație (Q): clic pe foaie și scrii ecuația, de exemplu 7x + 3 = 0. Trage un termen peste semnul egal: trece de partea cealaltă cu operația opusă, pe rândul de dedesubt. Clic pe ecuație ca s-o modifici."><ToolIcon name="equation" />Ecuație</button>
             <button className={tool === 'eraser' ? 'active' : ''} onClick={() => setTool('eraser')} title="Radieră (E): șterge doar porțiunea pe care treci, și din desenul liber de la Construcții; un text atins se șterge tot"><ToolIcon name="eraser" />Radieră</button>
             <button className={tool === 'select' ? 'active' : ''} onClick={() => setTool('select')} title="Cursor (S): trage un dreptunghi în jurul scrisului, apoi trage de selecție ca s-o muți; Delete o șterge, Esc renunță"><ToolIcon name="move" />Cursor</button>
           </div>
@@ -1060,7 +1179,7 @@ export default function NotebookPage() {
             </div>
           )}
           {tool !== 'geometry' && <div className="seg">
-            {(tool === 'text' ? TEXT_SIZE_LABELS : SIZE_LABELS).map((l, i) => (
+            {(tool === 'text' || tool === 'eq' ? TEXT_SIZE_LABELS : SIZE_LABELS).map((l, i) => (
               <button key={l} className={sizeIdx[tool] === i ? 'active' : ''} onClick={() => setSizeIdx({ ...sizeIdx, [tool]: i })}>{l}</button>
             ))}
           </div>}
@@ -1164,7 +1283,7 @@ export default function NotebookPage() {
         <div className="notebook-page" style={frame ? { width: pw, height: ph, transform: `scale(${zoom})` } : { height: '100%' }}>
         <svg
           ref={svgRef}
-          className={'notebook-sheet tool-' + tool + (tool === 'text' && overNote ? ' over-note' : '') + (inst.hover ? ' over-' + inst.hover : '')}
+          className={'notebook-sheet tool-' + tool + ((tool === 'text' || tool === 'eq') && overNote ? ' over-note' : '') + (inst.hover ? ' over-' + inst.hover : '')}
           onClick={() => {
             if (toOpen.current) setEditing(toOpen.current)
             toOpen.current = null
@@ -1178,6 +1297,7 @@ export default function NotebookPage() {
           <PaperBackground paper={nb.paper} />
           {strokes.map((s) => s.id !== editing?.id && <PageItem key={s.id} s={s} />)}
           {drawing && <StrokePath s={drawing} />}
+          {termDrag && <TermGhost {...termDrag} />}
           {draft.map((d) => <StrokePath key={d.id} s={d} />)}
           {marquee && <rect className="nb-marquee" x={marquee.x0} y={marquee.y0} width={marquee.x1 - marquee.x0} height={marquee.y1 - marquee.y0} />}
           {tool === 'select' && selBox && <rect className="nb-selection" x={selBox.x0} y={selBox.y0} width={selBox.x1 - selBox.x0} height={selBox.y1 - selBox.y0} />}

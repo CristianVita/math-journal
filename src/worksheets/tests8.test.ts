@@ -1,4 +1,5 @@
 // The tests of the grade VIII workbook, and the new algebra forms of grade VIII beyond what generators.test.ts checks.
+import { splitParts } from './parts'
 import { describe, expect, it } from 'vitest'
 import { writeFileSync } from 'fs'
 import { FORM8, GENERATORS } from './generators'
@@ -15,7 +16,7 @@ describe('the tests of the grade VIII workbook', () => {
   it('a form is found again by its number: the same exercise as the form itself', () => {
     for (const [form, at] of FORM8) {
       const g = GENERATORS.find((x) => x.id === at.gen)!
-      expect(g.make(seeded(77), at.level, at.form).text, form.name).toBe(form(seeded(77)).text)
+      expect(g.make(seeded(77), at.level, at.form).text, form.name).toBe(splitParts(form(seeded(77)).text))
     }
   })
 
