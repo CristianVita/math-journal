@@ -30,7 +30,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 
 **Tablă (geometrie)**
 - Punct, segment (cu lungime), dreaptă, semidreaptă, cerc, poligon, poligon regulat cu n laturi
-- **Rândul Figuri**, ca în Caiet: triunghiuri, pătrat, dreptunghi, paralelogram, romb, trapeze (isoscel, oarecare, dreptunghic), zmeu, cerc, desenate prin tragere, cu litere la vârfuri. Tras de un vârf, figura rămâne de tipul ei: trapezul își păstrează bazele paralele (deci cel isoscel devine oarecare), paralelogramul rămâne paralelogram, pătratul pătrat
+- **Rândul Figuri**, ca în Caiet: triunghiuri, pătrat, dreptunghi, paralelogram, romb, trapeze (isoscel, oarecare, dreptunghic), zmeu, cerc, desenate prin tragere, cu litere la vârfuri (centrul cercului e O, sau O′ când O e luat). Tras de un vârf, figura rămâne de tipul ei: trapezul își păstrează bazele paralele, iar cel isoscel rămâne isoscel, paralelogramul rămâne paralelogram, pătratul pătrat
 - **Triunghiuri** după tip și dimensiuni: dreptunghic (catete), ascuțitunghic și obtuzunghic (trei laturi, verificate față de tip), echilateral, isoscel
 - **Unghiul dintre două linii**, cu măsura afișată (grade sau radiani) și marcaj automat de unghi drept; măsurile de la același vârf nu se suprapun
 - **Construiește un unghi** din trei puncte (al doilea este vârful), cu măsura exactă și lungimile exacte ale laturilor scrise într-un dialog

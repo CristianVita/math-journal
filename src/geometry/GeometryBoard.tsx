@@ -664,7 +664,8 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
     const g = shapeGeometry(shapeKind, [a.x, a.y], b.x, b.y)
     if (g.center) {
       const c = newPoint(objs, toWorld({ x: g.center[0], y: g.center[1] }))
-      c.label = 'O'
+      // O, or O′, O′′ when O is taken (by another center, or a corner such as that of LMNO)
+      c.label = centerLabel(objs.filter((o) => o.id !== c.id))
       const on = newPoint(objs, toWorld({ x: g.center[0] + g.rx, y: g.center[1] }))
       objs.push({ id: uid(), type: 'circle', center: c.id, through: on.id, color, width: 2 } satisfies CircleObj)
       return objs
@@ -2221,7 +2222,8 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const svgText = () => {
     const clone = svgRef.current!.cloneNode(true) as SVGSVGElement
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.querySelectorAll('[data-ui]').forEach((n) => n.remove())
+    // only for editing: selection halos, previews, snap hints (as in the PDF/Word export, `EDIT_ONLY` in BoardPage)
+    clone.querySelectorAll('[data-ui], .halo, .halo-pt, .halo-box, .snap-halo, .ghost, .preview').forEach((n) => n.remove())
     return new XMLSerializer().serializeToString(clone)
   }
   const exportSvg = () => saveFile('figura.svg', new Blob([svgText()], { type: 'image/svg+xml' }))

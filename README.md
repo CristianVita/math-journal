@@ -36,7 +36,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 
 **Geometry board**
 - Point, segment (with length), line, ray, circle, polygon, regular polygon with n sides
-- **A row of figures**, as in the notebook: triangles, square, rectangle, parallelogram, rhombus, trapezoids (isosceles, any, right), kite, circle, drawn by dragging, with lettered corners. Dragging a corner keeps the figure of its kind: a trapezoid keeps its bases parallel (so an isosceles one becomes any trapezoid), a parallelogram stays a parallelogram, a square a square
+- **A row of figures**, as in the notebook: triangles, square, rectangle, parallelogram, rhombus, trapezoids (isosceles, any, right), kite, circle, drawn by dragging, with lettered corners (a circle's center is O, or O′ when O is taken). Dragging a corner keeps the figure of its kind: a trapezoid keeps its bases parallel and an isosceles one stays isosceles, a parallelogram stays a parallelogram, a square a square
 - **Triangles** by type and size: right (two legs), acute and obtuse (three sides, checked against the type), equilateral, isosceles
 - **Angle between two lines**, with its measure (degrees or radians) and an automatic right-angle mark; measures at the same vertex keep clear of one another
 - **Construct an angle** from three points (the second is the vertex), with the exact measure and the exact lengths of its sides typed in a dialog

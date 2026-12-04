@@ -11,14 +11,16 @@ const perpendicular = (u: number[], v: number[]) => Math.abs(dot(u, v)) / (len(u
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
 describe('a figure on the board keeps its kind while a corner is dragged', () => {
-  it('trapezoids keep their bases parallel, and an isosceles one may become any trapezoid', () => {
+  it('trapezoids keep their bases parallel, and an isosceles one stays isosceles', () => {
     for (const shape of ['trapezoid', 'trapezoidAny'] as const)
       for (let k = 0; k < 4; k++) {
         const c = keepShape(shape, corners(shape), k, [37 + k * 11, -23 + k * 50])
         expect(parallel(vec(c[0], c[1]), vec(c[3], c[2])), `${shape} ${k}`).toBe(true)
+        expect(c[k]).toEqual([37 + k * 11, -23 + k * 50])
+        if (shape === 'trapezoid') expect(close(len(vec(c[0], c[3])), len(vec(c[1], c[2]))), `legs ${k}`).toBe(true)
       }
-    const c = keepShape('trapezoid', corners('trapezoid'), 0, [10, -5])
-    // no longer isosceles: the legs differ
+    // any trapezoid: the legs may differ
+    const c = keepShape('trapezoidAny', corners('trapezoidAny'), 0, [10, -5])
     expect(close(len(vec(c[0], c[3])), len(vec(c[1], c[2])))).toBe(false)
   })
 

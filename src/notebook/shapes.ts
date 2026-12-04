@@ -140,8 +140,8 @@ const nearer = (old: P2, ...options: P2[]) => options.reduce((a, b) => (len2(sub
 
 /**
  * The corners of a figure (`shapeGeometry`'s order) after corner `k` was dragged to `p`: the others move as little as
- * they can for it to stay of its kind. A trapezoid keeps its bases parallel (an isosceles one may become any
- * trapezoid), a right trapezoid its right angles, a parallelogram, rectangle, square, rhombus, kite, equilateral or
+ * they can for it to stay of its kind. A trapezoid keeps its bases parallel (an isosceles one stays isosceles,
+ * asked for on 4 December 2026), a right trapezoid its right angles, a parallelogram, rectangle, square, rhombus, kite, equilateral or
  * right triangle stay so. A triangle (any) moves only the corner.
  */
 export function keepShape(shape: string, c: P2[], k: number, p: P2): P2[] {
@@ -150,7 +150,13 @@ export function keepShape(shape: string, c: P2[], k: number, p: P2): P2[] {
   out[k] = p
   const at = (i: number) => (i + n) % n
   switch (shape) {
-    case 'trapezoid':
+    case 'trapezoid': {
+      // isosceles: the other base stays, the mate is p mirrored in its perpendicular bisector (the axis of symmetry)
+      const mate = k ^ 1, o1 = k < 2 ? 3 : 0, o2 = k < 2 ? 2 : 1
+      const u = unit2(sub2(c[o2], c[o1])), m = mul2(add2(c[o1], c[o2]), 0.5)
+      out[mate] = sub2(p, mul2(u, 2 * dot2(sub2(p, m), u)))
+      break
+    }
     case 'trapezoidAny': {
       // the other corner of the same base follows, on the parallel to the other base through p
       const mate = k ^ 1, o1 = k < 2 ? 3 : 0, o2 = k < 2 ? 2 : 1
