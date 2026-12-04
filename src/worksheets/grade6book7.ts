@@ -272,6 +272,8 @@ export function symDistance(rng: Rng): Made {
 /** The right triangle PMN and the reflections of its vertices (p. 179, ex. 10). */
 export function perpSymTriangle(rng: Rng): Made {
   const p = int(rng, 3, 12), n = int(rng, 2, 9)
+  // the figure is drawn to scale: no leg more than 3 times the other, or the triangle is a sliver (asked 5 Dec 2026)
+  if (Math.max(p, n) > 3 * Math.min(p, n)) return perpSymTriangle(rng)
   return {
     text: `În triunghiul $PMN$, $${ang('PMN')} = 90^\\circ$, $PM = ${p}$ cm și $MN = ${n}$ cm. Notăm cu $N'$ simetricul punctului $N$ față de dreapta $PM$, cu $P'$ simetricul punctului $P$ față de dreapta $MN$ și cu $M_1$ simetricul punctului $M$ față de punctul $N$. Calculați lungimile segmentelor $MN'$, $NN'$, $PP'$, $MM_1$ și $N'M_1$.`,
     solution: lines(
