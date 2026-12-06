@@ -26,6 +26,9 @@ import * as B2 from './bac2'
 import { KINDS as K5 } from './grade5'
 import { KINDS as K6 } from './grade6'
 import { KINDS as K7 } from './grade7'
+import { KINDS as K7P1 } from './grade7puisor1'
+import { KINDS as K7P2 } from './grade7puisor2'
+import { KINDS as K7P3 } from './grade7puisor3'
 import { KINDS as KB1 } from './grade5book1'
 import { KINDS as KB2 } from './grade5book2'
 import { KINDS as KB3 } from './grade5book3'
@@ -1113,7 +1116,7 @@ const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
     { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
   )
 })
-GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, K7))
+GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, [...K7, ...K7P1.filter((k) => !k.joins), ...K7P2.filter((k) => !k.joins), ...K7P3.filter((k) => !k.joins)]))
 // grade V after the Mate 2000+ Consolidare workbook, part I, photographed by the user (13 November 2026);
 // levels by the stars of its sections (Supermate counted as hard)
 GENERATORS.push(...fromKinds(5, KB1), ...fromKinds(5, KB2), ...fromKinds(5, KB3))
