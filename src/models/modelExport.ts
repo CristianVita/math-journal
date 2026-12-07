@@ -21,9 +21,10 @@ export function itemHtml(item: EnItem, i: number, withAnswer = false, starts?: [
     body += `<div class="en-part"><span class="en-pts">${p.pts}p</span><div class="en-part-text">${md(`${LETTERS[k]}) ${p.text}`)}</div></div>`
   }
   if (withAnswer) {
-    const ans = item.sol ? item.sol : item.choices && item.ans != null
-      ? `${LETTERS[item.ans]}) ${item.choices[item.ans]}`
-      : (item.parts ?? []).map((p, k) => `${LETTERS[k]}) ${p.ans ?? '—'}`).join('<br>')
+    // the letter first, then the worked solution of a generated exercise
+    const letter = item.choices && item.ans != null ? `${LETTERS[item.ans]}) ${item.choices[item.ans]}` : ''
+    const ans = item.sol ? (letter ? `${letter}\n\n${item.sol}` : item.sol) : letter
+      || (item.parts ?? []).map((p, k) => `${LETTERS[k]}) ${p.ans ?? '—'}`).join('<br>')
     if (ans) body += `<div class="en-answer">${solutionDrawing(item)}${md('**Barem:** ' + ans)}${fromBook(item)}</div>`
   }
   const fig = item.fig ? `<div class="en-fig">${figureSvg(item.fig)}</div>` : ''

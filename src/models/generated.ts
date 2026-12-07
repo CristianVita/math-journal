@@ -1,10 +1,11 @@
 // "Model E.N. generat" (asked for by the user on 23 November 2026): a whole national evaluation test made of the app's
-// own exercise kinds, new numbers at every press. First version: the exercises are written out, without the four
-// answers to choose from; the key is the worked solution of each one.
+// own exercise kinds, new numbers at every press. Subjects I and II get the four answers where the answer is one number
+// (`choices.ts`, 7 December 2026); the key is the letter and the worked solution of each one.
 import { GENERATORS, type Level } from '../worksheets/generators'
 import { statementFigure } from '../worksheets/figures'
 import { seeded, type Rng } from '../worksheets/tex'
 import { BUILTIN, type EnResult } from './store'
+import { choicesFor } from './choices'
 import type { EnItem, EnModel } from './types'
 
 /** The 18 places of the test, in the order of the exam: the kinds to choose from and the level. */
@@ -34,12 +35,24 @@ export const SLOTS: { gens: string[]; level: Level }[] = [
 
 const pickFrom = <T,>(rng: Rng, list: T[]) => list[Math.floor(rng() * list.length)]
 
-/** One exercise of the kind, at the level, from the seed. */
-export function makeItem(id: string, level: Level, seed: number): EnItem {
+/** The tries for an exercise whose answer is one number, so that it gets the four answers (7 December 2026). */
+const TRIES = 12
+
+/**
+ * One exercise of the kind, at the level, from the seed. With `choices` (subjects I and II) it gets the four answers
+ * when its solution ends with one number; other seeds are tried first, and otherwise it stays written.
+ */
+export function makeItem(id: string, level: Level, seed: number, choices = false): EnItem {
   const g = GENERATORS.find((x) => x.id === id)!
-  const rng = seeded(seed)
-  const m = g.make(rng, level, Math.floor(rng() * g.forms(level)))
-  return { text: m.text, sol: m.solution, gen: { id, level }, fig: statementFigure(m, g.topic === 'Geometrie'), solutionFig: m.solutionFig }
+  let item: EnItem | undefined
+  for (let k = 0; k < (choices ? TRIES : 1); k++) {
+    const rng = seeded(seed + k * 7919)
+    const m = g.make(rng, level, Math.floor(rng() * g.forms(level)))
+    item = { text: m.text, sol: m.solution, gen: { id, level }, fig: statementFigure(m, g.topic === 'Geometrie'), solutionFig: m.solutionFig }
+    const c = choices ? choicesFor(m.text, m.solution, rng) : null
+    if (c) return { ...item, ...c }
+  }
+  return item!
 }
 
 /** Where the exercises come from (23 November 2026, asked for by the user): the books, half and half, or all new. */
@@ -95,7 +108,7 @@ export function generateModel(seed: number, made = new Date(), n = 1, kind: GenK
     if (kind === 'books' || (kind === 'mix' && rng() < 0.5)) return bookItem(pos, rng, undefined, seen)
     const gens = slot.gens.map((id) => GENERATORS.find((g) => g.id === id)).filter((g) => g && g.forms(slot.level) > 0)
     const g = pickFrom(rng, gens)!
-    return makeItem(g.id, slot.level, Math.floor(rng() * 1e9))
+    return makeItem(g.id, slot.level, Math.floor(rng() * 1e9), pos < 12)
   })
   const date = made.toLocaleDateString('ro-RO')
   const source = GEN_KINDS.find((k) => k.id === kind)!.source

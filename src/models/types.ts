@@ -88,7 +88,8 @@ export function itemText(item: EnItem): string {
 
 /** The answer from the key, as one text, or '' when the book gives none. */
 export function answerText(item: EnItem): string {
-  if (item.choices && item.ans != null) return `Răspuns: ${LETTERS[item.ans]}) ${item.choices[item.ans]}`
+  // a generated exercise with answers to choose from: the letter, then how it is worked out
+  if (item.choices && item.ans != null) return `Răspuns: ${LETTERS[item.ans]}) ${item.choices[item.ans]}${item.sol ? `\n\n${item.sol}` : ''}`
   if (item.sol) return item.sol
   if (item.parts?.some((p) => p.ans)) return item.parts.map((p, i) => `${LETTERS[i]}) ${p.ans ?? '—'}`).join('\n\n')
   return ''

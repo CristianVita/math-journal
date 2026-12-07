@@ -20,7 +20,7 @@ export interface Chapter { id: string; title: string; gens: string[]; priorityGe
 
 export const CHAPTERS: Chapter[] = [
   { id: 'numbers', title: 'Numere: operații, puteri, fracții, divizibilitate', off: /\b(?:cm|km|kg|lei|dm|ml)\b|litr|perimetr|\bari[ae]|medi[ae] (?:aritm|geom)|probabil|unghi|volum|ecuați|cumpăr|plăti|ore\b|elevi|copii|pagini/i, gens: ['v-ops', 'v-powers', 'v-fractions', 'v-decimals', 'vi-fractions', 'vi-integers', 'vi-integers-order', 'vi-rationals', 'vi-rational-ops', 'viii-numbers', 'viii-sets', 'viii-intervals', 'v-division', 'v-divisibility', 'vi-sets', 'vi-gcd-lcm', 'vi-divisibility', 'vii-real-numbers', 'vii-square-roots', 'vii-irrational', 'vii-abs-order', 'v-writing-numbers', 'v-compare-round', 'v-addition', 'v-subtraction', 'v-powers-digits', 'v-bases', 'v-add-sub', 'v-multiplication', 'v-division-exact', 'v-remainder', 'v-ops-brackets', 'v-power-rules', 'v-power-compare', 'v-perfect-squares', 'v-fraction-mult', 'v-fraction-order', 'v-fraction-props', 'v-decimal-writing', 'v-decimal-order', 'v-decimal-add-sub', 'v-decimal-multiply', 'v-decimal-powers', 'v-decimal-periodic', 'v-decimal-division', 'v-decimal-order-ops', 'v-final-naturals', 'v-final-fractions', 'v-final-tests', 'v-final-recap-numbers', 'v-number-line', 'v-fraction-figures'] },
-  { id: 'radicals', title: 'Radicali', off: /ecuați|triunghi|\bcm\b/i, gens: ['vii-radicals', 'vii-factor-root', 'viii-radicals'] },
+  { id: 'radicals', title: 'Radicali', off: /ecuați|triunghi|\bcm\b/i, gens: ['vii-radicals', 'vii-factor-root', 'vii-real-add-sub', 'viii-radicals'] },
   { id: 'percent', title: 'Rapoarte, proporții, procente', off: /probabil/i, gens: ['vi-percent', 'vi-proportion', 'vi-ratios'] },
   { id: 'data', title: 'Date, medii, probabilități', on: /medi[aeiu]|\bnot[ae]\b|notel|tabel|grafic|diagram|probabil|sondaj|temperatur|frecven|vizit|bilete|timp|puncte|precipita|promov/i, gens: ['viii-data', 'v-mean-units', 'v-mean-applied', 'v-statistics', 'vi-data'],
     // units of measure, journeys, shopping lists: not data (the user met a coach journey here, 25 November 2026)
@@ -78,7 +78,8 @@ export function chaptersOf(text: string): string[] {
   // two temperatures compared are integers, not data
   if (/temperatur/.test(t) && !/medi[aei]|tabel|grafic|figur|diagram|temperaturi/.test(t)) return [/raportul/.test(t) ? 'percent' : 'numbers']
   if (/probabilit|media (?:aritmetică )?a (?:notelor|elevului)|tabel/.test(t) && !/patru elevi au calculat/.test(t)) return ['data']
-  const m = similarForms(text, 1)[0]
+  // a statement with a figure is not a calculation with roots, however many √3 it has (a hexagon, 6 December 2026)
+  const m = similarForms(text, 3).find((x) => byGen.get(x.gen) !== 'radicals' || !/figur/.test(t))
   // a kind of the circle (or of functions) is near to angles and distances too: that chapter only when the statement
   // has a circle (or a function)
   const near = m && byGen.get(m.gen)

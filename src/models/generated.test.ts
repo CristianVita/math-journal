@@ -6,6 +6,7 @@ import { BUILTIN } from './store'
 import { seeded } from '../worksheets/tex'
 import { baremHtml, itemHtml } from './modelExport'
 import { trapezoidProjections } from '../worksheets/geometry8e'
+import { choicesFor } from './choices'
 
 const formulas = (md: string) => [...md.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)].map((m) => m[1] ?? m[2])
 
@@ -69,6 +70,40 @@ describe('the generated model from the books (23 November 2026)', () => {
     expect([...kinds].sort()).toEqual(['book', 'new'])
     const first = bookItem(4, seeded(1))
     for (let s = 2; s < 30; s++) expect(bookItem(4, seeded(s), first.book!.model).book!.model).not.toBe(first.book!.model)
+  })
+
+  it('subjects I and II get four answers where the answer is one number, the right one at every letter', () => {
+    const letters = [0, 0, 0, 0]
+    let withChoices = 0
+    for (let seed = 1; seed <= 120; seed++) {
+      const m = generateModel(seed * 31, new Date(), 1, 'new')
+      m.items.forEach((it, i) => {
+        if (i >= 12) return expect(it.choices, `${seed}/${i + 1}`).toBeUndefined()
+        if (!it.choices) return
+        withChoices++
+        expect(it.choices.length).toBe(4)
+        expect(new Set(it.choices).size, it.choices.join(' ')).toBe(4)
+        letters[it.ans!]++
+        // the right one is the end of the worked solution
+        const right = it.choices[it.ans!].slice(1, -1).replace(/\\text\{[^}]*\}(\^\{?\d\}?)?|\s?\^\\circ|\s?\\%/g, '')
+        expect(it.sol!.replace(/\s+/g, ' ').replace(/,\s*\\quad\s*S\s*=.*$/s, ''), `${seed}/${i + 1}`).toMatch(new RegExp(`= ${right.replace(/[\\{}^]/g, '\\$&')}(\\\\text|\\s?\\^\\\\circ|\\s?\\\\%|\\$|,|$)`))
+        for (const c of it.choices) for (const f of formulas(c)) expect(() => katex.renderToString(f, { throwOnError: true }), f).not.toThrow()
+      })
+    }
+    expect(withChoices / (120 * 12)).toBeGreaterThan(0.7)
+    for (const n of letters) expect(n / withChoices).toBeGreaterThan(0.15)
+  })
+
+  it('no answers to choose from when the statement asks for several things', () => {
+    for (const seed of [1, 2, 3]) {
+      const m = generateModel(seed, new Date(), 1, 'new')
+      for (const it of m.items) if (it.choices) expect(it.text).not.toMatch(/(^|\n)\s*[a-h]\)/)
+    }
+    const many = 'Triunghiul $ABC$ este dreptunghic în $A$, cu $BC = 34$ cm. Calculați lungimile catetelor.'
+    expect(choicesFor(many, 'Deci $AB = 17\\text{ cm}$', seeded(1))).toBeNull()
+    expect(choicesFor('Aflați aria totală și volumul prismei.', '$$V = 6000\\text{ cm}^3$$', seeded(1))).toBeNull()
+    expect(choicesFor('Aflați volumul prismei.', '$$V = 6000\\text{ cm}^3$$', seeded(1))?.choices).toContain('$6000\\text{ cm}^3$')
+    expect(choicesFor('Rezolvați ecuația $2x + 15 = 1$.', '$$2x = -14 \\Rightarrow x = -7, \\quad S = \\{-7\\}$$', seeded(1))?.choices).toContain('$-7$')
   })
 })
 

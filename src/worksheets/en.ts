@@ -186,7 +186,7 @@ export function candies(rng: Rng): Made {
       text: `Un grup de copii au primit bomboane. Dacă fiecare copil primește câte ${a} bomboane, rămân ${de(r)} bomboane. Dacă fiecare primește câte ${b} bomboane, ar mai trebui ${de(m)} bomboane. Câți copii sunt și câte bomboane au primit?`,
       solution: lines(
         'Fie $c$ numărul copiilor; numărul bomboanelor se scrie în două feluri:',
-        show(`${a}c + ${r} = ${b}c - ${m} \\Rightarrow ${b - a === 1 ? '' : b - a}c = ${r + m} \\Rightarrow c = ${c}`),
+        show(`${a}c + ${r} = ${b}c - ${m} \\Rightarrow ${b - a === 1 ? `c = ${c}` : `${b - a}c = ${r + m} \\Rightarrow c = ${c}`}`),
         `Sunt ${de(c)} copii și ${de(total)} bomboane.`,
       ),
       verify: () => total === c * b - m,

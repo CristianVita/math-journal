@@ -92,7 +92,7 @@ export default function ModelsPage() {
     const it = model?.items[i]
     if (!model || !(it?.gen || it?.book)) return
     const seed = Math.floor(Math.random() * 1e9)
-    const next = it.book ? bookItem(i, seeded(seed), it.book.model, model.studentId != null ? seenBy(model.studentId, own, results) : undefined) : makeItem(it.gen!.id, it.gen!.level as 1 | 2 | 3, seed)
+    const next = it.book ? bookItem(i, seeded(seed), it.book.model, model.studentId != null ? seenBy(model.studentId, own, results) : undefined) : makeItem(it.gen!.id, it.gen!.level as 1 | 2 | 3, seed, i < (model.starts?.[1] ?? 12))
     setOwn((o) => o.map((m) => (m.id === model.id ? { ...m, items: m.items.map((x, j) => (j === i ? next : x)) } : m)))
     if (next.book) setFlash(`Exercițiul ${i + 1} e acum din ${next.book.title}, exercițiul ${next.book.n}.`)
   }
