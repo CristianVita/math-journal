@@ -30,6 +30,30 @@ import { KINDS as K7P1 } from './grade7puisor1'
 import { KINDS as K7P2 } from './grade7puisor2'
 import { KINDS as K7P3 } from './grade7puisor3'
 import { KINDS as K7P4 } from './grade7puisor4'
+import { KINDS as K7P5 } from './grade7puisor5'
+import { KINDS as K7P6 } from './grade7puisor6'
+import { KINDS as K7P7 } from './grade7puisor7'
+import { KINDS as K7P8 } from './grade7puisor8'
+import { KINDS as K7P9 } from './grade7puisor9'
+import { KINDS as K7P10 } from './grade7puisor10'
+import { KINDS as K7P11 } from './grade7puisor11'
+import { KINDS as K7P12 } from './grade7puisor12'
+import { KINDS as K7P13 } from './grade7puisor13'
+import { KINDS as K7P14 } from './grade7puisor14'
+import { KINDS as K7P15 } from './grade7puisor15'
+import { KINDS as K7P16 } from './grade7puisor16'
+import { KINDS as K7P17 } from './grade7puisor17'
+import { KINDS as K7P18 } from './grade7puisor18'
+import { KINDS as K7P19 } from './grade7puisor19'
+import { KINDS as K7P20 } from './grade7puisor20'
+import { KINDS as K7P21 } from './grade7puisor21'
+import { KINDS as K7P22 } from './grade7puisor22'
+import { KINDS as K7P23 } from './grade7puisor23'
+import { KINDS as K7P24 } from './grade7puisor24'
+import { KINDS as K7P25 } from './grade7puisor25'
+import { KINDS as K7P26 } from './grade7puisor26'
+import { KINDS as K7P27 } from './grade7puisor27'
+import { KINDS as K7P28 } from './grade7puisor28'
 import { KINDS as KB1 } from './grade5book1'
 import { KINDS as KB2 } from './grade5book2'
 import { KINDS as KB3 } from './grade5book3'
@@ -1117,7 +1141,7 @@ const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
     { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
   )
 })
-GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, [...K7, ...K7P1.filter((k) => !k.joins), ...K7P2.filter((k) => !k.joins), ...K7P3.filter((k) => !k.joins), ...K7P4.filter((k) => !k.joins)]))
+GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, [...K7, ...K7P1.filter((k) => !k.joins), ...K7P2.filter((k) => !k.joins), ...K7P3.filter((k) => !k.joins), ...K7P4.filter((k) => !k.joins), ...K7P5.filter((k) => !k.joins), ...K7P6.filter((k) => !k.joins), ...K7P7.filter((k) => !k.joins), ...K7P8.filter((k) => !k.joins), ...K7P9.filter((k) => !k.joins), ...K7P10.filter((k) => !k.joins), ...K7P11.filter((k) => !k.joins), ...K7P12.filter((k) => !k.joins), ...K7P13.filter((k) => !k.joins), ...K7P14.filter((k) => !k.joins), ...K7P15.filter((k) => !k.joins), ...K7P16.filter((k) => !k.joins), ...K7P17.filter((k) => !k.joins), ...K7P18.filter((k) => !k.joins), ...K7P19.filter((k) => !k.joins), ...K7P20.filter((k) => !k.joins), ...K7P21.filter((k) => !k.joins), ...K7P22.filter((k) => !k.joins), ...K7P23.filter((k) => !k.joins), ...K7P24.filter((k) => !k.joins), ...K7P25.filter((k) => !k.joins), ...K7P26.filter((k) => !k.joins), ...K7P27.filter((k) => !k.joins), ...K7P28.filter((k) => !k.joins)]))
 // grade V after the Mate 2000+ Consolidare workbook, part I, photographed by the user (13 November 2026);
 // levels by the stars of its sections (Supermate counted as hard)
 GENERATORS.push(...fromKinds(5, KB1), ...fromKinds(5, KB2), ...fromKinds(5, KB3))
