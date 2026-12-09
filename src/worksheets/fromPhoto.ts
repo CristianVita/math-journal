@@ -13,6 +13,9 @@ Reguli:
 - Folosește notațiile din manualele românești: \\operatorname{tg}, \\operatorname{ctg}, \\ln, \\lg, $C_n^k$, $A_n^k$, virgula zecimală scrisă {,} (de exemplu $2{,}5$).
 - Cuvintele, cu diacritice, rămân în afara formulelor; nu folosi \\text{} cu diacritice.
 - Nu rezolva exercițiile și nu adăuga comentarii, titluri sau explicații.
+- Nu scrie punctajele din carte (de exemplu 1p, (5p), 0,5 puncte).
+- Nu pune spațiu înainte de semnul întrebării: „Cât este x?”, nu „Cât este x ?”.
+- Dacă exercițiul are un desen în carte, scrie pe un rând separat [figura din carte], în locul desenului; nu descrie desenul.
 - Dacă o parte din poză nu se citește, scrie [ilizibil] în locul ei.`
 
 /** A pasted answer turned into exercises: code fences dropped, \( \) and \[ \] made $…$, split, numbers taken off. */

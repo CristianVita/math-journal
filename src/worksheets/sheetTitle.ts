@@ -35,5 +35,11 @@ export function headAfter(sheet: Head, what: string | null, today: string): { ti
   return { title: empty || (RENAMED[sheet.title.trim()] ?? sheet.title) === name ? name : DEFAULT_TITLE, date }
 }
 
+/** Today's date when the sheet's own has passed, even with exercises on it (the photo card, 10 December 2026). */
+export const dateNotOlder = (date: string, today: string) => {
+  const [old, now] = [dayOf(date), dayOf(today)]
+  return old !== null && now !== null && old < now ? today : date
+}
+
 /** The title of a sheet left without exercises. */
 export const titleWhenEmpty = (title: string) => (isAutoTitle(title) ? DEFAULT_TITLE : title)

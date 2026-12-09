@@ -54,6 +54,14 @@ import { KINDS as K7P25 } from './grade7puisor25'
 import { KINDS as K7P26 } from './grade7puisor26'
 import { KINDS as K7P27 } from './grade7puisor27'
 import { KINDS as K7P28 } from './grade7puisor28'
+import { KINDS as K7P29 } from './grade7puisor29'
+import { KINDS as K7P30 } from './grade7puisor30'
+import { KINDS as K7P31 } from './grade7puisor31'
+import { KINDS as K7P32 } from './grade7puisor32'
+import { KINDS as K7P33 } from './grade7puisor33'
+import { KINDS as K7P34 } from './grade7puisor34'
+import { KINDS as K7P35 } from './grade7puisor35'
+import { KINDS as K7P36 } from './grade7puisor36'
 import { KINDS as KB1 } from './grade5book1'
 import { KINDS as KB2 } from './grade5book2'
 import { KINDS as KB3 } from './grade5book3'
@@ -144,6 +152,8 @@ interface Kind {
  * `form` picks one of them (0 … forms(level) − 1); without it, one is chosen at random.
  */
 export interface Generator extends Omit<Kind, 'make'> {
+  /** an old kind whose forms moved into the lesson kinds: kept only so saved sheets still remake their exercises */
+  hidden?: boolean
   forms: (level: Level) => number
   make: (rng: Rng, level: Level, form?: number) => Made
 }
@@ -1141,7 +1151,7 @@ const fromKinds = (grade: Grade, kinds: GradeKinds) => kinds.map((k) => {
     { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
   )
 })
-GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, [...K7, ...K7P1.filter((k) => !k.joins), ...K7P2.filter((k) => !k.joins), ...K7P3.filter((k) => !k.joins), ...K7P4.filter((k) => !k.joins), ...K7P5.filter((k) => !k.joins), ...K7P6.filter((k) => !k.joins), ...K7P7.filter((k) => !k.joins), ...K7P8.filter((k) => !k.joins), ...K7P9.filter((k) => !k.joins), ...K7P10.filter((k) => !k.joins), ...K7P11.filter((k) => !k.joins), ...K7P12.filter((k) => !k.joins), ...K7P13.filter((k) => !k.joins), ...K7P14.filter((k) => !k.joins), ...K7P15.filter((k) => !k.joins), ...K7P16.filter((k) => !k.joins), ...K7P17.filter((k) => !k.joins), ...K7P18.filter((k) => !k.joins), ...K7P19.filter((k) => !k.joins), ...K7P20.filter((k) => !k.joins), ...K7P21.filter((k) => !k.joins), ...K7P22.filter((k) => !k.joins), ...K7P23.filter((k) => !k.joins), ...K7P24.filter((k) => !k.joins), ...K7P25.filter((k) => !k.joins), ...K7P26.filter((k) => !k.joins), ...K7P27.filter((k) => !k.joins), ...K7P28.filter((k) => !k.joins)]))
+GENERATORS.push(...fromKinds(5, K5), ...fromKinds(6, [...K6, ...K6B2.filter((k) => !k.joins), ...K6B4.filter((k) => !k.joins), ...K6B11.filter((k) => !k.joins), ...K6B16.filter((k) => !k.joins), ...K6B17.filter((k) => !k.joins)]), ...fromKinds(7, [...K7, ...K7P1.filter((k) => !k.joins), ...K7P2.filter((k) => !k.joins), ...K7P3.filter((k) => !k.joins), ...K7P4.filter((k) => !k.joins), ...K7P5.filter((k) => !k.joins), ...K7P6.filter((k) => !k.joins), ...K7P7.filter((k) => !k.joins), ...K7P8.filter((k) => !k.joins), ...K7P9.filter((k) => !k.joins), ...K7P10.filter((k) => !k.joins), ...K7P11.filter((k) => !k.joins), ...K7P12.filter((k) => !k.joins), ...K7P13.filter((k) => !k.joins), ...K7P14.filter((k) => !k.joins), ...K7P15.filter((k) => !k.joins), ...K7P16.filter((k) => !k.joins), ...K7P17.filter((k) => !k.joins), ...K7P18.filter((k) => !k.joins), ...K7P19.filter((k) => !k.joins), ...K7P20.filter((k) => !k.joins), ...K7P21.filter((k) => !k.joins), ...K7P22.filter((k) => !k.joins), ...K7P23.filter((k) => !k.joins), ...K7P24.filter((k) => !k.joins), ...K7P25.filter((k) => !k.joins), ...K7P26.filter((k) => !k.joins), ...K7P27.filter((k) => !k.joins), ...K7P28.filter((k) => !k.joins), ...K7P29.filter((k) => !k.joins), ...K7P30.filter((k) => !k.joins), ...K7P31.filter((k) => !k.joins), ...K7P32.filter((k) => !k.joins), ...K7P33.filter((k) => !k.joins), ...K7P34.filter((k) => !k.joins), ...K7P35.filter((k) => !k.joins), ...K7P36.filter((k) => !k.joins)]))
 // grade V after the Mate 2000+ Consolidare workbook, part I, photographed by the user (13 November 2026);
 // levels by the stars of its sections (Supermate counted as hard)
 GENERATORS.push(...fromKinds(5, KB1), ...fromKinds(5, KB2), ...fromKinds(5, KB3))
@@ -1228,6 +1238,65 @@ GENERATORS.push(
   bac('xii-laws', 12, ['M1'], 'Algebră', 'Legi de compoziție', B2.laws),
   bac('xii-polynomials', 12, ['M1'], 'Algebră', 'Polinoame', B2.polynomials),
 )
+
+// One kind per lesson in grade VII (9 December 2026, asked for by the user): the forms of the old kinds, written before
+// the workbook, go to the end of the lesson kind they belong to, at the level their difficulty matches there. The old
+// kinds stay registered but hidden, so saved sheets and the E.N. model slots still make the same exercises.
+// [old kind, old level, old form, new level]
+type Moved = [string, Level, number, Level]
+const ABSORB: Record<string, Moved[]> = {
+  'vii-square-roots': [['vii-real-numbers', 1, 1, 1], ['vii-real-numbers', 1, 2, 1]],
+  'vii-abs-order': [['vii-real-numbers', 1, 0, 1], ['vii-real-numbers', 2, 0, 2], ['vii-real-numbers', 2, 1, 2], ['vii-real-numbers', 3, 0, 3]],
+  'vii-factor-root': [['vii-radicals', 3, 1, 2]],
+  'vii-real-add-sub': [['vii-radicals', 1, 0, 1], ['vii-radicals', 2, 0, 1], ['vii-radicals', 2, 1, 2]],
+  'vii-real-mul-div': [['vii-radicals', 1, 1, 1], ['vii-radicals', 3, 0, 2]],
+  'vii-rationalize': [['vii-radicals', 2, 2, 1]],
+  'vii-weighted-mean': [['vii-real-numbers', 2, 2, 1], ['vii-real-numbers', 3, 2, 2]],
+  'vii-geometric-mean': [['vii-real-numbers', 1, 3, 1], ['vii-real-numbers', 3, 1, 3]],
+  'vii-square-equation': [['vii-equations', 1, 0, 1], ['vii-equations', 2, 0, 2], ['vii-equations', 2, 1, 2]],
+  'vii-linear-eq': [['vii-linear', 1, 0, 1], ['vii-linear', 2, 0, 1], ['vii-linear', 2, 1, 2], ['vii-linear', 3, 1, 2], ['vii-linear', 3, 0, 3], ['vii-equations', 2, 2, 2], ['vii-equations', 3, 2, 3]],
+  'vii-linear-system': [['vii-equations', 1, 2, 1], ['vii-equations', 2, 3, 2]],
+  'vii-eq-problems': [['vii-linear', 1, 1, 1], ['vii-equations', 1, 1, 1], ['vii-equations', 3, 0, 2], ['vii-equations', 3, 1, 2], ['vii-equations', 3, 3, 2]],
+  'vii-parallelogram': [['vii-quadrilaterals', 1, 0, 1], ['vii-quadrilaterals', 2, 0, 1], ['vii-quadrilaterals', 3, 2, 3]],
+  'vii-midline-centroid': [['vii-thales', 1, 1, 1]],
+  'vii-rectangle': [['vii-quadrilaterals', 1, 2, 1]],
+  'vii-rhombus': [['vii-quadrilaterals', 2, 1, 1], ['vii-quadrilaterals', 2, 3, 3]],
+  'vii-trapezoid': [['vii-quadrilaterals', 3, 0, 2]],
+  'vii-trapezoid-midline': [['vii-quadrilaterals', 1, 1, 1], ['vii-quadrilaterals', 2, 2, 1], ['vii-quadrilaterals', 3, 1, 1]],
+  'vii-quad-areas': [['vii-areas', 1, 0, 1], ['vii-areas', 1, 1, 1], ['vii-areas', 2, 0, 1], ['vii-areas', 2, 1, 2], ['vii-areas', 2, 2, 2], ['vii-areas', 3, 0, 3], ['vii-areas', 3, 1, 3]],
+  'vii-inscribed-angle': [['vii-circle', 1, 0, 1], ['vii-circle', 1, 2, 1], ['vii-circle', 2, 1, 2], ['vii-circle', 3, 1, 3], ['vii-circle', 3, 3, 3]],
+  'vii-tangents': [['vii-circle', 2, 0, 2], ['vii-circle', 3, 2, 2]],
+  'vii-circle-length-area': [['vii-circle', 1, 1, 1], ['vii-circle', 2, 2, 2]],
+  'vii-polygon-elements': [['vii-circle', 2, 3, 1], ['vii-circle', 3, 0, 2]],
+  'vii-thales-book': [['vii-thales', 1, 0, 1], ['vii-thales', 2, 1, 2]],
+  'vii-similar-triangles': [['vii-thales', 2, 0, 1], ['vii-thales', 3, 0, 2], ['vii-thales', 3, 1, 2]],
+  'vii-height-leg': [['vii-metric', 1, 0, 1], ['vii-metric', 1, 1, 1], ['vii-metric', 2, 0, 2], ['vii-metric', 2, 1, 2], ['vii-metric', 2, 2, 2], ['vii-metric', 3, 0, 2], ['vii-metric', 3, 1, 3], ['vii-metric', 3, 2, 2], ['vii-pythagoras', 3, 0, 2]],
+  'vii-pythagoras-book': [['vii-pythagoras', 1, 0, 1], ['vii-pythagoras', 1, 1, 1], ['vii-pythagoras', 2, 0, 1], ['vii-pythagoras', 2, 1, 2], ['vii-pythagoras', 2, 2, 2], ['vii-pythagoras', 3, 1, 2]],
+  'vii-trig-book': [['vii-trig', 1, 0, 1], ['vii-trig', 2, 1, 1], ['vii-trig', 3, 1, 2]],
+  'vii-right-triangle-solve': [['vii-trig', 1, 1, 1], ['vii-trig', 2, 0, 1], ['vii-trig', 3, 0, 2], ['vii-metric', 1, 2, 1]],
+}
+/** The old kinds whose forms all moved: hidden from the page, the chapters and "Încă unul la fel". */
+export const ABSORBED = new Set(Object.values(ABSORB).flatMap((l) => l.map((m) => m[0])))
+for (const [target, moved] of Object.entries(ABSORB)) {
+  const i = GENERATORS.findIndex((g) => g.id === target)
+  const t = GENERATORS[i]
+  const extra = (l: Level): Form[] => moved.filter((m) => m[3] === l).map(([id, ol, of]) => {
+    const g = GENERATORS.find((x) => x.id === id)!
+    return (rng) => g.make(rng, ol, of)
+  })
+  GENERATORS[i] = {
+    ...t,
+    forms: (l) => t.forms(l) + extra(l).length,
+    make(rng, l, form) {
+      const n = t.forms(l)
+      const more = extra(l)
+      const total = n + more.length
+      const j = (((form ?? Math.floor(rng() * total)) % total) + total) % total
+      return j < n ? t.make(rng, l, j) : more[j - n](rng)
+    },
+  }
+}
+for (const g of GENERATORS) if (ABSORBED.has(g.id)) g.hidden = true
 
 // every statement with its sub-points a), b), c)… one under the other (2 December 2026, `parts.ts`)
 GENERATORS.forEach((g, i) => {

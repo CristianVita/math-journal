@@ -1,9 +1,11 @@
 // Worksheets for the students: exercises made by the app (grades V–VIII, and IX–XII by baccalaureate profile) or kept in one's own bank, put together on a
 // sheet with a title, the student and the date, and printed as PDF or Word, with the solutions on separate pages.
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, onLocalChange, readLocal, writeLocal } from '../db'
 import MathText from '../components/MathText'
+import RichEdit from './RichEdit'
 import { usePrompt } from '../components/PromptDialog'
 import { saveDocx, savePdf, today } from '../export/exportDoc'
 import { GENERATORS, LEVELS, PROFILES, type Grade, type Level, type Profile } from './generators'
@@ -12,7 +14,7 @@ import { sheetPictures } from './worksheetExport'
 import { PHOTO_PROMPT, brokenFormulas, spacedLines, splitExercises } from './fromPhoto'
 import { statementFigure } from './figures'
 import { TESTS8 } from './tests8'
-import { headAfter, titleWhenEmpty } from './sheetTitle'
+import { dateNotOlder, headAfter, titleWhenEmpty } from './sheetTitle'
 import { CHAPTERS, chapterBookExercises, chapterForms, fitsChapter, type BookExercise } from './chapters'
 import { figureSvg } from '../models/figure'
 import { isDesktop } from '../platform'
@@ -165,7 +167,7 @@ export default function WorksheetsPage() {
   // in high school, the kinds of the chosen baccalaureate profile (from 12 November 2026)
   const [profile, setProfile] = useState<Profile>('M1')
   const highSchool = grade >= 9
-  const ofClass = useMemo(() => GENERATORS.filter((g) => g.grade === grade && (!highSchool || g.profiles?.includes(profile))), [grade, highSchool, profile])
+  const ofClass = useMemo(() => GENERATORS.filter((g) => !g.hidden && g.grade === grade && (!highSchool || g.profiles?.includes(profile))), [grade, highSchool, profile])
   // the levels that have exercises here: the contest level only in middle school
   const levels = ([1, 2, 3, 4] as Level[]).filter((l) => ofClass.some((g) => g.forms(l) > 0))
   useEffect(() => { if (levels.length && !levels.includes(level)) setLevel(levels[levels.length - 1]) }, [levels, level])
@@ -309,6 +311,8 @@ export default function WorksheetsPage() {
     return out
   })
   const [open, setOpen] = useState<Set<string>>(new Set())
+  /** the exercise of the sheet being changed in the visual editor (10 December 2026) */
+  const [editingItem, setEditingItem] = useState<string | null>(null)
   const toggle = (id: string) => setOpen((o) => {
     const n = new Set(o)
     if (n.has(id)) n.delete(id)
@@ -346,6 +350,16 @@ export default function WorksheetsPage() {
   // ---------- from a photo of a workbook, through a free chat (12 November 2026) ----------
   const [photo, setPhoto] = useState<{ raw: string; items: string[] } | null>(null)
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
+  // the check opens in a wide window over the page; each exercise's edit box only when asked (10 December 2026)
+  const [checking, setChecking] = useState(false)
+  const [editing, setEditing] = useState<Set<number>>(new Set())
+  const toggleEdit = (i: number) => setEditing((e) => {
+    const n = new Set(e)
+    if (n.has(i)) n.delete(i)
+    else n.add(i)
+    return n
+  })
+  const closePhoto = () => { setPhoto(null); setCopied(null); setChecking(false); setEditing(new Set()) }
   const copyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(PHOTO_PROMPT)
@@ -358,9 +372,11 @@ export default function WorksheetsPage() {
   const photoToSheet = () => {
     if (!photo?.items.length) return
     const made: SheetItem[] = photo.items.map((text) => ({ id: uid(), text, solution: '', source: { own: true }, grade }))
-    setSheet((s) => ({ ...s, ...headAfter(s, null, todayRo()), items: [...s.items, ...made] }))
-    setPhoto(null)
-    setCopied(null)
+    setSheet((s) => {
+      const head = headAfter(s, null, todayRo())
+      return { ...s, ...head, date: dateNotOlder(head.date, todayRo()), items: [...s.items, ...made] }
+    })
+    closePhoto()
   }
   const photoToBank = () => {
     if (!photo?.items.length) return
@@ -513,28 +529,58 @@ export default function WorksheetsPage() {
                   <li>Deschide {isDesktop() ? <b>claude.ai</b> : <a href="https://claude.ai/new" target="_blank" rel="noreferrer">claude.ai</a>} în browser sau pe telefon, atașează poza și lipește instrucțiunile.</li>
                   <li>Copiază răspunsul (butonul de copiere al blocului de cod) și lipește-l aici:</li>
                 </ol>
-                <textarea rows={4} value={photo.raw} placeholder="Răspunsul din chat…" onChange={(e) => setPhoto({ raw: e.target.value, items: splitExercises(e.target.value) })} />
-                {photo.items.length > 0 && <p className="muted small">{photo.items.length === 1 ? 'Un exercițiu găsit' : `${photo.items.length} exerciții găsite`}. Verifică-le cu poza; ce e greșit se corectează în căsuța de sub el.</p>}
-                {photo.items.map((t, i) => {
-                  const bad = brokenFormulas(t, katexCheck)
-                  return (
-                    <div key={i} className="ws-photo-item">
-                      <div className="ws-row">
-                        <span className="ws-num">{i + 1}.</span>
-                        <MathText text={spacedLines(t)} className="ws-preview ws-spaced" />
-                        <button className="btn small danger" title="Scoate exercițiul" onClick={() => setPhoto({ ...photo, items: photo.items.filter((_, j) => j !== i) })}>✕</button>
-                      </div>
-                      {bad.length > 0 && <div className="ws-photo-warn">O formulă nu se poate afișa: <code>{bad[0]}</code></div>}
-                      <textarea rows={Math.min(6, t.split('\n').length + 1)} value={t} onChange={(e) => setPhoto({ ...photo, items: photo.items.map((x, j) => (j === i ? e.target.value : x)) })} />
-                    </div>
-                  )
-                })}
+                <textarea rows={4} spellCheck={false} value={photo.raw} placeholder="Răspunsul din chat…"
+                  onChange={(e) => { const items = splitExercises(e.target.value); setPhoto({ raw: e.target.value, items }); setEditing(new Set()) }}
+                  onPaste={() => setChecking(true)} />
                 <div className="ws-row">
-                  <button className="btn primary small" disabled={!photo.items.length} onClick={photoToSheet}>Pune pe fișă{photo.items.length ? ` (${photo.items.length})` : ''}</button>
-                  <button className="btn small" disabled={!photo.items.length} onClick={photoToBank} title="Le păstrezi și în bancă, pentru alți elevi">Și în bancă</button>
-                  <button className="btn small" onClick={() => { setPhoto(null); setCopied(null) }}>Închide</button>
+                  <button className="btn primary small" disabled={!photo.items.length} onClick={() => setChecking(true)}>Verifică{photo.items.length ? ` (${photo.items.length})` : ''}</button>
+                  <button className="btn small" onClick={closePhoto}>Închide</button>
                 </div>
               </div>
+            )}
+            {photo && checking && photo.items.length > 0 && createPortal(
+              <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && setChecking(false)}>
+                <div className="modal ws-photo ws-photo-check" role="dialog" aria-label="Verifică exercițiile">
+                  <div className="modal-head">
+                    <div className="modal-title">{photo.items.length === 1 ? 'Un exercițiu găsit' : `${photo.items.length} exerciții găsite`}</div>
+                    <button className="btn small" title="Înapoi" onClick={() => setChecking(false)}>✕</button>
+                  </div>
+                  <p className="muted small">Verifică-le cu poza; ce e greșit corectezi cu ✎.</p>
+                  <div className="ws-photo-list">
+                    {photo.items.map((t, i) => {
+                      const bad = brokenFormulas(t, katexCheck)
+                      const open = editing.has(i) || bad.length > 0
+                      return (
+                        <div key={i} className="ws-photo-item">
+                          <div className="ws-row">
+                            <span className="ws-num">{i + 1}.</span>
+                            {open
+                              ? <RichEdit
+                                  key={t}
+                                  text={t}
+                                  startInCode={bad.length > 0}
+                                  onCancel={() => editing.has(i) && toggleEdit(i)}
+                                  onSave={(text) => {
+                                    if (text) setPhoto({ ...photo, items: photo.items.map((x, j) => (j === i ? text : x)) })
+                                    if (editing.has(i)) toggleEdit(i)
+                                  }}
+                                />
+                              : <MathText text={spacedLines(t)} className="ws-preview ws-spaced" />}
+                            {!open && <button className="btn small" title="Corectează" onClick={() => toggleEdit(i)}>✎</button>}
+                            <button className="btn small danger" title="Scoate exercițiul" onClick={() => { setPhoto({ ...photo, items: photo.items.filter((_, j) => j !== i) }); setEditing(new Set()) }}>✕</button>
+                          </div>
+                          {bad.length > 0 && <div className="ws-photo-warn">O formulă nu se poate afișa: <code>{bad[0]}</code></div>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div className="modal-actions">
+                    <button className="btn small" onClick={photoToBank} title="Le păstrezi și în bancă, pentru alți elevi">Și în bancă</button>
+                    <button className="btn primary small" onClick={photoToSheet}>Pune pe fișă ({photo.items.length})</button>
+                  </div>
+                </div>
+              </div>,
+              document.body,
             )}
           </section>
 
@@ -628,11 +674,23 @@ export default function WorksheetsPage() {
                 <li key={item.id} className="ws-item">
                   <div className="ws-item-body">
                     <span className="ws-num">{i + 1}.</span>
-                    <MathText text={spacedLines(item.text)} className="ws-spaced" />
+                    {editingItem === item.id
+                      ? <RichEdit
+                          text={item.text}
+                          startInCode={brokenFormulas(item.text, katexCheck).length > 0}
+                          note={item.solution ? 'Rezolvarea rămâne cea de dinainte: dacă schimbi datele, nu se mai potrivește.' : undefined}
+                          onCancel={() => setEditingItem(null)}
+                          onSave={(text) => {
+                            if (text) patchItems((items) => items.map((x) => (x.id === item.id ? { ...x, text } : x)))
+                            setEditingItem(null)
+                          }}
+                        />
+                      : <MathText text={spacedLines(item.text)} className="ws-spaced" />}
                     {item.figure && <div className="ws-fig" dangerouslySetInnerHTML={{ __html: item.figure }} />}
                   </div>
                   <div className="ws-item-tools">
                     {'gen' in item.source && <button className="btn small" onClick={() => another(item)} title="Același fel de exercițiu, cu alte numere">↻ Altul</button>}
+                    {!('gen' in item.source) && editingItem !== item.id && <button className="btn small" onClick={() => setEditingItem(item.id)} title="Corectează enunțul: textul direct, formulele în căsuța lor">✎ Modifică</button>}
                     {item.figure
                       ? <button className="btn small" onClick={() => patchItems((items) => items.map((x) => x.id === item.id ? {
                         ...x, hiddenFigure: x.solutionFigure ? x.figure : undefined, figure: undefined,

@@ -54,7 +54,7 @@ let index: { entries: Entry[]; idf: Map<string, number> } | null = null
 
 function build() {
   const raw: { gen: string; level: Level; form: number; label: string; tf: Map<string, number>; shapes: ReturnType<typeof shapes> }[] = []
-  for (const g of GENERATORS.filter((x) => x.grade >= 5 && x.grade <= 8)) {
+  for (const g of GENERATORS.filter((x) => !x.hidden && x.grade >= 5 && x.grade <= 8)) {
     for (const level of [1, 2, 3] as Level[]) {
       for (let form = 0; form < g.forms(level); form++) {
         const tf = new Map<string, number>()

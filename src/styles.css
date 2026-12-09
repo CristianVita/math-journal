@@ -421,6 +421,8 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .ws-photo-item .ws-row { align-items: flex-start; flex-wrap: nowrap; }
 .ws-photo-item .ws-preview { flex: 1; min-width: 0; overflow-x: auto; }
 .ws-photo-warn { color: #b45309; font-size: 12px; }
+.modal.ws-photo-check { width: min(960px, 100%); max-height: calc(100vh - 32px); }
+.ws-photo-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .ws-filter { margin: 4px 0 8px; }
 .ws-bank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ws-bank li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
@@ -619,3 +621,22 @@ div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 :root[data-theme="dark"] .ws-print-page .en-fig { filter: none; }
 :root[data-theme="dark"] .ws-paper .btn.primary { color: #fff; }
 :root[data-theme="dark"] .ws-paper .btn.primary:hover { background: #4338ca; }
+
+/* the visual editor of an exercise (RichEdit, 10 December 2026) */
+.rich-edit { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.rich-host { white-space: pre-wrap; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px; min-height: 48px; outline: none; line-height: 2; background: #fff; color: #111827; }
+.rich-host .rich-math { display: inline-block; vertical-align: middle; margin: 0 2px; }
+.rich-host .rich-math.display { display: block; margin: 4px 0; text-align: center; }
+:root .rich-host math-field { display: inline-block; min-width: 24px; padding: 0 4px; border: 1px dashed #93c5fd; border-radius: 6px; font-size: 18px; background: #f8fafc; color: #111827;
+  --contains-highlight-background-color: transparent; --selection-background-color: #111827; --selection-color: #fff; }
+:root .rich-host math-field:focus-within { border-style: solid; border-color: var(--accent); }
+.rich-edit textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.rich-preview { padding: 4px 0; }
+.rich-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rich-tools .rich-gap { flex: 1; }
+.rich-tools .rich-code { font-size: 11px; }
+.rich-host math-field::part(virtual-keyboard-toggle), .rich-host math-field::part(menu-toggle) { display: none; }
+.rich-symbols { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.rich-sym-group { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.rich-symbols .sym { min-width: 30px; height: 28px; min-height: 0; padding: 0 6px; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel, #fff); color: var(--ink); cursor: pointer; font-family: 'Cambria Math', 'Segoe UI Symbol', serif; }
+.rich-symbols .sym:hover { border-color: var(--accent); }

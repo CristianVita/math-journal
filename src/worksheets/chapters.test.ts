@@ -3,8 +3,8 @@ import { GENERATORS } from './generators'
 import { CHAPTERS, bookExercises, chapterOfGen } from './chapters'
 
 describe('chapters', () => {
-  it('every kind of grades V–VIII (but the contest ones) is in a chapter', () => {
-    for (const g of GENERATORS.filter((x) => x.grade <= 8 && !x.id.includes('contest'))) expect(chapterOfGen(g.id), g.id).toBeDefined()
+  it('every kind of grades V–VIII (but the contest ones and the hidden old ones) is in a chapter', () => {
+    for (const g of GENERATORS.filter((x) => x.grade <= 8 && !x.hidden && !x.id.includes('contest'))) expect(chapterOfGen(g.id), g.id).toBeDefined()
   })
 
   it('every exercise of the books is in a chapter, and every chapter has some', () => {

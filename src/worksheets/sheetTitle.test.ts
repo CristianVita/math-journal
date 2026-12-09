@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CHAPTERS, bookExercises, chapterBookExercises, chapterForms, chapterOfGen, chaptersOf, fitsChapter } from './chapters'
 import { BOOK_CHAPTERS } from './bookChapters'
 import { GENERATORS, type Level } from './generators'
-import { DEFAULT_TITLE, headAfter, isAutoTitle, titleWhenEmpty } from './sheetTitle'
+import { DEFAULT_TITLE, dateNotOlder, headAfter, isAutoTitle, titleWhenEmpty } from './sheetTitle'
 import { TESTS8 } from './tests8'
 import { seeded } from './tex'
 
@@ -109,7 +109,7 @@ describe('the exercises belong under the title', () => {
     for (const level of [1, 2, 3] as const) {
       const forms = chapterForms(chapter, level)
       const kinds = [...new Set(forms.map((f) => f.gen))]
-      expect(kinds.slice(0, 3)).toEqual(['vii-pythagoras', 'vii-thales', 'vii-trig'])
+      expect(kinds.slice(0, 3)).toEqual(['vii-pythagoras-book', 'vii-thales-book', 'vii-trig-book'])
       expect(kinds).not.toContain('v-midpoint-symmetric')
       expect(kinds).not.toContain('v-segment-length')
     }
@@ -162,5 +162,13 @@ describe('the exercises belong under the title', () => {
       // most of the exercises of an equations test are equations
       if (t.group === 'Ecuații de gradul al doilea') expect(t.items.filter((i) => i.gen === 'viii-quadratic').length * 2).toBeGreaterThan(t.items.length)
     }
+  })
+})
+
+describe('the date of a sheet with exercises, from a photo', () => {
+  it('becomes today when it has passed, and stays otherwise', () => {
+    expect(dateNotOlder('10.11.2026', '10.12.2026')).toBe('10.12.2026')
+    expect(dateNotOlder('10.12.2026', '10.12.2026')).toBe('10.12.2026')
+    expect(dateNotOlder('ziua testului', '10.12.2026')).toBe('ziua testului')
   })
 })

@@ -247,6 +247,8 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const [size, setSize] = useState({ w: 800, h: 500 })
   const [tool, setTool] = useState<Tool>('move')
   const [color, setColor] = useState(COLORS[0])
+  /** the colour before the last one chosen from the keyboard, for X */
+  const colorBefore = useRef<string | null>(null)
   const [pending, setPending] = useState<Pick[]>([])
   const [solid, setSolid] = useState<SolidId>('cube')
   const [solidDrag, setSolidDrag] = useState<{ from: Vec; to: Vec } | null>(null)
@@ -2037,6 +2039,19 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
         removeObj(selected)
         setSelected(null)
       }
+      // colours from the keyboard (10 December 2026): 1–8, top row or numeric keypad; X the colour before
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !(sheet && sheet.cursor)) {
+        const digit = /^(?:Digit|Numpad)([1-8])$/.exec(e.code)
+        if (digit) {
+          const c = COLORS[Number(digit[1]) - 1]
+          if (c !== color) { colorBefore.current = color; setColor(c) }
+          e.preventDefault()
+        } else if (e.key.toLowerCase() === 'x' && colorBefore.current) {
+          const back = colorBefore.current
+          colorBefore.current = color
+          setColor(back)
+        }
+      }
       if (sheet) return // undo is the page's
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -2891,7 +2906,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
         <button className="tool" title="Punct, dreaptă sau cerc scris prin coordonate sau ecuație: A(2, -3), 2x - 3y + 6 = 0, (x - 1)^2 + (y + 2)^2 = 9" onClick={() => { sheet?.onActivate(); addTyped() }}><ToolIcon name="typed" /></button>
         <span className="sep" />
         {COLORS.map((c) => (
-          <button key={c} className={'swatch' + (color === c ? ' active' : '')} style={{ background: c }} title="Culoare" onClick={() => setColor(c)} />
+          <button key={c} className={'swatch' + (color === c ? ' active' : '')} style={{ background: c }} title={`Culoare (${COLORS.indexOf(c) + 1}; X: culoarea de dinainte)`} onClick={() => setColor(c)} />
         ))}
         <span className="sep" />
         {!sheet && <>

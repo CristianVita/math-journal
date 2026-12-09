@@ -88,7 +88,9 @@ const PEN_COLORS = [
   { name: 'roșu', value: '#dc2626' },
   { name: 'verde', value: '#15803d' },
 ]
-const COLORS: Record<'pen' | 'marker' | 'text' | 'eq' | 'shape', { name: string; value: string }[]> = {
+type ColorTool = 'pen' | 'marker' | 'text' | 'eq' | 'shape'
+const isColorTool = (t: Tool): t is ColorTool => t === 'pen' || t === 'marker' || t === 'text' || t === 'eq' || t === 'shape'
+const COLORS: Record<ColorTool, { name: string; value: string }[]> = {
   pen: PEN_COLORS,
   text: PEN_COLORS,
   eq: PEN_COLORS,
@@ -790,6 +792,15 @@ export default function NotebookPage() {
     }))
   }
 
+  /** The tool and colour before the last change from the keyboard, for X. */
+  const lastPick = useRef<{ tool: Tool; color?: string } | null>(null)
+  const pickColor = (to: ColorTool, color: string) => {
+    if (to === tool && colors[to] === color) return
+    lastPick.current = { tool, color: isColorTool(tool) ? colors[tool] : undefined }
+    setTool(to)
+    setColors((c) => ({ ...c, [to]: color }))
+  }
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // also while typing: otherwise Ctrl with + or - would zoom the whole window
@@ -806,6 +817,23 @@ export default function NotebookPage() {
       if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo() }
       else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo() }
       else if (e.ctrlKey || e.metaKey || e.altKey) return
+      // colours from the keyboard (10 December 2026): 1–4, from the top row or the numeric keypad, for the tool in
+      // hand (the pen from the eraser, the cursor or the constructions); Shift + 1–4 the highlighter; X goes back
+      const digit = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)
+      // in the constructions, 1–8 and X are the board's own colours (GeometryBoard); Shift + 1–4 still the highlighter
+      if (tool === 'geometry' && !e.shiftKey && (/^(?:Digit|Numpad)[1-8]$/.test(e.code) || k === 'x')) return
+      if (digit) {
+        e.preventDefault()
+        const to: ColorTool = e.shiftKey ? 'marker' : isColorTool(tool) ? tool : 'pen'
+        pickColor(to, COLORS[to][Number(digit[1]) - 1].value)
+      }
+      else if (k === 'x') {
+        const back = lastPick.current
+        if (!back) return
+        lastPick.current = { tool, color: isColorTool(tool) ? colors[tool] : undefined }
+        setTool(back.tool)
+        if (back.color && isColorTool(back.tool)) setColors((c) => ({ ...c, [back.tool]: back.color }))
+      }
       else if (k === 'p') setTool('pen')
       else if (k === 'm') setTool('marker')
       else if (k === 't') setTool('text')
@@ -1156,12 +1184,12 @@ export default function NotebookPage() {
           </div>
           {tool !== 'eraser' && tool !== 'geometry' && tool !== 'select' && (
             <div className="swatches">
-              {COLORS[tool].map((c) => (
+              {COLORS[tool].map((c, i) => (
                 <button
                   key={c.value}
                   className={'swatch' + (colors[tool] === c.value ? ' active' : '')}
                   style={{ background: c.value }}
-                  title={c.name}
+                  title={`${c.name} (${tool === 'marker' ? `${i + 1} sau Shift + ${i + 1}` : i + 1}; X: culoarea de dinainte)`}
                   aria-label={c.name}
                   onClick={() => setColors({ ...colors, [tool]: c.value })}
                 />
