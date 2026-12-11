@@ -239,9 +239,30 @@ export function recStraightConsec(rng: Rng): Made {
         show(`\\frac{${A(p) - m === 0 ? 'm' : `m + ${A(p) - m}`} + m + ${A(q) - m}}{2} + ${Array.from({ length: q - p - 1 }, (_, i) => `(m + ${A(p + 1 + i) - m})`).join(' + ')} = ${cm}m + ${K} = ${V} \\Rightarrow m = ${m}`),
         `Deci $A_${r} = ${m} + ${r - 2} = ${deg(A(r))}$.`,
       ),
+      fig: straightSketch(p, q),
       verify: () => cm * m + K === V && A(r) > 0,
     }
   }
+}
+
+/** A sketch without values (asked 11 Dec 2026): the straight angle cut into q + 1 equal-looking angles A₁ … Aₙ,
+ *  the bisectors of A_p and A_q dashed, with an arc for the angle between them. Equal angles give nothing away. */
+function straightSketch(p: number, q: number): Fig {
+  const n = q + 1, step = 180 / n, R = 125
+  const O: Pt = [150, 145]
+  const sub = (s: string) => s.replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[+d])
+  const pts: Record<string, Pt> = { O }
+  for (let i = 0; i <= n; i++) pts[`P${i}`] = onCircle(O, R, i * step)
+  // the bisectors stop short of the names, which sit on the same direction further out
+  pts.X = onCircle(O, 88, (p - 0.5) * step)
+  pts.Y = onCircle(O, 88, (q - 0.5) * step)
+  const l: Fig['l'] = { O: 's', X: '', Y: '' }
+  for (let i = 0; i <= n; i++) l[`P${i}`] = ''
+  const t = Array.from({ length: n }, (_, i) => {
+    const [x, y] = onCircle(O, 108, (i + 0.5) * step)
+    return { at: [x, y + 4] as Pt, s: i + 1 === n ? 'Aₙ' : sub(`A${i + 1}`), size: 12 }
+  })
+  return { w: 300, h: 165, p: pts, l, s: `P0-O-P${n} ${Array.from({ length: n - 1 }, (_, i) => `O-P${i + 1}`).join(' ')}`, d: 'O-X O-Y', ang: ['XOY'], t }
 }
 
 /** Four angles around O with relations between them; the angle of two bisectors (Testul 14, A.4). */
