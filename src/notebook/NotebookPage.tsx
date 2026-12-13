@@ -3,7 +3,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { getStroke } from 'perfect-freehand'
-import { saveFile } from '../platform'
+import { isExtraWindow, saveFile } from '../platform'
 import { rasterize, saveDocx, savePdf, svgElementPicture, today } from '../export/exportDoc'
 import GeometryBoard, { SHEET_ORIGIN } from '../geometry/GeometryBoard'
 import { dist, resolve } from '../geometry/engine'
@@ -81,7 +81,8 @@ interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefo
 /** The text being typed; id is null for a new one. */
 interface NoteEdit { page: number; id: string | null; color: string; size: number; x: number; y: number; text: string; eq?: boolean }
 
-const KEY = 'math-journal:notebook'
+// a window opened with "Fereastră nouă" has a notebook of its own (asked 11 Dec.: one per screen, independent)
+const KEY = isExtraWindow() ? 'math-journal:notebook-2' : 'math-journal:notebook'
 const PEN_COLORS = [
   { name: 'negru', value: '#111827' },
   { name: 'albastru', value: '#1d4ed8' },
@@ -725,7 +726,7 @@ export default function NotebookPage() {
     // an equation is written back in its own way ("7x+3=0" → "7x + 3 = 0"); one that is no longer an equation stays as text
     const parsed = ed.eq ? parseEquation(ed.text) : null
     const text = parsed ? equationText(parsed) : ed.text.trimEnd()
-    if (ed.eq && !parsed && text.trim()) void ask('Nu am recunoscut o ecuație, așa că rândul rămâne text obișnuit. Scrie, de exemplu: 7x + 3 = 0, 5x = 9, x/2 = 3, 2x − 4 = 3x + 1.', '', true)
+    if (ed.eq && !parsed && text.trim()) void ask('Nu am recunoscut o ecuație, așa că rândul rămâne text obișnuit. Scrie, de exemplu: 7x + 3 = 0, x/2 = 3, (x + y)/2 = 3√2 (radicalul: √2, rad2 sau sqrt(2)), 2x − 4 = 3x + 1.', '', true)
     if (old ? old.text === text && !!old.eq === !!parsed : !text.trim()) return
     remember(ed.page, page)
     if (!text.trim()) return setPage(ed.page, page.filter((s) => s !== old))

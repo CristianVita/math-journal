@@ -29,7 +29,7 @@ const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 
 function normalize(text: string) {
   return text
-    .replace(/(?:sqrt|rad)\s*\(/gi, '√(').replace(/∛/g, '√[3]').replace(/∜/g, '√[4]')
+    .replace(/(?:sqrt|rad)\s*(?=[(0-9a-z])/gi, '√').replace(/∛/g, '√[3]').replace(/∜/g, '√[4]')
     // ³√8: the order of a root, written small before it
     .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√/g, (_, m: string) => '√[' + [...m].map((c) => SUPS.indexOf(c)).join('') + ']')
     .replace(/[−–]/g, '-').replace(/[·×*]/g, '*').replace(/[:÷]/g, '/').replace(/\s+/g, '').replace(/\./g, ',')

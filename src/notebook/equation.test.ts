@@ -134,3 +134,11 @@ describe('equations whose terms go across the equals sign', () => {
   })
 })
 
+
+describe('roots typed with letters', () => {
+  it('reads rad2 and sqrt2 without a bracket, as √2', () => {
+    expect(equationText(parseEquation('(x+y)/2=3rad2')!)).toBe('(x + y)/2 = 3√2')
+    expect(equationText(parseEquation('x=sqrt2')!)).toBe('x = √2')
+    expect(equationText(parseEquation('x+y=2sqrt(3)')!)).toBe('x + y = 2√3')
+  })
+})
