@@ -19,7 +19,7 @@ describe('equations whose terms go across the equals sign', () => {
     expect(equationText(eq('(5-3)/7 = x'))).toBe('(5 − 3)/7 = x')
     expect(equationText(eq('x = 9 / 5'))).toBe('x = 9/5')
     expect(equationText(eq('x/(2x) = 1'))).toBe('x/(2x) = 1')
-    for (const bad of ['7x + 3', '= 4', 'x = = 2', '3 + = 2', 'x = 5)', '(x + 1 = 2', 'x^ = 2', 'x2 = 4'])
+    for (const bad of ['7x +', '= 4', 'x = = 2', '3 + = 2', 'x = 5)', '(x + 1 = 2', 'x^ = 2', 'x2 = 4'])
       expect(parseEquation(bad), bad).toBeNull()
   })
 
@@ -140,5 +140,17 @@ describe('roots typed with letters', () => {
     expect(equationText(parseEquation('(x+y)/2=3rad2')!)).toBe('(x + y)/2 = 3√2')
     expect(equationText(parseEquation('x=sqrt2')!)).toBe('x = √2')
     expect(equationText(parseEquation('x+y=2sqrt(3)')!)).toBe('x + y = 2√3')
+  })
+})
+
+describe('an expression without an equals sign', () => {
+  it('is read and written back, and laid out with nothing to drag', () => {
+    const e = parseEquation('sqrt6')!
+    expect(equationText(e)).toBe('√6')
+    expect(equationText(parseEquation('2x+3rad5')!)).toBe('2x + 3√5')
+    const l = layoutEquation(e, 20, (t) => t.length * 10)
+    expect(l.w).toBeGreaterThan(0)
+    expect(partAt(l, 20, l.w - 2, l.h * 0.7)).toBeNull()
+    expect(parseEquation('x=1=2')).toBeNull()
   })
 })

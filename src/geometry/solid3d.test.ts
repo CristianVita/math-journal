@@ -1,7 +1,7 @@
 // Measures and constructions on the body of a solid: they must not depend on how the solid is seen.
 import { describe, expect, it } from 'vitest'
 import { setSolidView, solidObjects } from '../notebook/solids'
-import { isSkew, planesThrough, pos3, resolve, solidGaps, trueAngleAt, trueLength, trueLineAngle, withoutGaps } from './engine'
+import { isSkew, planesThrough, pos3, resolve, skewAngle, solidGaps, trueAngleAt, trueLength, trueLineAngle, withoutGaps } from './engine'
 import { emptyScene, type GObj, type LineObj, type PathObj, type PointObj } from './types'
 
 const SIDE = 6
@@ -150,4 +150,21 @@ describe('breaking a line', () => {
   it('a line with several pieces keeps its corners', () => {
     expect(withoutGaps([[0, 0], [5, 0], [5, 5]], [[1, 2]])).toEqual([[[0, 0], [1, 0]], [[2, 0], [5, 0], [5, 5]]])
   })
+})
+
+describe('the angle between two skew lines, as it is drawn', () => {
+  const c = cube()
+  // the diagonal of the top face and the edge BC of the bottom one; BD on the bottom is parallel to B′D′
+  const objects = [...c, segment(c, 'B′', 'D′', 'top'), segment(c, 'B', 'C'), segment(c, 'B', 'D')]
+  const r = resolve({ objects, view })
+
+  it('is never obtuse and sits where a parallel is already drawn', () => {
+    const s = skewAngle(objects, r, 'top', 'BC')!
+    expect(degrees(s.value)).toBeCloseTo(45, 9)
+    expect(s.v).toBe(id(c, 'B'))
+    expect(s.to).toBe(id(c, 'C'))
+    expect(s.other).toBe('top')
+  })
+
+  it('is left to the crossing point when the lines are in one plane', () => expect(skewAngle(objects, r, 'BC', 'BD')).toBeNull())
 })

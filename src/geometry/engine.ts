@@ -719,6 +719,30 @@ export function isSkew(objects: GObj[], resolved: Resolved, l1: string, l2: stri
 }
 
 /**
+ * The angle between two skew lines of a solid, as taught at school: through an end `v` of one of them (`to` is its
+ * other end) goes a parallel to the other (`other`, followed in the sense `sign`), and the angle is never obtuse.
+ * An end where a segment already drawn runs that way is preferred; then the ends of the second line.
+ */
+export function skewAngle(objects: GObj[], resolved: Resolved, l1: string, l2: string) {
+  if (!isSkew(objects, resolved, l1, l2)) return null
+  const a = line3(objects, resolved, l1)!
+  const b = line3(objects, resolved, l2)!
+  const ends = (line: Line3, parallel: Line3, other: string) =>
+    [0, 1].map((k) => ({ line, parallel, other, v: line.ids[k], to: line.ids[1 - k], at: k ? line.b : line.a, end: k ? line.a : line.b }))
+  const all = [...ends(b, a, l1), ...ends(a, b, l2)]
+  const drawn = (c: (typeof all)[number]) => objects.some((o) => {
+    const m = o.id !== l1 && o.id !== l2 ? line3(objects, resolved, o.id) : null
+    if (!m || m.group !== c.line.group || !m.ids.includes(c.v)) return false
+    return len3(cross3(minus3(m.b, m.a), minus3(c.parallel.b, c.parallel.a))) < 1e-6 * len3(minus3(m.b, m.a)) * len3(minus3(c.parallel.b, c.parallel.a))
+  })
+  const c = all.find(drawn) ?? all[0]
+  const d = minus3(c.end, c.at)
+  const e = minus3(c.parallel.b, c.parallel.a)
+  const sign = dot3(d, e) < 0 ? -1 : 1
+  return { v: c.v, to: c.to, other: c.other, sign, value: between(d, e.map((n) => n * sign) as V3) }
+}
+
+/**
  * The planes through a line of a solid in which a perpendicular can be drawn, each with a corner that fixes it.
  * The faces, when the line lies on any; otherwise every plane through it and another corner.
  */

@@ -24,6 +24,7 @@ import {
   dot3,
   len,
   isSkew,
+  skewAngle,
   len3,
   line3,
   minus3,
@@ -350,9 +351,18 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const lineAngleGeo = (o: LineAngleObj) => {
     const l1 = L(o.l1)
     const l2 = L(o.l2)
-    const v = l1 && l2 ? intersectLines(l1, l2) : null
-    if (!l1 || !l2 || !v) return null
-    return { v, a: add(v, mul(norm(l1.d), o.s1)), b: add(v, mul(norm(l2.d), o.s2)) }
+    if (!l1 || !l2) return null
+    // skew lines only seem to cross on the screen: the angle sits at an end of one, along a parallel to the other
+    const skew = skewAngle(scene.objects, resolved, o.l1, o.l2)
+    if (skew) {
+      const v = P(skew.v), to = P(skew.to), y = L(skew.other)
+      if (!v || !to || !y) return null
+      const along = mul(sub(y.b, y.a), skew.sign)
+      return { v, a: add(v, norm(along)), b: add(v, norm(sub(to, v))), value: skew.value, parallel: add(v, along) }
+    }
+    const v = intersectLines(l1, l2)
+    if (!v) return null
+    return { v, a: add(v, mul(norm(l1.d), o.s1)), b: add(v, mul(norm(l2.d), o.s2)), value: undefined, parallel: undefined }
   }
 
   // ---------- the selected figure: move it, scale it, rotate it ----------
@@ -1364,13 +1374,14 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
         const now = resolve({ objects: objs, view })
         const l1 = now.lines.get(p1.id)
         const l2 = now.lines.get(p2.id)
+        const skew = isSkew(objs, now, p1.id, p2.id)
         const v = l1 && l2 ? intersectLines(l1, l2) : null
-        if (!l1 || !l2 || !v) {
+        if (!l1 || !l2 || (!v && !skew)) {
           await ask('Liniile sunt paralele: unghiul dintre ele este 0°.', '', true)
           break
         }
         // measure the angle between the parts that were clicked (a click right at the vertex counts as +)
-        const side = (l: ResolvedLine, at: Vec) => ((at.x - v.x) * l.d.x + (at.y - v.y) * l.d.y >= -1e-9 ? 1 : -1)
+        const side = (l: ResolvedLine, at: Vec) => (!v || (at.x - v.x) * l.d.x + (at.y - v.y) * l.d.y >= -1e-9 ? 1 : -1)
         objs.push({
           id: uid(), type: 'lineAngle', l1: p1.id, l2: p2.id, s1: side(l1, p1.at!), s2: side(l2, p2.at!), color, showValue: true, rightMark: true,
         } satisfies LineAngleObj)
@@ -2624,7 +2635,9 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
         }
         const t0 = Math.atan2(from.y - v.y, from.x - v.x)
         // on a solid: the real angle, not the one seen on the plane
-        const value = (o.type === 'angle' ? trueAngleAt(scene.objects, resolved, o.a, o.v, o.b) : trueLineAngle(scene.objects, resolved, o.l1, o.s1, o.l2, o.s2)) ?? angleAt(a, v, b)
+        const skew = 'value' in g ? g : undefined
+        const value = skew?.value ?? (o.type === 'angle' ? trueAngleAt(scene.objects, resolved, o.a, o.v, o.b) : trueLineAngle(scene.objects, resolved, o.l1, o.s1, o.l2, o.s2)) ?? angleAt(a, v, b)
+        const helper = skew?.parallel ? toScreen(skew.parallel) : null
         const sv = toScreen(v)
         const R = 28
         const isRight = o.rightMark && Math.abs(value - Math.PI / 2) < 1e-4
@@ -2668,6 +2681,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
         return (
           <g key={o.id}>
             {hl && <circle cx={sv.x} cy={sv.y} r={R} className="halo" fill="none" />}
+            {helper && <line x1={sv.x} y1={sv.y} x2={helper.x} y2={helper.y} stroke={o.color} strokeWidth={1.6} strokeDasharray="6 5" />}
             {shape}
             {o.showValue && (
               <text x={label.x} y={label.y + 4} className="measure" fill={o.color} textAnchor="middle">{fmtAngle(value)}</text>
@@ -3109,6 +3123,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           rotate: rotateFigure,
           scale: scaleFigure,
           solid: figure.holder?.frame && {
+            id: figure.holder.id,
             yaw: figure.holder.frame.yaw,
             pitch: figure.holder.frame.pitch,
             begin: remember,
@@ -3301,6 +3316,7 @@ interface FigureTools {
   scale: (k: number) => void
   /** only for a solid: how it is seen */
   solid?: {
+    id: string
     yaw: number; pitch: number; begin: () => void; turn: (yaw: number, pitch: number) => void; reset: () => void
     /** the plane parallel to the base, from 0 (base) to 1 (top), if the body is cut */
     cut?: number
@@ -3318,6 +3334,19 @@ interface FigureTools {
 
 /** Exact rotation / scaling of the whole selected figure, around the chosen pivot. */
 function FigurePanel({ t }: { t: FigureTools }) {
+  // the solid turning by itself about its axis, one turn in 9 s, until stopped or another thing is selected
+  const [spin, setSpin] = useState(false)
+  const spinning = useRef(t.solid)
+  spinning.current = t.solid
+  useEffect(() => setSpin(false), [t.solid?.id])
+  useEffect(() => {
+    if (!spin) return
+    const timer = setInterval(() => {
+      const s = spinning.current
+      if (s) s.turn(((s.yaw + 2 + 540) % 360) - 180, s.pitch)
+    }, 50)
+    return () => clearInterval(timer)
+  }, [spin])
   const [deg, setDeg] = useState('90')
   const [k, setK] = useState('2')
   const num = (s: string) => Number(s.replace(',', '.'))
@@ -3348,7 +3377,8 @@ function FigurePanel({ t }: { t: FigureTools }) {
           <label className="insp-row">Vertical {t.solid.pitch}°
             <input type="range" min={-90} max={90} value={t.solid.pitch} onPointerDown={t.solid.begin} onChange={(e) => t.solid!.turn(t.solid!.yaw, Number(e.target.value))} />
           </label>
-          <button className="btn small" onClick={t.solid.reset}>Vederea inițială</button>
+          <button className="btn small" onClick={() => { if (!spin) t.solid!.begin(); setSpin(!spin) }} title="Corpul se rotește singur în jurul axei verticale">{spin ? '⏸ Oprește rotirea' : '▶ Rotește singur'}</button>
+          <button className="btn small" onClick={() => { setSpin(false); t.solid!.reset() }}>Vederea inițială</button>
           <div className="insp-sub">Secțiune paralelă cu baza</div>
           {t.solid.cut == null
             ? <button className="btn small" onClick={() => { t.solid!.begin(); t.solid!.setCut(0.5) }} title="Taie corpul cu un plan paralel cu baza; colțurile secțiunii primesc litere">Secționează</button>

@@ -15,6 +15,7 @@ export type Factor =
 export interface Term { neg: boolean; pm?: boolean; factors: Factor[]; den: Factor[] | null }
 /** A side of the equation: the sum of its terms. */
 export type Side = Term[]
+/** `r` empty: an expression with no equals sign (√6, 2x + 1), drawn the same, with nothing to drag */
 export interface Equation { l: Side; r: Side }
 
 /**
@@ -45,6 +46,10 @@ class Reader {
 /** The equation in a line of text ("7x + 3 = 0", "3(x + 1) = x²", "(x + 3)/4 = x/2"), or null if it is not one. */
 export function parseEquation(text: string): Equation | null {
   const halves = normalize(text).split('=')
+  if (halves.length === 1) {
+    const l = parseSide(halves[0])
+    return l ? { l, r: [] } : null
+  }
   if (halves.length !== 2) return null
   const l = parseSide(halves[0]), r = parseSide(halves[1])
   return l && r ? { l, r } : null
@@ -168,7 +173,7 @@ const sumText = (terms: Term[]): string =>
   terms.map((t, i) => (i === 0 ? (t.pm ? '±' : t.neg ? '−' : '') : t.pm ? ' ± ' : t.neg ? ' − ' : ' + ') + termText(t)).join('')
 
 /** The equation as a line of text, which `parseEquation` reads back. */
-export const equationText = (e: Equation) => `${sumText(e.l)} = ${sumText(e.r)}`
+export const equationText = (e: Equation) => (e.r.length ? `${sumText(e.l)} = ${sumText(e.r)}` : sumText(e.l))
 
 // ---------- moving ----------
 
@@ -332,6 +337,12 @@ export function layoutEquation(e: Equation, size: number, measure: Measure): EqL
     })
   }
   const side = (s: Side, name: 'l' | 'r') => build(sumItems(s, (i) => ({ side: name, kind: 'term', i, j: 0 }), (i, kind, j) => ({ side: name, kind, i, j })), size, measure)
+  // an expression alone: no equals sign and no parts, so nothing can be dragged
+  if (!e.r.length) {
+    const only = build(sumItems(e.l, () => undefined), size, measure)
+    const up = Math.max(only.up, size * 0.95), down = Math.max(only.down, size * 0.3)
+    return { w: only.w, h: up + down, pieces: shift(only.pieces, 0, up), eqX: only.w }
+  }
   const left = side(e.l, 'l')
   const eq = build([{ text: '=', gap: size * 0.4 }], size, measure)
   const right = side(e.r, 'r')

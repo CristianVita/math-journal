@@ -726,7 +726,7 @@ export default function NotebookPage() {
     // an equation is written back in its own way ("7x+3=0" → "7x + 3 = 0"); one that is no longer an equation stays as text
     const parsed = ed.eq ? parseEquation(ed.text) : null
     const text = parsed ? equationText(parsed) : ed.text.trimEnd()
-    if (ed.eq && !parsed && text.trim()) void ask('Nu am recunoscut o ecuație, așa că rândul rămâne text obișnuit. Scrie, de exemplu: 7x + 3 = 0, x/2 = 3, (x + y)/2 = 3√2 (radicalul: √2, rad2 sau sqrt(2)), 2x − 4 = 3x + 1.', '', true)
+    if (ed.eq && !parsed && text.trim()) void ask('Nu am recunoscut o ecuație sau o expresie, așa că rândul rămâne text obișnuit. Scrie, de exemplu: 7x + 3 = 0, sqrt6, x/2 = 3, (x + y)/2 = 3√2 (radicalul: √2, rad2 sau sqrt(2)), 2x − 4 = 3x + 1.', '', true)
     if (old ? old.text === text && !!old.eq === !!parsed : !text.trim()) return
     remember(ed.page, page)
     if (!text.trim()) return setPage(ed.page, page.filter((s) => s !== old))

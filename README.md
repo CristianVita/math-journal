@@ -38,7 +38,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Point, segment (with length), line, ray, circle, polygon, regular polygon with n sides
 - **A row of figures**, as in the notebook: triangles, square, rectangle, parallelogram, rhombus, trapezoids (isosceles, any, right), kite, circle, drawn by dragging, with lettered corners (a circle's center is O, or O′ when O is taken). Dragging a corner keeps the figure of its kind: a trapezoid keeps its bases parallel and an isosceles one stays isosceles, a parallelogram stays a parallelogram, a square a square
 - **Triangles** by type and size: right (two legs), acute and obtuse (three sides, checked against the type), equilateral, isosceles
-- **Angle between two lines**, with its measure (degrees or radians) and an automatic right-angle mark; measures at the same vertex keep clear of one another
+- **Angle between two lines**, with its measure (degrees or radians), an automatic right-angle mark; for skew edges of a solid it is drawn at the end of one, with a dashed parallel to the other, never obtuse; measures at the same vertex keep clear of one another
 - **Construct an angle** from three points (the second is the vertex), with the exact measure and the exact lengths of its sides typed in a dialog
 - Circular **arcs and sectors**, with the degrees shown in steps of 1°; tick **Show measure** to keep them written on the board
 - Dialogs keep what you typed when a value is wrong, and say what to fix
@@ -56,7 +56,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 
 **3D solids** (on the board and in the notebook)
 - Cube, cuboid, triangular, square and hexagonal prisms, cylinder, cone, sphere, regular tetrahedron, triangular, square and hexagonal pyramids, frustums of the three pyramids and of the cone, with their hidden edges dashed
-- Real 3D models: on the board, **turn a solid in space** with the 3D handle or the sliders, and the hidden edges are worked out again
+- Real 3D models: on the board, **turn a solid in space** with the 3D handle or the sliders, and the hidden edges are worked out again; a button spins it by itself about its axis
 - **Lettered corners** (ABCDA′B′C′D′, V, O, O′) to draw diagonals, radii and heights; new points snap onto edges and circles, and stay there when the solid moves or turns
 - Midpoint, perpendicular, perpendicular bisector, parallel, angle bisector and angle between two lines work directly on edges, and are **computed on the body, not on the screen**: a right angle of a cube reads 90° from any direction, and lengths are the real ones
 - **Skew lines are visible:** where two lines of a solid only seem to cross, the one behind is broken; lines that really meet stay whole
@@ -76,7 +76,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - A row of figures (segment, triangles, quadrilaterals, kite, circle, ellipse) with lettered corners that tools can build on; type the data of the problem (sides, height, an angle) and the figure takes its shape, in the same place on the page
 - A row of constructions: all the tools of the board, separately on each page
 - **Colours from the keyboard** (top row or numeric keypad): 1–4 the colours of the pen (or of the tool in hand), Shift + 1–4 the highlighter, 1–8 the colours of the constructions, X back to the colour before
-- **Equation tool** (key Q): type an equation, then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals (typed √2, sqrt(2), sqrt2 or rad2). Dragging the exponent of a power alone on its side puts the other side under a root of the same order, with ± for an even one: x² = 9 gives x = ±√9
+- **Equation tool** (key Q): type an equation (or just an expression, such as sqrt6, which is only laid out), then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals (typed √2, sqrt(2), sqrt2 or rad2). Dragging the exponent of a power alone on its side puts the other side under a root of the same order, with ± for an even one: x² = 9 gives x = ±√9
 - The drawing instruments, which lie over the constructions, and the 3D solids, which **turn in space** as on the board
 - **Smooth zoom** from 50% to 300%: mouse wheel or touchpad, Ctrl with + or -, Ctrl+0 to reset, or the buttons. Zoomed out, the page grows to fill the window, and what is written there stays within reach at 100%
 - Export to PDF, Word or PNG
