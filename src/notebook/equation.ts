@@ -167,7 +167,11 @@ const factorText = (f: Factor): string => {
   }
   return (f.kind === 'num' ? f.n : f.kind === 'var' ? f.v : `(${sumText(f.terms)})`) + (f.exp ? supText(f.exp) : '')
 }
-const productText = (fs: Factor[]) => fs.map((f, k) => (k > 0 && f.kind === 'num' ? '·' : '') + factorText(f)).join('')
+// Without a dot, the exponent in x²·√2 would be read as the order of the root.
+const needsDot = (fs: Factor[], k: number) =>
+  k > 0 && (fs[k].kind === 'num' || (fs[k].kind === 'root' && !!fs[k - 1].exp))
+
+const productText = (fs: Factor[]) => fs.map((f, k) => (needsDot(fs, k) ? '·' : '') + factorText(f)).join('')
 const termText = (t: Term) => productText(t.factors) + (t.den ? '/' + (t.den.length === 1 ? factorText(t.den[0]) : `(${productText(t.den)})`) : '')
 const sumText = (terms: Term[]): string =>
   terms.map((t, i) => (i === 0 ? (t.pm ? '±' : t.neg ? '−' : '') : t.pm ? ' ± ' : t.neg ? ' − ' : ' + ') + termText(t)).join('')
@@ -313,7 +317,7 @@ export function layoutEquation(e: Equation, size: number, measure: Measure): EqL
   }
   const productItems = (fs: Factor[], partOf: (k: number) => Part | undefined, inFraction: boolean, expOf?: (k: number) => Part | undefined): Item[] =>
     fs.flatMap((f, k) => [
-      ...(k > 0 && f.kind === 'num' ? [{ text: '·', gap: gap * 0.5, part: partOf(k) }] : []),
+      ...(needsDot(fs, k) ? [{ text: '·', gap: gap * 0.5, part: partOf(k) }] : []),
       ...factorItems(f, partOf(k), inFraction && fs.length === 1, expOf?.(k)),
     ])
   /** The terms of a sum; `whole(i)` is what a term drags, `own` the parts of its numbers and denominator, if any. */

@@ -387,7 +387,8 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .nb-eq-ghost.across { fill: #15803d; }
 .nb-eq-carry { fill: rgba(219, 234, 254, .9); stroke: #60a5fa; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .nb-eq-carry.across { fill: rgba(220, 252, 231, .9); stroke: #22c55e; }
-.nb-note-input { position: absolute; box-sizing: content-box; margin: 0; padding: 0; border: 0; outline: 1px dashed #6366f1; outline-offset: 2px; background: transparent; resize: none; overflow: hidden; white-space: pre; }
+.nb-note-input, .nb-note-input:focus { position: absolute; box-sizing: content-box; margin: 0; padding: 0; border: 0; outline: 3px solid #e11d48; outline-offset: 4px; border-radius: 6px; background: transparent; resize: none; overflow: hidden; white-space: pre; }
+.nb-note-input::placeholder { color: #e11d48; opacity: 1; }
 .instruments-bar { border-top: 0; font-size: 13px; }
 .instruments-bar .instruments-help { font-size: 12px; flex-basis: 100%; }
 .angle-input { display: inline-flex; align-items: center; gap: 2px; }

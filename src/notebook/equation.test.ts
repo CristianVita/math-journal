@@ -136,6 +136,20 @@ describe('equations whose terms go across the equals sign', () => {
 
 
 describe('roots typed with letters', () => {
+  it.each([
+    ['y = x^2*rad2', 'y = x²·√2'],
+    ['y = x^2*sqrt2', 'y = x²·√2'],
+    ['y = x^2*∛8', 'y = x²·³√8'],
+  ])('keeps the exponent when reopening %s', (input, expected) => {
+    const original = eq(input)
+    const saved = equationText(original)
+    expect(saved).toBe(expected)
+    const reopened = eq(saved)
+    expect(reopened).toEqual(original)
+    const layout = layoutEquation(reopened, 20, (text) => text.length * 10)
+    expect(layout.pieces).toContainEqual(expect.objectContaining({ kind: 'text', text: '·' }))
+  })
+
   it('reads rad2 and sqrt2 without a bracket, as √2', () => {
     expect(equationText(parseEquation('(x+y)/2=3rad2')!)).toBe('(x + y)/2 = 3√2')
     expect(equationText(parseEquation('x=sqrt2')!)).toBe('x = √2')
