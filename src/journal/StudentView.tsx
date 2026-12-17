@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, newSession } from '../db'
+import { db, addSession, byTime, isUpcoming, unpaidTotal } from '../db'
 import StudentForm from './StudentForm'
 import { usePrompt } from '../components/PromptDialog'
 
@@ -19,18 +19,30 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
   ) ?? []
   const [editing, setEditing] = useState(false)
   const [topicFilter, setTopicFilter] = useState('')
-  const { confirm, dialog } = usePrompt()
+  const { askForm, confirm, dialog } = usePrompt()
 
   if (!student) return null
 
-  const totalMin = sessions.reduce((s, x) => s + (x.durationMin || 0), 0)
-  const withHw = sessions.filter((s) => s.homework.trim())
-  const hwDone = withHw.filter((s) => s.homeworkDone).length
-  const avgRating = sessions.length ? sessions.reduce((s, x) => s + x.rating, 0) / sessions.length : 0
-  const topics = [...new Set(sessions.flatMap((s) => s.topics))]
-  const shown = topicFilter ? sessions.filter((s) => s.topics.includes(topicFilter)) : sessions
+  // what is set ahead does not count yet, and is listed first, the soonest at the top
+  const ahead = sessions.filter((s) => isUpcoming(s)).sort(byTime)
+  const held = sessions.filter((s) => !isUpcoming(s))
 
-  const create = async () => onOpenSession(await db.sessions.add(newSession(studentId)))
+  const totalMin = held.reduce((s, x) => s + (x.durationMin || 0), 0)
+  const withHw = held.filter((s) => s.homework.trim())
+  const hwDone = withHw.filter((s) => s.homeworkDone).length
+  const avgRating = held.length ? held.reduce((s, x) => s + x.rating, 0) / held.length : 0
+  const owed = unpaidTotal(sessions)
+  const hasMoney = !!student.price || sessions.some((s) => s.price)
+  const topics = [...new Set(sessions.flatMap((s) => s.topics))]
+  const shown = topicFilter ? held.filter((s) => s.topics.includes(topicFilter)) : [...ahead, ...held]
+
+  const create = async () => onOpenSession(await addSession(studentId))
+
+  const schedule = async () => {
+    const v = await askForm(`Programare: ${student.name}`, [{ label: 'Data', type: 'date' }, { label: 'Ora', type: 'time' }],
+      ([date, time]) => (date && time ? null : 'Alege data și ora.'))
+    if (v) await addSession(studentId, { date: v[0], time: v[1] })
+  }
 
   const remove = async () => {
     if (!(await confirm(`Ștergi elevul ${student.name} și toate cele ${sessions.length} ședințe ale lui?`, 'Șterge elevul'))) return
@@ -51,16 +63,18 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
         <div className="actions">
           <button className="btn" onClick={() => setEditing(true)}>Editează</button>
           <button className="btn danger" onClick={remove}>Șterge</button>
+          <button className="btn" onClick={schedule}>Programează</button>
           <button className="btn primary" onClick={create}>+ Ședință nouă</button>
         </div>
       </div>
       {student.notes && <div className="card note">{student.notes}</div>}
 
       <div className="stats">
-        <div className="stat"><div className="stat-v">{sessions.length}</div><div className="stat-l">ședințe</div></div>
+        <div className="stat"><div className="stat-v">{held.length}</div><div className="stat-l">ședințe</div></div>
         <div className="stat"><div className="stat-v">{(totalMin / 60).toFixed(1)}</div><div className="stat-l">ore</div></div>
         <div className="stat"><div className="stat-v">{withHw.length ? Math.round((hwDone / withHw.length) * 100) + '%' : '—'}</div><div className="stat-l">teme făcute</div></div>
-        <div className="stat"><div className="stat-v">{sessions.length ? avgRating.toFixed(1) : '—'}</div><div className="stat-l">evaluare medie</div></div>
+        <div className="stat"><div className="stat-v">{held.length ? avgRating.toFixed(1) : '—'}</div><div className="stat-l">evaluare medie</div></div>
+        {hasMoney && <div className="stat"><div className="stat-v">{owed} lei</div><div className="stat-l">de încasat</div></div>}
       </div>
 
       {topics.length > 0 && (
@@ -75,15 +89,16 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
       <div className="session-list">
         {shown.map((s) => (
           <button key={s.id} className="session-item" onClick={() => onOpenSession(s.id!)}>
-            <div className="session-date">{fmtDate(s.date)} <span className="muted">· {s.durationMin} min</span></div>
+            <div className="session-date">{fmtDate(s.date)} <span className="muted">· {s.time ? `${s.time} · ` : ''}{s.durationMin} min</span></div>
             <div className="session-topics">
               {s.topics.map((t) => <span key={t} className="tag">{t}</span>)}
               {!s.topics.length && <span className="muted">fără subiecte</span>}
             </div>
             <div className="session-preview muted">{s.notes.replace(/\$+/g, '').slice(0, 140) || 'Fără notițe'}</div>
             <div className="session-flags">
-              <span title="Evaluare">{'★'.repeat(s.rating)}{'☆'.repeat(5 - s.rating)}</span>
+              {isUpcoming(s) ? <span className="tag">programată</span> : <span title="Evaluare">{'★'.repeat(s.rating)}{'☆'.repeat(5 - s.rating)}</span>}
               {s.homework.trim() && <span className={'hw ' + (s.homeworkDone ? 'done' : '')}>{s.homeworkDone ? 'temă făcută' : 'temă de verificat'}</span>}
+              {!!s.price && !isUpcoming(s) && <span className={'hw ' + (s.paid ? 'done' : '')}>{s.paid ? 'plătit' : 'neplătit'} · {s.price} lei</span>}
               {s.drawings.length > 0 && <span className="muted">{s.drawings.length} desen(e)</span>}
             </div>
           </button>

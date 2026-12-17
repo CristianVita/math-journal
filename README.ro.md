@@ -23,6 +23,8 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 **Jurnal**
 - Elevi cu clasă, obiectiv (Evaluare Națională, Bac M1/M2, olimpiadă…), contact și observații
 - Ședințe datate: durată, subiecte, evaluare 1–5, notițe, temă (bifată când e făcută), desene atașate
+- Plăți: preț pe ședință la elev, sumă și bifa „Plătit” la fiecare ședință și totalul de încasat
+- Programări: „Programează” alege data și ora; următoarele apar deasupra elevilor și se numără abia după ce au avut loc
 - Notițe în Markdown cu formule: `$...$` în rând, `$$...$$` separat (randate cu KaTeX), cu previzualizare live
 - Statistici per elev: număr de ședințe, ore, procent teme făcute, evaluare medie; filtrare după subiect
 - Salvare automată locală (IndexedDB); backup / restaurare în fișier JSON
@@ -70,7 +72,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Rândul Figuri (segment, triunghiuri, patrulatere, zmeu, cerc, elipsă), cu vârfuri cu litere pe care se poate construi; scrii datele problemei (laturi, înălțime, un unghi) și figura ia forma lor, în același loc pe pagină
 - Rândul Construcții: toate uneltele Tablei, separat pe fiecare pagină
 - **Culorile din tastatură** (rândul de sus sau tastatura numerică): 1–4 culorile pixului (sau ale uneltei din mână), Shift + 1–4 evidențiatorul, 1–8 culorile construcțiilor, X culoarea de dinainte
-- **Unealta „Ecuație”** (tasta Q): scrii o ecuație (sau doar o expresie, de exemplu sqrt6, care doar se aranjează), tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali (scriși √2, sqrt(2), sqrt2 sau rad2). Exponentul unei puteri singure pe partea ei, tras peste egal, pune cealaltă parte sub un radical de același ordin, cu ± la ordin par: din x² = 9 iese x = ±√9
+- **Unealta „Ecuație”** (tasta Q): scrii o ecuație (sau doar o expresie, de exemplu sqrt6, care doar se aranjează; Enter o pune pe foaie, Shift+Enter trece pe rând nou), tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali (scriși √2, sqrt(2), sqrt2 sau rad2). Exponentul unei puteri singure pe partea ei, tras peste egal, pune cealaltă parte sub un radical de același ordin, cu ± la ordin par: din x² = 9 iese x = ±√9
 - Instrumentele de desen, care stau deasupra construcțiilor, și corpurile 3D, care **se rotesc în spațiu** ca pe Tablă
 - **Zoom fluid** între 50% și 300%: rotița mouse-ului sau touchpad-ul, Ctrl cu + sau -, Ctrl+0 pentru revenire, sau butoanele. Micșorată, foaia crește cât fereastra, iar ce scrii acolo rămâne de găsit la 100%
 - Export în PDF, Word sau PNG

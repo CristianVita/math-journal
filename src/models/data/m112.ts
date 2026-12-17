@@ -10,7 +10,7 @@ const s3 = Math.sqrt(3)
 const fig7 = plane({ A: [0, 0], B: [5, 0], C: [10, 0], D: [20, 0] }, 170, { s: 'A-D', dot: 'A B C D', l: { A: 'n', B: 'n', C: 'n', D: 'n' } })
 const fig8 = plane({ O: [0, 0], A: pol(90, 3.2), B: pol(210, 3.2), C: pol(-30, 3.2), D: pol(-90, 1.6) }, 120, { s: 'A-D O-B O-C', dot: 'O', l: { O: 'e' } })
 const fig9 = plane({ A: [0, 0], B: [10, 0], C: [7, 4], D: [3, 4] }, 130, { s: 'A-B-C-D-A' })
-// DOE equilateral: E is O turned by 60° around D, just above the side DC (the book draws it on DC)
+// DOE equilateral: E is O turned by 60° around D, just above the side DC, as in the book
 const fig10 = plane({ A: [0, 0], B: [6, 0], C: [6, 6], D: [0, 6], O: [3, 3], E: [3 / 2 + 3 * s3 / 2, 6 + 3 * s3 / 2 - 3 / 2] }, 110, {
   s: 'A-B-C-D-A A-C B-D D-E-O E-B', l: { O: 'w' },
 })

@@ -1,19 +1,24 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, exportBackup, importBackup } from '../db'
+import { db, byTime, exportBackup, importBackup, isUpcoming } from '../db'
 import StudentForm from './StudentForm'
 import { saveFile } from '../platform'
 import { usePrompt } from '../components/PromptDialog'
 import { noteBackup } from '../backup'
 import BackupPanel, { BackupStatus } from './BackupPanel'
 
-export default function StudentsSidebar({ selected, onSelect }: { selected?: number; onSelect: (id: number) => void }) {
+export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
+  selected?: number
+  onSelect: (id: number) => void
+  onOpenSession: (id: number) => void
+}) {
   const students = useLiveQuery(() => db.students.orderBy('name').toArray(), []) ?? []
   const counts = useLiveQuery(async () => {
     const m = new Map<number, number>()
     await db.sessions.each((s) => m.set(s.studentId, (m.get(s.studentId) ?? 0) + 1))
     return m
   }, []) ?? new Map()
+  const ahead = useLiveQuery(async () => (await db.sessions.toArray()).filter((s) => isUpcoming(s)).sort(byTime).slice(0, 5), []) ?? []
   const [query, setQuery] = useState('')
   const [adding, setAdding] = useState(false)
   const [backups, setBackups] = useState(false)
@@ -39,6 +44,17 @@ export default function StudentsSidebar({ selected, onSelect }: { selected?: num
 
   return (
     <aside className="sidebar">
+      {!!ahead.length && (
+        <div className="upcoming">
+          <div className="sidebar-title">Urmează</div>
+          {ahead.map((s) => (
+            <button key={s.id} className="upcoming-item" onClick={() => onOpenSession(s.id!)}>
+              <span className="muted small">{new Date(s.date + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' })}{s.time && `, ${s.time}`}</span>
+              <span className="student-name">{students.find((x) => x.id === s.studentId)?.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="sidebar-head">
         <div className="sidebar-title">Elevi</div>
         <button className="btn primary small" onClick={() => setAdding(true)}>+ Elev</button>

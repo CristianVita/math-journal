@@ -281,7 +281,8 @@ export function perpSymTriangle(rng: Rng): Made {
       `La fel, $${perp('PM', 'MN')}$: $MP' = ${p}$ cm, $PP' = ${2 * p}$ cm.`,
       `$N$ este mijlocul lui $MM_1$: $MM_1 = ${2 * n}$ cm. Punctele $N'$, $M$, $N$, $M_1$ sunt coliniare, în această ordine: $N'M_1 = ${n} + ${2 * n} = ${3 * n}$ cm.`,
     ),
-    fig: plane({ P: [0, p], M: [0, 0], N: [n, 0] }, 180, { s: 'P-M-N-P', ra: ['PMN'] }),
+    // to scale, sized by the longer leg, so a tall triangle does not take half a page
+    fig: plane({ P: [0, p], M: [0, 0], N: [n, 0] }, 20 + Math.round((160 * n) / Math.max(p, n)), { s: 'P-M-N-P', ra: ['PMN'] }),
     verify: () => 3 * n === n + 2 * n,
   }
 }
@@ -291,7 +292,6 @@ export function symPerpTwo(rng: Rng): Made {
   const p = tenths(rng, 1, 6), q = tenths(rng, 1, 6)
   const order = rng() < 0.5
   const [first, second, fp, sp] = order ? ['a', 'b', p, q] : ['b', 'a', q, p]
-  const B: Pt = order ? [q, -p] : [-q, p]
   const r = Math.max(p, q) * 1.6
   return {
     text: `Dreptele perpendiculare $a$ și $b$ se intersectează în punctul $O$, iar punctul $A$ este situat la distanța de $${cm(p)}$ cm de dreapta $a$ și la distanța de $${cm(q)}$ cm de dreapta $b$. Punctul $B$ este simetricul punctului $A$ față de dreapta $${first}$, iar punctul $C$ este simetricul punctului $B$ față de dreapta $${second}$. a) Calculați lungimile segmentelor $AB$ și $BC$. b) Aflați distanțele de la punctul $C$ la dreptele $a$ și $b$. c) Arătați că $C$ este simetricul punctului $A$ față de punctul $O$.`,
@@ -300,8 +300,9 @@ export function symPerpTwo(rng: Rng): Made {
       `b) $d(C, ${second}) = d(B, ${second}) = ${cm(sp)}$ cm și $d(C, ${first}) = d(B, ${first}) = d(A, ${first}) = ${cm(fp)}$ cm. Deci $d(C, a) = ${cm(p)}$ cm, $d(C, b) = ${cm(q)}$ cm.`,
       `c) $${first}$ este mediatoarea lui $AB$, deci $OA = OB$ și $${first}$ este bisectoarea unghiului $AOB$; $${second}$ este mediatoarea lui $BC$, deci $OB = OC$ și $${second}$ este bisectoarea unghiului $BOC$. Unghiul dintre $a$ și $b$ e drept, deci $${ang('AOC')} = 2 \\cdot 90^\\circ = 180^\\circ$: $A$, $O$, $C$ sunt coliniare și $OA = OC$, adică $O$ este mijlocul lui $AC$.`,
     ),
-    fig: plane({ A: [q, p], B, C: [-q, -p], O: [0, 0], a1: [-r, 0], a2: [r, 0], b1: [0, -r], b2: [0, r] }, 220, {
-      s: 'a1-a2 b1-b2 A-B-C', d: 'A-O-C', l: { a1: '', a2: '', b1: '', b2: '' },
+    // B and C are for the student to draw
+    fig: plane({ A: [q, p], O: [0, 0], a1: [-r, 0], a2: [r, 0], b1: [0, -r], b2: [0, r] }, 220, {
+      s: 'a1-a2 b1-b2', dot: 'A', l: { a1: '', a2: '', b1: '', b2: '' },
       t: [{ at: [r, 0.08 * r], s: 'a', italic: true, size: 13 }, { at: [0.08 * r, r], s: 'b', italic: true, size: 13 }],
     }),
     verify: () => fp + sp === p + q,

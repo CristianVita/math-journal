@@ -87,7 +87,13 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
 
       <div className="session-meta card">
         <label className="field">Data<input type="date" value={s.date} onChange={(e) => update({ date: e.target.value })} /></label>
+        <label className="field">Ora<input type="time" value={s.time ?? ''} onChange={(e) => update({ time: e.target.value || undefined })} /></label>
         <label className="field">Durata (min)<input type="number" min={0} step={15} value={s.durationMin} onChange={(e) => update({ durationMin: Number(e.target.value) })} /></label>
+        <label className="field">Suma (lei)<input type="number" min={0} step={10} value={s.price ?? ''} onChange={(e) => update({ price: e.target.value ? Number(e.target.value) : undefined })} /></label>
+        <div className="field">
+          Plată
+          <label className="chk"><input type="checkbox" checked={!!s.paid} onChange={(e) => update({ paid: e.target.checked })} /> Plătit</label>
+        </div>
         <div className="field">
           Cum a mers
           <div className="stars">

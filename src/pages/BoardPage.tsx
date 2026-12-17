@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import GeometryBoard from '../geometry/GeometryBoard'
 import type { Scene } from '../geometry/types'
 import { uid } from '../geometry/engine'
-import { db, newSession } from '../db'
+import { db, addSession } from '../db'
 import { usePrompt } from '../components/PromptDialog'
 import { saveDocx, savePdf, svgElementPicture, today } from '../export/exportDoc'
 
@@ -72,7 +72,7 @@ function SaveToSession({ scene, onClose }: { scene: Scene; onClose: () => void }
     e.preventDefault()
     if (studentId === '' || sessionId === '') return
     const drawing = { id: uid(), title, scene: structuredClone(scene) }
-    if (sessionId === 'new') await db.sessions.add({ ...newSession(studentId), drawings: [drawing] })
+    if (sessionId === 'new') await addSession(studentId, { drawings: [drawing] })
     else {
       const s = await db.sessions.get(sessionId)
       if (s) await db.sessions.put({ ...s, drawings: [...s.drawings, drawing], updatedAt: Date.now() })

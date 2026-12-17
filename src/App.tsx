@@ -158,7 +158,7 @@ export default function App() {
       <div className="main">
         {page === 'journal' && (
           <>
-            <StudentsSidebar selected={studentId} onSelect={(id) => { setStudentId(id); setSessionId(undefined) }} />
+            <StudentsSidebar selected={studentId} onSelect={(id) => { setStudentId(id); setSessionId(undefined) }} onOpenSession={openSession} />
             <main className="content">
               {sessionId != null ? (
                 <SessionEditor key={sessionId} sessionId={sessionId} onBack={() => setSessionId(undefined)} onDeleted={() => setSessionId(undefined)} />

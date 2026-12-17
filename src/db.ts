@@ -9,6 +9,8 @@ export interface Student {
   contact: string
   notes: string
   createdAt: number
+  /** lei per session; new sessions start with it */
+  price?: number
 }
 
 export interface Drawing {
@@ -22,10 +24,15 @@ export interface Session {
   studentId: number
   date: string // YYYY-MM-DD
   durationMin: number
+  /** HH:MM, for a session set ahead */
+  time?: string
   topics: string[]
   notes: string // markdown + LaTeX ($...$, $$...$$)
   homework: string
   homeworkDone: boolean
+  /** lei for this session */
+  price?: number
+  paid?: boolean
   rating: number // 1–5, cât de bine a mers
   drawings: Drawing[]
   createdAt: number
@@ -60,11 +67,39 @@ class JournalDB extends Dexie {
 
 export const db = new JournalDB()
 
+/** A new session of the student, at the price per session set on them. */
+export async function addSession(studentId: number, patch: Partial<Session> = {}): Promise<number> {
+  const price = (await db.students.get(studentId))?.price
+  return db.sessions.add({ ...newSession(studentId), ...(price ? { price } : {}), ...patch })
+}
+
+/** YYYY-MM-DD in local time. */
+export function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** A session still ahead: a later day, or today at an hour that has not ended yet. */
+export function isUpcoming(s: Session, now = new Date()): boolean {
+  const today = localDate(now)
+  if (s.date !== today) return s.date > today
+  if (!s.time) return false
+  const [h, m] = s.time.split(':').map(Number)
+  return h * 60 + m + s.durationMin > now.getHours() * 60 + now.getMinutes()
+}
+
+/** Earliest first. */
+export const byTime = (a: Session, b: Session) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? '')
+
+/** What is still to be paid: sessions already held, with a sum and not marked paid. */
+export function unpaidTotal(sessions: Session[], now = new Date()): number {
+  return sessions.reduce((sum, s) => sum + (!s.paid && !isUpcoming(s, now) ? s.price ?? 0 : 0), 0)
+}
+
 export function newSession(studentId: number): Session {
   const now = Date.now()
   return {
     studentId,
-    date: new Date().toISOString().slice(0, 10),
+    date: localDate(),
     durationMin: 60,
     topics: [],
     notes: '',

@@ -35,6 +35,7 @@ export default function StudentForm({ student, onClose, onSaved }: {
           <option value="Admitere facultate" />
           <option value="Recuperare / consolidare" />
         </datalist>
+        <label className="field">Preț pe ședință (lei)<input type="number" min={0} step={10} value={s.price ?? ''} onChange={(e) => setS({ ...s, price: e.target.value ? Number(e.target.value) : undefined })} /></label>
         <label className="field">Contact (părinte / telefon)<input value={s.contact} onChange={set('contact')} /></label>
         <label className="field">Observații<textarea rows={3} value={s.notes} onChange={set('notes')} placeholder="Puncte forte, lacune, stil de învățare…" /></label>
         <div className="modal-actions">

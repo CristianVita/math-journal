@@ -29,6 +29,8 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 **Journal**
 - Students with grade, goal (national exams, olympiad…), contact and notes
 - Dated sessions: duration, topics, a 1–5 rating, notes, homework (tick it off when done), attached drawings
+- Payments: a price per session on the student, a sum and a "Paid" tick on each session, and the total still to be collected
+- Appointments: "Programează" sets a date and time; the next ones are listed above the students, and count only once held
 - Markdown notes with formulas: `$...$` inline and `$$...$$` on their own line, rendered with KaTeX, with a live preview
 - Per-student stats: number of sessions, hours, homework completion rate, average rating; filter sessions by topic
 - Local autosave (IndexedDB) plus JSON backup and restore
@@ -76,7 +78,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - A row of figures (segment, triangles, quadrilaterals, kite, circle, ellipse) with lettered corners that tools can build on; type the data of the problem (sides, height, an angle) and the figure takes its shape, in the same place on the page
 - A row of constructions: all the tools of the board, separately on each page
 - **Colours from the keyboard** (top row or numeric keypad): 1–4 the colours of the pen (or of the tool in hand), Shift + 1–4 the highlighter, 1–8 the colours of the constructions, X back to the colour before
-- **Equation tool** (key Q): type an equation (or just an expression, such as sqrt6, which is only laid out), then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals (typed √2, sqrt(2), sqrt2 or rad2). Dragging the exponent of a power alone on its side puts the other side under a root of the same order, with ± for an even one: x² = 9 gives x = ±√9
+- **Equation tool** (key Q): type an equation (or just an expression, such as sqrt6, which is only laid out; Enter puts it on the page, Shift+Enter starts a new line), then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals (typed √2, sqrt(2), sqrt2 or rad2). Dragging the exponent of a power alone on its side puts the other side under a root of the same order, with ± for an even one: x² = 9 gives x = ±√9
 - The drawing instruments, which lie over the constructions, and the 3D solids, which **turn in space** as on the board
 - **Smooth zoom** from 50% to 300%: mouse wheel or touchpad, Ctrl with + or -, Ctrl+0 to reset, or the buttons. Zoomed out, the page grows to fill the window, and what is written there stays within reach at 100%
 - Export to PDF, Word or PNG

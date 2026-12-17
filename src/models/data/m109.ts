@@ -121,7 +121,7 @@ export const M109: EnModel = {
       fig: fig15,
     },
     {
-      text: 'În figura alăturată este reprezentat un triunghi isoscel $ABC$, cu baza $BC$ și lungimile laturilor de $10$ cm, $10$ cm și $25$ cm. Punctul $D$ aparține laturii $AC$, astfel încât $DC=4$ cm.',
+      text: 'În figura alăturată este reprezentat un triunghi isoscel $ABC$, cu baza $BC$ și lungimile laturilor de $10$ cm și $25$ cm. Punctul $D$ aparține laturii $AC$, astfel încât $DC=4$ cm.',
       parts: [
         { pts: 2, text: 'Calculează perimetrul triunghiului $ABC$.', ans: '$AB=AC=10$ cm nu convine ($AB+AC<BC$), deci $AB=AC=25$ cm, $BC=10$ cm și $\\mathcal{P}_{ABC}=60$ cm' },
         { pts: 3, text: 'Determină lungimea segmentului $BD$.', ans: '$\\dfrac{DC}{BC}=\\dfrac{BC}{AC}=\\dfrac{2}{5}$ și $\\sphericalangle C$ comun, deci $\\triangle DCB\\sim\\triangle BCA$ (LUL); $\\triangle BCD$ este isoscel, cu $BD=BC=10$ cm' },

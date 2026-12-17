@@ -93,6 +93,9 @@ textarea { resize: vertical; width: 100%; }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
 .sidebar-title { font-weight: 700; }
 .search { margin: 0 14px 8px; }
+.upcoming { padding: 10px 14px 0; border-bottom: 1px solid var(--line); }
+.upcoming-item { display: flex; flex-direction: column; width: 100%; text-align: left; border: 0; background: none; padding: 4px 0; }
+.upcoming-item:hover .student-name { text-decoration: underline; }
 .student-list { flex: 1; overflow: auto; padding: 0 8px; }
 .student-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px; border-radius: 8px; }
 .student-item:hover { background: #f3f4f6; }

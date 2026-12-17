@@ -485,6 +485,7 @@ export function parTriangleBis(rng: Rng): Made {
         `Secanta $BC$ cu paralelele $EF$ și $AC$: $${ang('BEF')} = ${ang('BCA')} = ${deg(c)}$ (corespondente).`,
         `Secanta $BD$ cu paralelele $DE$ și $AB$: $${ang('BDE')} = ${ang('ABD')} = ${deg(b)} : 2 = ${deg(b / 2)}$ (alterne interne).`,
       ),
+      noFig: true,
       verify: () => b + c < 180,
     }
   }
@@ -497,6 +498,7 @@ export function parTriangleBis(rng: Rng): Made {
         `Paralelele $BB'$ și $AM$: cu secanta $AB$, $${ang("ABB'")} = ${ang('BAM')} = ${deg(a / 2)}$ (alterne interne); cu secanta $AC$, $${ang("AB'B")} = ${ang('MAC')} = ${deg(a / 2)}$ (corespondente).`,
         `Paralelele $CC'$ și $AM$: cu secanta $AC$, $${ang("ACC'")} = ${ang('MAC')} = ${deg(a / 2)}$ (alterne interne); cu secanta $AB$, $${ang("AC'C")} = ${ang('BAM')} = ${deg(a / 2)}$ (corespondente).`,
       ),
+      noFig: true,
       verify: () => a < 180,
     }
   }
@@ -508,6 +510,7 @@ export function parTriangleBis(rng: Rng): Made {
       `Secanta $BD$ cu paralelele $AD$ și $BC$: $${ang('ADB')} = ${ang('DBC')} = ${deg(b)} : 2 = ${deg(b / 2)}$ (alterne interne).`,
       `Secanta $CE$ cu paralelele $AE$ și $BC$: $${ang('AEC')} = ${ang('ECB')} = ${deg(c)} : 2 = ${deg(c / 2)}$ (alterne interne).`,
     ),
+    noFig: true,
     verify: () => b + c < 180,
   }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, newSession } from '../db'
+import { db, addSession } from '../db'
 
 /** Append a block of Markdown (with LaTeX) to the notes of a chosen session. */
 export default function SaveNotesDialog({ markdown, onClose }: { markdown: string; onClose: () => void }) {
@@ -16,7 +16,7 @@ export default function SaveNotesDialog({ markdown, onClose }: { markdown: strin
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     if (studentId === '' || sessionId === '') return
-    if (sessionId === 'new') await db.sessions.add({ ...newSession(studentId), notes: markdown })
+    if (sessionId === 'new') await addSession(studentId, { notes: markdown })
     else {
       const s = await db.sessions.get(sessionId)
       if (s) await db.sessions.put({ ...s, notes: s.notes.trim() ? `${s.notes.trimEnd()}\n\n${markdown}` : markdown, updatedAt: Date.now() })

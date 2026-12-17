@@ -1378,7 +1378,11 @@ export default function NotebookPage() {
             onBlur={finishEdit}
             onKeyDown={(e) => {
               if (e.key === 'Escape') dropEdit.current = true
-              if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) e.currentTarget.blur()
+              // Enter puts the line on the page; Shift+Enter starts a new one
+              if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing)) {
+                e.preventDefault()
+                e.currentTarget.blur()
+              }
             }}
           />
         )}
