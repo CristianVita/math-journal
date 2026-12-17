@@ -161,6 +161,9 @@ textarea { resize: vertical; width: 100%; }
 .modal { background: #fff; border-radius: 12px; padding: 18px 20px; width: min(520px, 100%); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
 .modal.small { width: min(440px, 100%); }
 .modal.huge { width: min(1500px, 100%); height: calc(100vh - 32px); padding: 12px 14px; }
+.modal.parent-summary { max-height: calc(100vh - 32px); overflow: auto; gap: 8px; }
+.parent-summary .chips { margin: 4px 0 0; }
+.parent-summary textarea { flex: none; }
 .modal-title { font-weight: 700; font-size: 16px; }
 .modal-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .title-input { font-size: 16px; font-weight: 600; border-color: transparent; }

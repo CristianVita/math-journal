@@ -24,6 +24,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Elevi cu clasă, obiectiv (Evaluare Națională, Bac M1/M2, olimpiadă…), contact și observații
 - Ședințe datate: durată, subiecte, evaluare 1–5, notițe, temă (bifată când e făcută), desene atașate
 - Plăți: preț pe ședință la elev, sumă și bifa „Plătit” la fiecare ședință și totalul de încasat
+- Rezumat pentru părinte: un text gata scris despre ședințele unei luni (subiecte, cum a mers, teme), de copiat într-un mesaj
 - Programări: „Programează” alege data și ora; următoarele apar deasupra elevilor și se numără abia după ce au avut loc
 - Notițe în Markdown cu formule: `$...$` în rând, `$$...$$` separat (randate cu KaTeX), cu previzualizare live
 - Statistici per elev: număr de ședințe, ore, procent teme făcute, evaluare medie; filtrare după subiect
@@ -33,7 +34,6 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 **Tablă (geometrie)**
 - Punct, segment (cu lungime), dreaptă, semidreaptă, cerc, poligon, poligon regulat cu n laturi
 - **Rândul Figuri**, ca în Caiet: triunghiuri, pătrat, dreptunghi, paralelogram, romb, trapeze (isoscel, oarecare, dreptunghic), zmeu, cerc, desenate prin tragere, cu litere la vârfuri (centrul cercului e O, sau O′ când O e luat). Tras de un vârf, figura rămâne de tipul ei: trapezul își păstrează bazele paralele, iar cel isoscel rămâne isoscel, paralelogramul rămâne paralelogram, pătratul pătrat
-- **Triunghiuri** după tip și dimensiuni: dreptunghic (catete), ascuțitunghic și obtuzunghic (trei laturi, verificate față de tip), echilateral, isoscel
 - **Unghiul dintre două linii**, cu măsura afișată (grade sau radiani) și marcaj automat de unghi drept; măsurile de la același vârf nu se suprapun; la muchii necoplanare ale unui corp, unghiul e desenat într-un capăt, cu paralela punctată la cealaltă, și are cel mult 90°
 - **Construiește un unghi** din trei puncte (al doilea este vârful), cu măsura exactă și lungimile exacte ale laturilor scrise într-un dialog
 - **Arce și sectoare de cerc**, cu gradele afișate din 1° în 1°; cu bifa **Arată măsura** gradele rămân scrise pe tablă

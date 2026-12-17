@@ -33,7 +33,6 @@ const ICONS = {
     <Dot x={4} y={10} /><Dot x={13} y={3} /><Dot x={21} y={10} /><Dot x={17} y={20} /><Dot x={6} y={19} />
   </>,
   regular: <path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" />,
-  triangle: <path d="M12 4l10 17H2z" />,
   lineAngle: <>
     <path d="M3 19L21 5" /><path d="M3 5l18 14" />
     <path d="M15.9 8.9a5 5 0 0 1 0 6.2" />

@@ -59,7 +59,6 @@ import { keepShape, SHAPES, shapeGeometry, shapeStrokes, type ShapeId } from '..
 import { addInsideSolid, defaultView, fitSolidPart, fitsOf, frameIn, glueSolid, removeSolidPart, setSolidCut, setSolidView, type InsideId, solidLines, solidObjects, SOLIDS, type SolidId, tuneSolidPart } from '../notebook/solids'
 import { saveFile } from '../platform'
 import { createPortal } from 'react-dom'
-import { type Triangle, solveTriangle, triangleExtras, triangleVertices } from '../trig/trigMath'
 import { defaultInstruments, InstrumentsLayer, PX_PER_CM, type Instruments } from '../notebook/instruments'
 import { InstrumentsBar, useInstruments } from '../notebook/useInstruments'
 import { readLocal, writeLocal } from '../db'
@@ -99,57 +98,8 @@ function loadInstruments(): Instruments {
   return defaultInstruments()
 }
 
-/**
- * "3, 4" / "3 4" / "3; 4" → [3, 4]. A comma with no space is a decimal comma ("2,5") unless that
- * leaves too few numbers ("3,4" when two are expected).
- */
-export function parseNumbers(src: string, count: number): number[] {
-  let parts = src.replace(/,\s+/g, ' ').split(/[;\s]+/).filter(Boolean)
-  if (parts.length < count) parts = parts.flatMap((p) => p.split(','))
-  return parts.map((p) => Number(p.replace(',', '.')))
-}
-
-const NUMBER_FORMAT = 'Desparte numerele prin virgulă și spațiu; zecimalele merg cu virgulă sau punct: 2,5, 3.'
-
-const TRIANGLE_KINDS: Record<string, string> = {
-  right: 'dreptunghic', acute: 'ascuțitunghic', obtuse: 'obtuzunghic', equi: 'echilateral', iso: 'isoscel',
-}
-
-/** Side lengths from the dialog → a solved triangle, or a message explaining what is wrong. */
-export function triangleFromInput(kind: string, values: string[]): Triangle | string {
-  const need: Record<string, [number, number]> = { right: [1, 2], acute: [2, 3], obtuse: [3, 3], equi: [4, 1], iso: [5, 2] }
-  const [field, count] = need[kind]
-  const n = parseNumbers(values[field], count)
-  if (n.length !== count || n.some((x) => !(x > 0))) return `Scrie ${count === 1 ? 'un număr pozitiv' : `${count} numere pozitive`}. ${NUMBER_FORMAT}`
-  if (kind === 'acute' || kind === 'obtuse' || kind === 'iso') {
-    const [x, y, z] = (kind === 'iso' ? [n[0], n[1], n[1]] : [...n]).sort((p, q) => p - q)
-    if (z >= x + y) {
-      return kind === 'iso'
-        ? `Cu baza ${n[0]} și laturile egale ${n[1]} nu se poate forma un triunghi: baza trebuie să fie mai mică decât dublul laturii egale, adică decât ${2 * n[1]}.`
-        : `Cu laturile ${n.join(', ')} nu se poate forma un triunghi: latura cea mai mare (${z}) trebuie să fie mai mică decât suma celorlalte două (${x} + ${y}).`
-    }
-  }
-  const input =
-    kind === 'right' ? { b: n[0], c: n[1], A: 90 }
-    : kind === 'equi' ? { a: n[0], b: n[0], c: n[0] }
-    : kind === 'iso' ? { a: n[1], b: n[1], c: n[0] } // base AB horizontal, equal sides from C
-    : { a: n[0], b: n[1], c: n[2] }
-  const res = solveTriangle(input)
-  if (!res.solutions.length) return res.error ?? 'Cu aceste lungimi nu se poate forma un triunghi.'
-  const t = res.solutions[0]
-  if (kind === 'acute' || kind === 'obtuse') {
-    const actual = triangleExtras(t).type
-    if (actual !== TRIANGLE_KINDS[kind]) {
-      const [x, y, z] = [...n].sort((p, q) => p - q)
-      const rule = kind === 'acute' ? `${z}² < ${x}² + ${y}²` : `${z}² > ${x}² + ${y}²`
-      return `Laturile ${n.join(', ')} formează un triunghi ${actual}, nu ${TRIANGLE_KINDS[kind]}. Pentru ${TRIANGLE_KINDS[kind]} trebuie ca latura cea mai mare să respecte ${rule}.`
-    }
-  }
-  return t
-}
-
 type Tool =
-  | 'move' | 'pan' | 'point' | 'segment' | 'line' | 'ray' | 'vector' | 'circle' | 'arc' | 'sector' | 'triangle' | 'polygon' | 'regular'
+  | 'move' | 'pan' | 'point' | 'segment' | 'line' | 'ray' | 'vector' | 'circle' | 'arc' | 'sector' | 'polygon' | 'regular'
   | 'lineAngle' | 'construct' | 'midpoint' | 'perpendicular' | 'mediatrix' | 'parallel' | 'bisector'
   | 'intersection' | 'text' | 'pen' | 'delete' | 'solid' | 'figure'
 
@@ -166,7 +116,6 @@ const TOOLS: { id: Tool; label: string; hint: string[] }[] = [
   { id: 'sector', label: 'Sector de cerc', hint: ['Centrul', 'Începutul arcului', 'Sfârșitul arcului (merge în sens trigonometric)'] },
   { id: 'polygon', label: 'Poligon', hint: ['Vârfurile pe rând; click pe primul vârf pentru a închide'] },
   { id: 'regular', label: 'Poligon regulat', hint: ['Primul vârf', 'Al doilea vârf (apoi alegi nr. de laturi)'] },
-  { id: 'triangle', label: 'Triunghi (dreptunghic, ascuțitunghic, obtuzunghic…)', hint: ['Click unde vrei primul vârf, apoi alegi tipul și dimensiunile'] },
   { id: 'lineAngle', label: 'Unghi între două linii', hint: ['Click pe prima linie sau muchie de corp (pe porțiunea care formează unghiul)', 'Click pe a doua linie sau muchie'] },
   { id: 'construct', label: 'Construiește unghi', hint: ['Primul punct, pe o latură', 'Al doilea punct: vârful unghiului', 'Al treilea punct, pe cealaltă latură (apoi poți scrie măsura exactă)'] },
   { id: 'midpoint', label: 'Mijloc', hint: ['Click pe un segment, o muchie de corp sau pe primul punct', 'Al doilea punct'] },
@@ -1289,38 +1238,6 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           setPending([...pending, { kind: 'point', id }])
           if (objs.length !== sceneRef.current.objects.length) commit(objs)
         }
-        break
-      }
-      case 'triangle': {
-        const at = snap(w)
-        const vals = await askForm('Triunghi', [
-          {
-            label: 'Tipul triunghiului',
-            value: 'right',
-            options: Object.entries(TRIANGLE_KINDS).map(([value, label]) => ({ value, label })),
-          },
-          { label: 'Catetele', value: '3, 4', showIf: { field: 0, value: 'right' }, hint: `Două numere pozitive, oricare. Unghiul drept este în vârful pe care ai dat click. ${NUMBER_FORMAT}` },
-          { label: 'Laturile', value: '5, 6, 7', showIf: { field: 0, value: 'acute' }, hint: `Trei numere pozitive. Pătratul laturii celei mai mari trebuie să fie mai mic decât suma pătratelor celorlalte două. Exemplu: 5, 6, 7, pentru că 7² = 49 < 5² + 6² = 61. ${NUMBER_FORMAT}` },
-          { label: 'Laturile', value: '3, 4, 6', showIf: { field: 0, value: 'obtuse' }, hint: `Trei numere pozitive. Latura cea mai mare trebuie să fie mai mică decât suma celorlalte două, iar pătratul ei mai mare decât suma pătratelor lor. Exemplu: 3, 4, 6, pentru că 6 < 3 + 4 și 6² = 36 > 3² + 4² = 25. ${NUMBER_FORMAT}` },
-          { label: 'Latura', value: '4', showIf: { field: 0, value: 'equi' }, hint: `Un număr pozitiv, oricare. ${NUMBER_FORMAT}` },
-          { label: 'Baza, apoi laturile egale', value: '4, 5', showIf: { field: 0, value: 'iso' }, hint: `Două numere pozitive. Baza trebuie să fie mai mică decât dublul laturii egale. Exemplu: 4, 5, pentru că 4 < 2 · 5. ${NUMBER_FORMAT}` },
-        ], (values) => {
-          // a wrong triangle is explained in the dialog itself, which keeps what was typed
-          const checked = triangleFromInput(values[0], values)
-          return typeof checked === 'string' ? checked : null
-        })
-        if (!vals) break
-        const t = triangleFromInput(vals[0], vals)
-        if (typeof t === 'string') break
-        // first vertex where the user clicked, first side along the x axis, third vertex above it
-        const v = triangleVertices(t)
-        const ids = [v.A, v.B, v.C].map((p) => newPoint(objs, { x: at.x + p.x, y: at.y + p.y }).id)
-        const [A, B, C] = ids
-        objs.push({ id: uid(), type: 'polygon', points: ids, color, fill: color + '18', width: 2 } satisfies PolygonObj)
-        for (const [p, q] of [[A, B], [B, C], [C, A]]) newLine(objs, 'segment', { kind: 'twoPoints', a: p, b: q }, { showLength: true })
-        for (const [p, vx, q] of [[B, A, C], [C, B, A], [A, C, B]])
-          objs.push({ id: uid(), type: 'angle', a: p, v: vx, b: q, color, showValue: true, rightMark: true } satisfies AngleObj)
-        commit(objs)
         break
       }
       case 'regular':

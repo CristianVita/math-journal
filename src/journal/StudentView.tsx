@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, addSession, byTime, isUpcoming, unpaidTotal } from '../db'
 import StudentForm from './StudentForm'
+import ParentSummary from './ParentSummary'
 import { usePrompt } from '../components/PromptDialog'
 
 const fmtDate = (d: string) =>
@@ -18,6 +19,7 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
     [studentId],
   ) ?? []
   const [editing, setEditing] = useState(false)
+  const [summing, setSumming] = useState(false)
   const [topicFilter, setTopicFilter] = useState('')
   const { askForm, confirm, dialog } = usePrompt()
 
@@ -63,6 +65,7 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
         <div className="actions">
           <button className="btn" onClick={() => setEditing(true)}>Editează</button>
           <button className="btn danger" onClick={remove}>Șterge</button>
+          <button className="btn" onClick={() => setSumming(true)}>Rezumat pentru părinte</button>
           <button className="btn" onClick={schedule}>Programează</button>
           <button className="btn primary" onClick={create}>+ Ședință nouă</button>
         </div>
@@ -106,6 +109,7 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
         {!sessions.length && <div className="empty muted">Nicio ședință încă. Apasă „Ședință nouă” pentru prima intrare în jurnal.</div>}
       </div>
       {editing && <StudentForm student={student} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
+      {summing && <ParentSummary student={student} sessions={sessions} onClose={() => setSumming(false)} />}
       {dialog}
     </div>
   )

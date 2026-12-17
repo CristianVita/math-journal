@@ -30,6 +30,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Students with grade, goal (national exams, olympiad…), contact and notes
 - Dated sessions: duration, topics, a 1–5 rating, notes, homework (tick it off when done), attached drawings
 - Payments: a price per session on the student, a sum and a "Paid" tick on each session, and the total still to be collected
+- Summary for the parent: a ready-written text about the sessions of a month (topics, how it went, homework), to copy and paste into a message
 - Appointments: "Programează" sets a date and time; the next ones are listed above the students, and count only once held
 - Markdown notes with formulas: `$...$` inline and `$$...$$` on their own line, rendered with KaTeX, with a live preview
 - Per-student stats: number of sessions, hours, homework completion rate, average rating; filter sessions by topic
@@ -39,7 +40,6 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 **Geometry board**
 - Point, segment (with length), line, ray, circle, polygon, regular polygon with n sides
 - **A row of figures**, as in the notebook: triangles, square, rectangle, parallelogram, rhombus, trapezoids (isosceles, any, right), kite, circle, drawn by dragging, with lettered corners (a circle's center is O, or O′ when O is taken). Dragging a corner keeps the figure of its kind: a trapezoid keeps its bases parallel and an isosceles one stays isosceles, a parallelogram stays a parallelogram, a square a square
-- **Triangles** by type and size: right (two legs), acute and obtuse (three sides, checked against the type), equilateral, isosceles
 - **Angle between two lines**, with its measure (degrees or radians), an automatic right-angle mark; for skew edges of a solid it is drawn at the end of one, with a dashed parallel to the other, never obtuse; measures at the same vertex keep clear of one another
 - **Construct an angle** from three points (the second is the vertex), with the exact measure and the exact lengths of its sides typed in a dialog
 - Circular **arcs and sectors**, with the degrees shown in steps of 1°; tick **Show measure** to keep them written on the board

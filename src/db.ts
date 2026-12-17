@@ -11,6 +11,9 @@ export interface Student {
   createdAt: number
   /** lei per session; new sessions start with it */
   price?: number
+  /** the chips chosen in the summary for the parent */
+  summaryGood?: string[]
+  summaryWork?: string[]
 }
 
 export interface Drawing {
