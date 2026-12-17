@@ -30,6 +30,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Students with grade, goal (national exams, olympiad…), contact and notes
 - Dated sessions: duration, topics, a 1–5 rating, notes, homework (tick it off when done), attached drawings
 - Payments: a price per session on the student, a sum and a "Paid" tick on each session, and the total still to be collected
+- Google Calendar: booking a session opens a new event already filled in; press Save there (no account is linked to the app)
 - Summary for the parent: a ready-written text about the sessions of a month (topics, how it went, homework), to copy and paste into a message
 - Appointments: "Programează" sets a date and time; the next ones are listed above the students, and count only once held
 - Markdown notes with formulas: `$...$` inline and `$$...$$` on their own line, rendered with KaTeX, with a live preview

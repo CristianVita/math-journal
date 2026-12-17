@@ -24,6 +24,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Elevi cu clasă, obiectiv (Evaluare Națională, Bac M1/M2, olimpiadă…), contact și observații
 - Ședințe datate: durată, subiecte, evaluare 1–5, notițe, temă (bifată când e făcută), desene atașate
 - Plăți: preț pe ședință la elev, sumă și bifa „Plătit” la fiecare ședință și totalul de încasat
+- Google Calendar: la programarea unei ședințe se deschide un eveniment gata completat; apeși „Salvează” acolo (aplicația nu se leagă la cont)
 - Rezumat pentru părinte: un text gata scris despre ședințele unei luni (subiecte, cum a mers, teme), de copiat într-un mesaj
 - Programări: „Programează” alege data și ora; următoarele apar deasupra elevilor și se numără abia după ce au avut loc
 - Notițe în Markdown cu formule: `$...$` în rând, `$$...$$` separat (randate cu KaTeX), cu previzualizare live

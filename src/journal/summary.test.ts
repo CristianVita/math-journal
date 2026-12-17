@@ -35,6 +35,11 @@ it('one session, and none at all', () => {
   expect(parentSummary({ ...base, sessions: [] })).toContain('Nu au fost ședințe')
 })
 
+it('uses the phrases one added', () => {
+  const text = parentSummary({ ...base, sessions: [s('2026-12-01')], good: ['own-1'], chips: { good: [['own-1', 'vine pregătit', 'vine pregătit']], work: [] } })
+  expect(text).toContain('Ce merge bine: vine pregătit.')
+})
+
 it('the periods', () => {
   expect(periodRange('lastMonth', new Date(2027, 0, 5))).toEqual({ from: '2026-12-01', to: '2026-12-31', label: 'decembrie' })
   expect(periodRange('days30', now).from).toBe('2026-11-18')

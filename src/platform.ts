@@ -20,6 +20,16 @@ export async function openWindow(page: string) {
   win.once('tauri://error', (e) => console.error('Fereastra nouă nu s-a deschis', e))
 }
 
+/** Opens a page of Google Calendar in the browser. Desktop: the command `open_calendar` of `src-tauri`, which takes no other address. */
+export async function openCalendar(url: string) {
+  if (!isDesktop()) {
+    window.open(url, '_blank', 'noopener')
+    return
+  }
+  const { invoke } = await import('@tauri-apps/api/core')
+  await invoke('open_calendar', { url }).catch((e) => console.error('Calendarul nu s-a deschis', e))
+}
+
 /**
  * Save a file chosen by the user. Desktop: native "Save as" dialog; web: regular browser download.
  * Returns false when the user cancelled the dialog.

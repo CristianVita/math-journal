@@ -1,15 +1,29 @@
 // The text sent to a parent: only what happened, nothing that sounds like a promise (no plans, no expected marks).
-import { isUpcoming, localDate, unpaidTotal, type Session } from '../db'
+import { isUpcoming, localDate, readLocal, unpaidTotal, writeLocal, type Session } from '../db'
 
 /** [id, label on the chip, words in the text] */
-export const GOOD: [string, string, string][] = [
+export type Chip = [string, string, string]
+export interface Chips { good: Chip[]; work: Chip[] }
+
+// the lists below are only where one starts from: phrases can be added and removed, for all students alike
+export const CHIPS_KEY = 'math-journal:summary-chips'
+export function loadChips(): Chips {
+  try {
+    const saved = JSON.parse(readLocal(CHIPS_KEY) ?? 'null')
+    if (saved?.good && saved?.work) return saved
+  } catch { /* unreadable: start over */ }
+  return { good: GOOD, work: WORK }
+}
+export const saveChips = (c: Chips) => writeLocal(CHIPS_KEY, JSON.stringify(c))
+
+export const GOOD: Chip[] = [
   ['calc', 'calculul', 'calculează corect'],
   ['quick', 'înțelege repede', 'înțelege repede noțiunile noi'],
   ['draw', 'desenele', 'face desene corecte la geometrie'],
   ['alone', 'lucrează singur', 'rezolvă exerciții fără ajutor'],
   ['focus', 'atenție', 'lucrează cu atenție și implicare'],
 ]
-export const WORK: [string, string, string][] = [
+export const WORK: Chip[] = [
   ['calc', 'calculul', 'calcul'],
   ['read', 'citirea enunțului', 'citirea atentă a enunțului'],
   ['write', 'redactarea', 'redactarea rezolvărilor'],
@@ -54,7 +68,7 @@ function course(ratings: number[]): string {
   return all >= 3 ? 'Ședințele au mers în general satisfăcător.' : 'A fost o perioadă mai dificilă.'
 }
 
-export function parentSummary({ name, period, sessions, good, work, money, now = new Date() }: {
+export function parentSummary({ name, period, sessions, good, work, money, now = new Date(), chips = { good: GOOD, work: WORK } }: {
   name: string
   period: Period
   sessions: Session[]
@@ -62,6 +76,7 @@ export function parentSummary({ name, period, sessions, good, work, money, now =
   work: string[]
   money: boolean
   now?: Date
+  chips?: Chips
 }): string {
   const { from, to, label } = periodRange(period, now)
   const held = sessions
@@ -76,9 +91,9 @@ export function parentSummary({ name, period, sessions, good, work, money, now =
   if (topics.length) lines.push(`Am lucrat: ${topics.join(', ')}.`)
 
   const how = [course(held.map((s) => s.rating))]
-  const picked = (all: [string, string, string][], ids: string[]) => all.filter(([id]) => ids.includes(id)).map(([, , text]) => text)
-  const g = picked(GOOD, good)
-  const w = picked(WORK, work)
+  const picked = (all: Chip[], ids: string[]) => all.filter(([id]) => ids.includes(id)).map(([, , text]) => text)
+  const g = picked(chips.good, good)
+  const w = picked(chips.work, work)
   if (g.length) how.push(`Ce merge bine: ${list(g)}.`)
   if (w.length) how.push(`Mai are nevoie de exercițiu la: ${list(w)}.`)
   if (how.some(Boolean)) lines.push('', ...how.filter(Boolean), '')

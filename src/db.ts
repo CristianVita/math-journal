@@ -126,7 +126,7 @@ export function newSession(studentId: number): Session {
 //   there is, so it is taken back into the database and then deleted.
 // the worksheet being made and the bank of exercises (the Fișe page) are kept the same way, and go into the backup too
 // the national evaluation models added by the user, and which model each student did (12 November 2026)
-export const LOCAL_KEYS = ['math-journal:notebook', 'math-journal:notebook-2', 'math-journal:board', 'math-journal:board-instruments', 'math-journal:letter-size', 'math-journal:worksheet', 'math-journal:exercises', 'math-journal:en-models', 'math-journal:en-results']
+export const LOCAL_KEYS = ['math-journal:notebook', 'math-journal:notebook-2', 'math-journal:board', 'math-journal:board-instruments', 'math-journal:letter-size', 'math-journal:worksheet', 'math-journal:exercises', 'math-journal:en-models', 'math-journal:en-results', 'math-journal:summary-chips']
 const SPILL = 'math-journal:unsaved:'
 
 const cache = new Map<string, string>()

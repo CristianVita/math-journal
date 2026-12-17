@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, addSession, byTime, isUpcoming, unpaidTotal } from '../db'
 import StudentForm from './StudentForm'
 import ParentSummary from './ParentSummary'
+import { calendarUrl } from './calendar'
+import { openCalendar } from '../platform'
 import { usePrompt } from '../components/PromptDialog'
 
 const fmtDate = (d: string) =>
@@ -43,7 +45,10 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
   const schedule = async () => {
     const v = await askForm(`Programare: ${student.name}`, [{ label: 'Data', type: 'date' }, { label: 'Ora', type: 'time' }],
       ([date, time]) => (date && time ? null : 'Alege data și ora.'))
-    if (v) await addSession(studentId, { date: v[0], time: v[1] })
+    if (!v) return
+    const id = await addSession(studentId, { date: v[0], time: v[1] })
+    const added = await db.sessions.get(id)
+    if (added) await openCalendar(calendarUrl(student.name, added))
   }
 
   const remove = async () => {
@@ -91,7 +96,8 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
 
       <div className="session-list">
         {shown.map((s) => (
-          <button key={s.id} className="session-item" onClick={() => onOpenSession(s.id!)}>
+          <div key={s.id} className="session-row">
+          <button className="session-item" onClick={() => onOpenSession(s.id!)}>
             <div className="session-date">{fmtDate(s.date)} <span className="muted">· {s.time ? `${s.time} · ` : ''}{s.durationMin} min</span></div>
             <div className="session-topics">
               {s.topics.map((t) => <span key={t} className="tag">{t}</span>)}
@@ -105,6 +111,8 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
               {s.drawings.length > 0 && <span className="muted">{s.drawings.length} desen(e)</span>}
             </div>
           </button>
+          {isUpcoming(s) && <button className="btn small to-calendar" onClick={() => openCalendar(calendarUrl(student.name, s))}>Adaugă în calendar</button>}
+          </div>
         ))}
         {!sessions.length && <div className="empty muted">Nicio ședință încă. Apasă „Ședință nouă” pentru prima intrare în jurnal.</div>}
       </div>
