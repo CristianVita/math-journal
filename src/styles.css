@@ -664,3 +664,6 @@ div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 .photo-text li { margin-bottom: 8px; }
 .photo-text textarea { width: 100%; }
 .photo-text .actions { justify-content: flex-end; }
+
+.student-sheets { display: grid; gap: 6px; margin-bottom: 14px; }
+.sheet-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }

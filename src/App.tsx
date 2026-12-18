@@ -163,7 +163,7 @@ export default function App() {
               {sessionId != null ? (
                 <SessionEditor key={sessionId} sessionId={sessionId} onBack={() => setSessionId(undefined)} onDeleted={() => setSessionId(undefined)} />
               ) : studentId != null ? (
-                <StudentView studentId={studentId} onOpenSession={openSession} onDeleted={() => setStudentId(undefined)} />
+                <StudentView studentId={studentId} onOpenSession={openSession} onOpenSheet={() => setPage('worksheets')} onDeleted={() => setStudentId(undefined)} />
               ) : (
                 <div className="welcome">
                   <h1>Bun venit!</h1>

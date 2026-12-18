@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, onLocalChange, readLocal, writeLocal } from '../db'
+import { db, localDate, onLocalChange, readLocal, saveSheetOnStudent, writeLocal } from '../db'
 import MathText from '../components/MathText'
 import RichEdit from './RichEdit'
 import { usePrompt } from '../components/PromptDialog'
@@ -395,8 +395,14 @@ export default function WorksheetsPage() {
         items: sheet.items, space: SPACE[sheet.space].px, solutions: sheet.solutions,
       })
       const name = `fisa-${(sheet.title || 'de-lucru').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${today()}`
-      if (kind === 'pdf') await savePdf(pages, name + '.pdf')
-      else await saveDocx(pages, name + '.docx', sheet.title, true)
+      const saved = kind === 'pdf' ? await savePdf(pages, name + '.pdf') : await saveDocx(pages, name + '.docx', sheet.title, true)
+      // a sheet made for a student stays with them, to be opened and printed again (asked for on 18 December 2026)
+      if (saved && sheet.studentId != null) {
+        const { recent: _recent, ...keep } = sheet
+        await saveSheetOnStudent(sheet.studentId, {
+          id: sheet.items.map((x) => x.id).join(','), title: sheet.title, date: localDate(), count: sheet.items.length, data: JSON.stringify(keep),
+        })
+      }
     } catch (e) {
       await ask('Exportul nu a reușit: ' + (e as Error).message, '', true)
     } finally {

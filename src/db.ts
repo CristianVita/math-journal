@@ -14,6 +14,20 @@ export interface Student {
   /** the chips chosen in the summary for the parent */
   summaryGood?: string[]
   summaryWork?: string[]
+  /** the worksheets made for the student, the latest first */
+  sheets?: SavedSheet[]
+}
+
+/** A worksheet saved as PDF or Word for the student: the sheet itself, to open and print again. */
+export interface SavedSheet {
+  /** the same exercises make the same sheet: saving it again (as Word after PDF) replaces it */
+  id: string
+  title: string
+  /** YYYY-MM-DD, the day it was saved */
+  date: string
+  count: number
+  /** the sheet as the Fișe page keeps it, as JSON text */
+  data: string
 }
 
 export interface Drawing {
@@ -76,6 +90,15 @@ export const db = new JournalDB()
 export async function addSession(studentId: number, patch: Partial<Session> = {}): Promise<number> {
   const price = (await db.students.get(studentId))?.price
   return db.sessions.add({ ...newSession(studentId), ...(price ? { price } : {}), ...patch })
+}
+
+/** Keeps the sheet on the student; one already there with the same exercises is replaced and moved first. */
+export async function saveSheetOnStudent(studentId: number, sheet: SavedSheet): Promise<void> {
+  await db.transaction('rw', db.students, async () => {
+    const student = await db.students.get(studentId)
+    if (!student) return
+    await db.students.update(studentId, { sheets: [sheet, ...(student.sheets ?? []).filter((x) => x.id !== sheet.id)] })
+  })
 }
 
 /** YYYY-MM-DD in local time. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, addSession, byTime, isUpcoming, unpaidTotal } from '../db'
+import { db, addSession, byTime, isUpcoming, readLocal, unpaidTotal, writeLocal, type SavedSheet } from '../db'
+import { SHEET_KEY } from '../worksheets/WorksheetsPage'
 import StudentForm from './StudentForm'
 import ParentSummary from './ParentSummary'
 import { calendarUrl } from './calendar'
@@ -10,9 +11,10 @@ import { usePrompt } from '../components/PromptDialog'
 const fmtDate = (d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
 
-export default function StudentView({ studentId, onOpenSession, onDeleted }: {
+export default function StudentView({ studentId, onOpenSession, onOpenSheet, onDeleted }: {
   studentId: number
   onOpenSession: (id: number) => void
+  onOpenSheet: () => void
   onDeleted: () => void
 }) {
   const student = useLiveQuery(() => db.students.get(studentId), [studentId])
@@ -51,6 +53,16 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
     if (added) await openCalendar(calendarUrl(student.name, added))
   }
 
+  // the sheet goes back where the Fișe page keeps its one sheet; the one there now is asked about first
+  const openSheet = async (f: SavedSheet) => {
+    let now = 0
+    try { now = JSON.parse(readLocal(SHEET_KEY) ?? '{}').items?.length ?? 0 } catch { /* unreadable: nothing to lose */ }
+    const current = readLocal(SHEET_KEY)
+    if (now && current !== f.data && !(await confirm('Fișa de pe pagina Fișe se înlocuiește cu aceasta. Deschizi?', 'Deschide fișa'))) return
+    writeLocal(SHEET_KEY, f.data)
+    onOpenSheet()
+  }
+
   const remove = async () => {
     if (!(await confirm(`Ștergi elevul ${student.name} și toate cele ${sessions.length} ședințe ale lui?`, 'Șterge elevul'))) return
     await db.transaction('rw', db.students, db.sessions, async () => {
@@ -84,6 +96,21 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
         <div className="stat"><div className="stat-v">{held.length ? avgRating.toFixed(1) : '—'}</div><div className="stat-l">evaluare medie</div></div>
         {hasMoney && <div className="stat"><div className="stat-v">{owed} lei</div><div className="stat-l">de încasat</div></div>}
       </div>
+
+      {!!student.sheets?.length && (
+        <div className="card student-sheets">
+          <b>Fișe</b>
+          {student.sheets.map((f) => (
+            <div key={f.id} className="sheet-row">
+              <span>{f.title} <span className="muted">· {fmtDate(f.date)} · {f.count} exerciții</span></span>
+              <span className="actions">
+                <button className="btn small" onClick={() => openSheet(f)}>Deschide</button>
+                <button className="link danger" onClick={async () => (await confirm(`Scoți fișa „${f.title}” de la elev? Fișierul salvat pe calculator rămâne.`, 'Scoate fișa')) && db.students.update(studentId, { sheets: student.sheets!.filter((x) => x.id !== f.id) })}>Scoate</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {topics.length > 0 && (
         <div className="chips">
