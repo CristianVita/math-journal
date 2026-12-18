@@ -651,3 +651,16 @@ div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 .rich-sym-group { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .rich-symbols .sym { min-width: 30px; height: 28px; min-height: 0; padding: 0 6px; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel, #fff); color: var(--ink); cursor: pointer; font-family: 'Cambria Math', 'Segoe UI Symbol', serif; }
 .rich-symbols .sym:hover { border-color: var(--accent); }
+
+/* homework pictures */
+.photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.photo { position: relative; }
+.photo-open { display: block; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: none; cursor: zoom-in; }
+.photo-open img { display: block; width: 120px; height: 120px; object-fit: cover; }
+.photo-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; cursor: pointer; }
+.modal-backdrop.photo-view { cursor: zoom-out; }
+.photo-view img { max-width: 94vw; max-height: 94vh; }
+.photo-text { width: 100%; }
+.photo-text li { margin-bottom: 8px; }
+.photo-text textarea { width: 100%; }
+.photo-text .actions { justify-content: flex-end; }

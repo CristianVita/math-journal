@@ -6,6 +6,7 @@ import GeometryBoard from '../geometry/GeometryBoard'
 import { emptyScene, type Scene } from '../geometry/types'
 import { uid } from '../geometry/engine'
 import { usePrompt } from '../components/PromptDialog'
+import HomeworkPhotos from './HomeworkPhotos'
 
 const TOPIC_SUGGESTIONS = [
   'Trigonometrie', 'Cercul trigonometric', 'Ecuații trigonometrice', 'Geometrie plană', 'Vectori', 'Geometrie analitică',
@@ -30,6 +31,7 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
   // in-app dialog: window.confirm may return at once without showing anything inside the app's webview
   const { confirm, dialog } = usePrompt()
   const timer = useRef<number>()
+  const pending = useRef<Session>()
 
   useEffect(() => {
     db.sessions.get(sessionId).then(async (x) => {
@@ -40,17 +42,25 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
   }, [sessionId])
 
   // debounced autosave
-  const update = (patch: Partial<Session>) => {
+  const update = (patch: Partial<Session> | ((cur: Session) => Partial<Session>)) => {
     setS((cur) => {
       if (!cur) return cur
-      const next = { ...cur, ...patch, updatedAt: Date.now() }
+      const next = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch), updatedAt: Date.now() }
+      pending.current = next
       setSaved(false)
       clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => db.sessions.put(next).then(() => setSaved(true)), 500)
+      timer.current = window.setTimeout(() => {
+        pending.current = undefined
+        db.sessions.put(next).then(() => setSaved(true))
+      }, 500)
       return next
     })
   }
-  useEffect(() => () => clearTimeout(timer.current), [])
+  // leaving the page before the half second has passed must not lose the last change
+  useEffect(() => () => {
+    clearTimeout(timer.current)
+    if (pending.current) db.sessions.put(pending.current)
+  }, [])
 
   if (!s) return <div className="page muted">Se încarcă…</div>
 
@@ -68,6 +78,7 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
   const remove = async () => {
     if (!(await confirm('Ștergi această ședință din jurnal?', 'Șterge ședința'))) return
     clearTimeout(timer.current)
+    pending.current = undefined
     await db.sessions.delete(sessionId)
     onDeleted()
   }
@@ -176,6 +187,12 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
       </div>
       <textarea data-math className="homework" rows={3} value={s.homework} onChange={(e) => update({ homework: e.target.value })} placeholder="Exerciții date pentru acasă (poți folosi și formule $...$)" />
       {s.homework.trim() && <MathText className="notes-preview small" text={s.homework} />}
+      <HomeworkPhotos
+        photos={s.photos ?? []}
+        onText={(text) => update((cur) => ({ homework: cur.homework.trim() ? `${cur.homework.trimEnd()}\n\n${text}` : text }))}
+        onAdd={(added) => update((cur) => ({ photos: [...(cur.photos ?? []), ...added] }))}
+        onRemove={async (i) => (await confirm('Ștergi poza?', 'Șterge poza')) && update((cur) => ({ photos: (cur.photos ?? []).filter((_, j) => j !== i) }))}
+      />
 
       {openDrawing && (
         <DrawingModal

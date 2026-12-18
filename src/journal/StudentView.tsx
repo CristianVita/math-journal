@@ -109,6 +109,7 @@ export default function StudentView({ studentId, onOpenSession, onDeleted }: {
               {s.homework.trim() && <span className={'hw ' + (s.homeworkDone ? 'done' : '')}>{s.homeworkDone ? 'temă făcută' : 'temă de verificat'}</span>}
               {!!s.price && !isUpcoming(s) && <span className={'hw ' + (s.paid ? 'done' : '')}>{s.paid ? 'plătit' : 'neplătit'} · {s.price} lei</span>}
               {s.drawings.length > 0 && <span className="muted">{s.drawings.length} desen(e)</span>}
+              {!!s.photos?.length && <span className="muted">{s.photos.length === 1 ? '1 poză' : `${s.photos.length} poze`}</span>}
             </div>
           </button>
           {isUpcoming(s) && <button className="btn small to-calendar" onClick={() => openCalendar(calendarUrl(student.name, s))}>Adaugă în calendar</button>}

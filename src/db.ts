@@ -33,6 +33,8 @@ export interface Session {
   notes: string // markdown + LaTeX ($...$, $$...$$)
   homework: string
   homeworkDone: boolean
+  /** pictures for the homework, as JPEG data URLs, so that the backup carries them */
+  photos?: string[]
   /** lei for this session */
   price?: number
   paid?: boolean
