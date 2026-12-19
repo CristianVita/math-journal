@@ -80,6 +80,11 @@ import { KINDS as K7MO } from './grade7m2000o'
 import { KINDS as K7MP } from './grade7m2000p'
 import { KINDS as K7MQ } from './grade7m2000q'
 import { KINDS as K7MR } from './grade7m2000r'
+import { KINDS as K7MS } from './grade7m2000s'
+import { KINDS as K7MT } from './grade7m2000t'
+import { KINDS as K7MU } from './grade7m2000u'
+import { KINDS as K7MV } from './grade7m2000v'
+import { KINDS as K7MW } from './grade7m2000w'
 import { KINDS as KB1 } from './grade5book1'
 import { KINDS as KB2 } from './grade5book2'
 import { KINDS as KB3 } from './grade5book3'
@@ -1318,7 +1323,7 @@ for (const g of GENERATORS) if (ABSORBED.has(g.id)) g.hidden = true
 
 // grade VII, Mate 2000+ Consolidare (18 December 2026): its forms go after everything the lesson kinds already make
 // (their own forms and the absorbed ones), so the forms on saved sheets keep their numbers
-for (const k of [...K7MA, ...K7MB, ...K7MC, ...K7MD, ...K7ME, ...K7MF, ...K7MG, ...K7MH, ...K7MI, ...K7MJ, ...K7MK, ...K7ML, ...K7MM, ...K7MN, ...K7MO, ...K7MP, ...K7MQ, ...K7MR]) {
+for (const k of [...K7MA, ...K7MB, ...K7MC, ...K7MD, ...K7ME, ...K7MF, ...K7MG, ...K7MH, ...K7MI, ...K7MJ, ...K7MK, ...K7ML, ...K7MM, ...K7MN, ...K7MO, ...K7MP, ...K7MQ, ...K7MR, ...K7MS, ...K7MT, ...K7MU, ...K7MV, ...K7MW]) {
   const i = GENERATORS.findIndex((g) => g.id === k.joins)
   const g = GENERATORS[i]
   const more = (l: Level): Form[] => (l === 4 ? [] : k.forms[l])
