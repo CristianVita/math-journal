@@ -66,7 +66,11 @@ function* tuples(n: number, m: number): Generator<number[]> {
   }
 }
 const finite = (d: number) => { while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5; return d === 1 }
-const ageTex = (months: number) => `${Math.floor(months / 12)} ani și ${months % 12} luni`
+const ageTex = (months: number) => {
+  const y = Math.floor(months / 12), m = months % 12
+  const ani = y === 1 ? '1 an' : `${y} ani`
+  return m === 0 ? ani : `${ani} și ${m === 1 ? 'o lună' : `${m} luni`}`
+}
 const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b)
 const interval = (lo: number, loStrict: boolean, hi: number, hiStrict: boolean, nonZero = false) =>
   range(lo + (loStrict ? 1 : 0), hi - (hiStrict ? 1 : 0)).filter((x) => !nonZero || x !== 0)

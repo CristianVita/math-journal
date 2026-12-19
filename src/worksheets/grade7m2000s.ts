@@ -222,7 +222,7 @@ function steps(l: E, r: E, x0: Q): string {
   const r0 = qMul(r.ev(q(0)), dq), r1 = qMul(qSub(r.ev(q(1)), r.ev(q(0))), dq)
   const a = qSub(l1, r1), b = qSub(r0, l0)
   const head = D > 1 ? `Înmulțim cu $${D}$ (pentru a elimina numitorii), desfacem parantezele și reducem termenii asemenea: ` : 'Desfacem parantezele și reducem termenii asemenea: '
-  return `${head}$${linTex(l1, l0)} = ${linTex(r1, r0)}$. Trecem termenii cu $x$ în stânga și numerele în dreapta: $${xcoef(a)} = ${qTex(b)}$, deci $x = ${qTex(x0)}$.`
+  return `${head}$${linTex(l1, l0)} = ${linTex(r1, r0)}$. Trecem termenii cu $x$ în stânga și numerele în dreapta: $${xcoef(a)} = ${qTex(b)}$${xcoef(a) === 'x' ? '.' : `, deci $x = ${qTex(x0)}$.`}`
 }
 function eqItem(l: E, r: E, o: { x0?: Q; rad?: number; float?: boolean; extra?: () => boolean } = {}): Item {
   const x0 = o.x0 ?? solveQ(l, r)
@@ -826,7 +826,7 @@ export const radicalSqrtSums: Form = (rng) =>
       text: `Rezolvați în mulțimea numerelor reale ecuația $${text}$.`,
       solution: lines(
         `Scoatem factorii de sub radical: $${cf(a)}\\sqrt{${r}}x ${s1 < 0 ? '-' : '+'} ${cf(b)}\\sqrt{${r}} ${s2 < 0 ? '-' : '+'} ${cf(c)}\\sqrt{${r}} = ${cf(dd)}\\sqrt{${r}}$.`,
-        `Împărțim la $\\sqrt{${r}}$: $${cf(a)}x ${s1 < 0 ? '-' : '+'} ${b} ${s2 < 0 ? '-' : '+'} ${c} = ${dd}$, deci $${cf(a)}x = ${dd - s1 * b - s2 * c}$ și $x = ${x0}$.`,
+        `Împărțim la $\\sqrt{${r}}$: $${cf(a)}x ${s1 < 0 ? '-' : '+'} ${b} ${s2 < 0 ? '-' : '+'} ${c} = ${dd}$, deci $${a === 1 ? `x = ${x0}` : `${cf(a)}x = ${dd - s1 * b - s2 * c}$ și $x = ${x0}`}$.`,
       ),
       verify: () => near(texVal(`\\sqrt{${A}}x${s1 < 0 ? '-' : '+'}\\sqrt{${B}}${s2 < 0 ? '-' : '+'}\\sqrt{${C}}`, x0), texVal(`\\sqrt{${D}}`, x0)) && !near(texVal(`\\sqrt{${A}}x${s1 < 0 ? '-' : '+'}\\sqrt{${B}}${s2 < 0 ? '-' : '+'}\\sqrt{${C}}`, x0 + 1), texVal(`\\sqrt{${D}}`, x0 + 1)),
       noFig: true,
