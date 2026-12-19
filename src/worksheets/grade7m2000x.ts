@@ -249,6 +249,51 @@ export function sideDiagonalAngle(rng: Rng): Made {
   }
 }
 
+// ───────────────────────────── p. 19, I.5 and p. 27, I.6 (variants the earlier files could not reach) ─────────────────────────────
+
+/** p. 19, I.5: x = sqrt(2(1 + 2 + … + n) − c), c natural, 2(1 + … + n) − c a square (book: n = 80, c = 6399, x = 9) */
+export function doubledSumMinus(rng: Rng): Made {
+  let n = 0, mm = 0, c = 0
+  for (let i = 0; i < 400; i++) {
+    n = int(rng, 30, 150)
+    mm = int(rng, 2, 25)
+    c = n * (n + 1) - mm * mm
+    if (c >= 100) break
+  }
+  if (c < 100) { n = 80; mm = 9; c = 6399 }
+  return {
+    text: lines('Calculați:', show(`x = \\sqrt{2(1 + 2 + 3 + \\ldots + ${n}) - ${c}}`)),
+    solution: lines(
+      show(`1 + 2 + \\ldots + ${n} = \\frac{${n} \\cdot ${n + 1}}{2}, \\text{ deci } 2(1 + 2 + \\ldots + ${n}) = ${n} \\cdot ${n + 1} = ${n * (n + 1)}`),
+      show(`x = \\sqrt{${n * (n + 1)} - ${c}} = \\sqrt{${mm * mm}} = ${mm}`),
+    ),
+    verify: () => {
+      let s = 0
+      for (let k = 1; k <= n; k++) s += k
+      return c >= 1 && 2 * s - c === mm * mm && isSq(2 * s - c)
+    },
+    noFig: true,
+  }
+}
+
+/** p. 27, I.6 with a larger root: the general term (p + k)/(p·k) = 1/k + 1/p; K = p·s² terms, x = s (book: p = 7, s = 6, K = 252) */
+export function harmonicRootLarge(rng: Rng): Made {
+  const p = pick(rng, [3, 5, 7, 11, 13]), s = int(rng, 6, 12), K = p * s * s
+  return {
+    text: lines('Calculați:', show(`x = \\sqrt{\\frac{${p + 1}}{${p}} + \\frac{${p + 2}}{${2 * p}} + \\frac{${p + 3}}{${3 * p}} + \\ldots + \\frac{${p + K}}{${K * p}} - \\left(1 + \\frac{1}{2} + \\frac{1}{3} + \\ldots + \\frac{1}{${K}}\\right)}`)),
+    solution: lines(
+      `Termenul general este $\\frac{${p} + k}{${p}k} = \\frac{1}{k} + \\frac{1}{${p}}$, pentru $k = 1, 2, \\ldots, ${K}$. Suma lor este $\\left(1 + \\frac{1}{2} + \\ldots + \\frac{1}{${K}}\\right) + ${K} \\cdot \\frac{1}{${p}}$.`,
+      show(`x = \\sqrt{\\frac{${K}}{${p}}} = \\sqrt{${s * s}} = ${s}`),
+    ),
+    verify: () => {
+      let sum = 0
+      for (let k = 1; k <= K; k++) sum += (p + k) / (p * k) - 1 / k
+      return near(Math.sqrt(sum), s) && K === p * s * s
+    },
+    noFig: true,
+  }
+}
+
 export const KINDS: GradeKind[] = [
   {
     id: 'vii-m2000-x-telescoping', label: 'Sume telescopice cu radical (Mate 2000+)', topic: 'Algebră', joins: 'vii-real-add-sub',
@@ -256,7 +301,7 @@ export const KINDS: GradeKind[] = [
   },
   {
     id: 'vii-m2000-x-squares', label: 'Pătrate perfecte și rădăcini din zecimale (Mate 2000+)', topic: 'Algebră', joins: 'vii-square-roots',
-    forms: { 1: [], 2: [periodicProportion], 3: [sumSquare] },
+    forms: { 1: [], 2: [periodicProportion], 3: [sumSquare, doubledSumMinus, harmonicRootLarge] },
   },
   {
     id: 'vii-m2000-x-powers', label: 'Puteri ale lui 3 și pătrate perfecte (Mate 2000+)', topic: 'Algebră', joins: 'vii-real-mul-div',

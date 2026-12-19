@@ -109,6 +109,6 @@ describe('the pools behind the forms', () => {
       ['vii-m2000-x-telescoping', 'vii-real-add-sub'], ['vii-m2000-x-squares', 'vii-square-roots'],
       ['vii-m2000-x-powers', 'vii-real-mul-div'], ['vii-m2000-x-rectangle', 'vii-rectangle'],
     ])
-    expect(KINDS.flatMap((k) => LEVELS.flatMap((l) => k.forms[l])).length).toBe(6)
+    expect(KINDS.flatMap((k) => LEVELS.flatMap((l) => k.forms[l])).length).toBe(8)
   })
 })
