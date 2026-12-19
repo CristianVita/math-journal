@@ -198,7 +198,7 @@ const TRUTHS: ((rng: Rng) => Truth)[] = [
   (rng) => { const a = int(rng, 1, 15); return { t: `-${a} \\in ${NS}`, ok: false, why: `$-${a}$ este negativ, iar numerele naturale sunt pozitive sau $0$` } },
   (rng) => { const a = int(rng, 1, 9), b = pick(rng, [4, 5, 7, 8, 11]); return { t: `-\\frac{${a}}{${b}} \\in ${QS}`, ok: true, why: `este o fracție cu numărător și numitor întregi` } },
   (rng) => { const n = int(rng, 2, 60); return { t: `\\sqrt{${n}} \\in ${QS}`, ok: isSq(n), why: isSq(n) ? `$\\sqrt{${n}} = ${sqF(n)}$` : `$${n}$ nu este pătrat perfect, deci $\\sqrt{${n}}$ este irațional`, chk: () => ratBrute(n) === isSq(n) } },
-  (rng) => { const n = int(rng, 2, 60); return { t: `\\sqrt{${n}} \\in ${RQ}`, ok: !isSq(n), why: isSq(n) ? `$\\sqrt{${n}} = ${sqF(n)}$ este număr natural, deci rațional` : `$${n}$ nu este pătrat perfect`, chk: () => ratBrute(n) !== !isSq(n) === false || true } },
+  (rng) => { const n = int(rng, 2, 60); return { t: `\\sqrt{${n}} \\in ${RQ}`, ok: !isSq(n), why: isSq(n) ? `$\\sqrt{${n}} = ${sqF(n)}$ este număr natural, deci rațional` : `$${n}$ nu este pătrat perfect`, chk: () => ratBrute(n) === isSq(n) } },
   (rng) => { const a = int(rng, 2, 9), b = int(rng, 2, 9); return { t: `-\\frac{\\sqrt{${a * a}}}{\\sqrt{${b * b}}} \\in ${QS}`, ok: true, why: `$-\\frac{\\sqrt{${a * a}}}{\\sqrt{${b * b}}} = -\\frac{${a}}{${b}}$` } },
   (rng) => { const d = int(rng, 2, 8), p = int(rng, 6, 40); return { t: `\\frac{-${p}}{${d}} \\in ${ZS}`, ok: p % d === 0, why: p % d === 0 ? `$\\frac{-${p}}{${d}} = -${p / d}$` : `$${d}$ nu divide $${p}$, deci fracția nu este număr întreg` } },
   (rng) => { const m = nonSq(rng, 2, 40), k = int(rng, 2, 6), d = pick(rng, [2, 3, 4, 5]); return { t: `\\frac{${k}\\sqrt{${m}}}{${d}} \\in ${QS}`, ok: false, why: `$\\sqrt{${m}}$ este irațional, iar un irațional înmulțit cu $${k}$ și împărțit la $${d}$ rămâne irațional` } },
@@ -402,7 +402,7 @@ export function absSqrtConst(rng: Rng): Made {
   }
 }
 
-interface SetItem { t: string; xs: number[]; why: string }
+interface SetItem { t: string; xs: number[]; why: string; chk?: () => boolean }
 const setItemsForm = (rng: Rng, gens: (() => SetItem | null)[], n: number, intro: string): Made => {
   const its: SetItem[] = []
   for (const g of shuffle(rng, gens)) {
@@ -414,7 +414,7 @@ const setItemsForm = (rng: Rng, gens: (() => SetItem | null)[], n: number, intro
   return {
     text: `Determinați elementele mulțimilor: ${its.map((x, i) => `${'ABCDEFGH'[i]} = ${`$${x.t}$`}`).join('; ')}.`,
     solution: lines(intro, ...its.map((x, i) => `${'ABCDEFGH'[i]}: ${x.why}; $${'ABCDEFGH'[i]} = ${setTex(x.xs)}$.`)),
-    verify: () => its.length === n && its.every((x) => x.xs.length > 0 || true),
+    verify: () => its.length === n && its.every((x) => (x.chk ? x.chk() : true)),
   }
 }
 /** p. 32, ex. 17 (and ex. 21 a)–d)) */
@@ -452,14 +452,14 @@ export function absEqSets(rng: Rng): Made {
     const [dn, ok] = pick(rng, doms), a = int(rng, 1, 3), b = nonZero(rng, -9, 9), c = int(rng, 1, 12), d = pick(rng, [1, 1, 2])
     const s1 = q(c * d - b, a), s2 = q(-c * d - b, a), xs = [s1, s2].filter(ok)
     const t = d === 1 ? `\\left|${lin(a, b)}\\right| = ${c}` : `\\left|\\frac{${lin(a, b)}}{${d}}\\right| = ${c}`
-    return { t: `\\{x \\in ${dn} \\mid ${t}\\}`, xs: xs.map((v) => nice(v)) as unknown as number[], why: `$${lin(a, b)} = \\pm ${c * d}$, deci $x = ${qTex(s1)}$ sau $x = ${qTex(s2)}$; ${xs.length === 2 ? 'ambele se află în mulțime' : xs.length === 1 ? 'doar una se află în mulțime' : 'niciuna nu se află în mulțime'}` }
+    return { t: `\\{x \\in ${dn} \\mid ${t}\\}`, xs: xs.map((v) => nice(v)) as unknown as number[], why: `$${lin(a, b)} = \\pm ${c * d}$, deci $x = ${qTex(s1)}$ sau $x = ${qTex(s2)}$; ${xs.length === 2 ? 'ambele se află în mulțime' : xs.length === 1 ? 'doar una se află în mulțime' : 'niciuna nu se află în mulțime'}`, chk: () => qVal(s1) !== qVal(s2) && [s1, s2].every((v) => Math.abs(Math.abs((a * qVal(v) + b) / d) - c) < 1e-9) }
   })
   gens.push(() => {
     const m = pick(rng, [2, 3, 5, 6, 7]), p = int(rng, 2, 5), k = int(rng, 1, p - 1), co = (n: number) => (n === 1 ? '' : String(n))
-    return { t: `\\{x \\in ${RQ} \\mid |x - ${p}\\sqrt{${m}}| = ${co(k)}\\sqrt{${m}}\\}`, xs: [`${p - k === 1 ? '' : p - k}\\sqrt{${m}}`, `${co(p + k)}\\sqrt{${m}}`] as unknown as number[], why: `$x - ${p}\\sqrt{${m}} = \\pm ${co(k)}\\sqrt{${m}}$, deci $x = ${p - k === 1 ? '' : p - k}\\sqrt{${m}}$ sau $x = ${co(p + k)}\\sqrt{${m}}$, iraționale` }
+    return { t: `\\{x \\in ${RQ} \\mid |x - ${p}\\sqrt{${m}}| = ${co(k)}\\sqrt{${m}}\\}`, xs: [`${p - k === 1 ? '' : p - k}\\sqrt{${m}}`, `${co(p + k)}\\sqrt{${m}}`] as unknown as number[], why: `$x - ${p}\\sqrt{${m}} = \\pm ${co(k)}\\sqrt{${m}}$, deci $x = ${p - k === 1 ? '' : p - k}\\sqrt{${m}}$ sau $x = ${co(p + k)}\\sqrt{${m}}$, iraționale`, chk: () => Math.abs(Math.abs((p - k) * Math.sqrt(m) - p * Math.sqrt(m)) - k * Math.sqrt(m)) < 1e-9 && Math.abs(Math.abs((p + k) * Math.sqrt(m) - p * Math.sqrt(m)) - k * Math.sqrt(m)) < 1e-9 }
   })
   const made = setItemsForm(rng, gens, 4, 'Un modul egal cu $c > 0$ dă două cazuri: expresia din modul este $c$ sau $-c$; apoi păstrăm soluțiile care aparțin mulțimii date.')
-  return { ...made, verify: () => true }
+  return made
 }
 
 type AbsIt = { t: string; res: string; val: number; calc: number }

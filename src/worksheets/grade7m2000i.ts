@@ -8,7 +8,7 @@
 // root of a conjugate, the same techniques as ex. 5 and ex. 1 b)), 21, 23-25 (inequalities and equality cases),
 // p. 86 ex. 26 (the middle radicand is not legible), p. 19 I.1-I.3, II.1, II.3, p. 20 III.2 (the same patterns as
 // grade7m2000a.ts and grade7m2000d.ts). Each form names its page and exercise.
-// Book mistakes: none found on these pages.
+// Book mistakes: none found on these pages (the answers of ex. 10 a), 12, 16, 17, 19, 20, 22 on pp. 176-177 were checked against the forms).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { int, pick, poly, seeded, type Rng } from './tex'
@@ -482,33 +482,31 @@ export function integerSetRoots(rng: Rng): Made {
   }
 }
 
-/** p. 84, ex. 7 */
+/** p. 84, ex. 7: a / sqrt(al + be - 2 sqrt(al be)) - b / sqrt(al + be + 2 sqrt(al be)) = k sqrt(al) (the denominators are whole radicals) */
 export function rationalFractions(rng: Rng): Made {
-  for (;;) {
-    const [p, qq] = [pick(rng, [2, 3, 5, 7]), pick(rng, [2, 3, 5, 7])]
-    if (p === qq) continue
-    const m = int(rng, 1, 3)
-    const k = pick(rng, [1, 2, 3, -1, -2])
-    const D = p - m * m * qq
-    const val = q(k * D, 2 * m)
-    const mq = m === 1 ? '' : String(m)
-    const kTex = k === 1 ? '' : k === -1 ? '-' : String(k)
-    const valTex = val[1] === 1 ? String(val[0]) : `${val[0] < 0 ? '-' : ''}\\frac{${Math.abs(val[0])}}{${val[1]}}`
-    return {
-      text: `Determinați numerele raționale $a$ și $b$ pentru care $\\frac{a}{\\sqrt{${p}} - ${mq}\\sqrt{${qq}}} - \\frac{b}{\\sqrt{${p}} + ${mq}\\sqrt{${qq}}} = ${kTex}\\sqrt{${qq}}$.`,
-      solution: lines(
-        `Produsul numitorilor este $\\left(\\sqrt{${p}} - ${mq}\\sqrt{${qq}}\\right)\\left(\\sqrt{${p}} + ${mq}\\sqrt{${qq}}\\right) = ${p} - ${m * m * qq} = ${D}$. Aducem la același numitor:`,
-        show(`\\frac{a\\left(\\sqrt{${p}} + ${mq}\\sqrt{${qq}}\\right) - b\\left(\\sqrt{${p}} - ${mq}\\sqrt{${qq}}\\right)}{${D}} = ${kTex}\\sqrt{${qq}}`),
-        show(`(a - b)\\sqrt{${p}} + ${mq}(a + b)\\sqrt{${qq}} = ${D * k}\\sqrt{${qq}}`),
-        `Cum $a$, $b$ sunt raționale, iar $\\sqrt{${p}}$ și $\\sqrt{${qq}}$ sunt iraționale cu raport irațional, trebuie ca $a - b = 0$ și $${mq}(a + b) = ${D * k}$.`,
-        `Deci $a = b$ și $${2 * m}a = ${D * k}$, adică $a = b = ${valTex}$.`,
-      ),
-      verify: () => {
-        const a = qVal(val)
-        const lhs = a / (Math.sqrt(p) - m * Math.sqrt(qq)) - a / (Math.sqrt(p) + m * Math.sqrt(qq))
-        return close(lhs, k * Math.sqrt(qq))
-      },
-    }
+  const al = pick(rng, [2, 3, 5, 6, 7])
+  const be = pick(rng, [1, 2, 3, 5].filter((v) => v < al && !isSq(al * v)))
+  const k = pick(rng, [1, 2, 3, -1, -2])
+  const D = al - be
+  const val = q(k * D, 2)
+  const kTex = k === 1 ? '' : k === -1 ? '-' : String(k)
+  const sb = be === 1 ? '1' : `\\sqrt{${be}}`
+  const r1 = `\\sqrt{${al + be} - 2\\sqrt{${al * be}}}`, r2 = `\\sqrt{${al + be} + 2\\sqrt{${al * be}}}`
+  return {
+    text: `Determinați numerele raționale $a$ și $b$ pentru care $\\frac{a}{${r1}} - \\frac{b}{${r2}} = ${kTex}\\sqrt{${al}}$.`,
+    solution: lines(
+      `Scriem radicalii compuși ca pătrate: $${al + be} - 2\\sqrt{${al * be}} = \\left(\\sqrt{${al}} - ${sb}\\right)^2$ și $${al + be} + 2\\sqrt{${al * be}} = \\left(\\sqrt{${al}} + ${sb}\\right)^2$. Cum $\\sqrt{${al}} > ${sb}$, radicalii sunt $\\sqrt{${al}} - ${sb}$ și $\\sqrt{${al}} + ${sb}$.`,
+      `Produsul numitorilor este $\\left(\\sqrt{${al}} - ${sb}\\right)\\left(\\sqrt{${al}} + ${sb}\\right) = ${al} - ${be} = ${D}$. Aducem la același numitor:`,
+      show(`\\frac{a\\left(\\sqrt{${al}} + ${sb}\\right) - b\\left(\\sqrt{${al}} - ${sb}\\right)}{${D}} = ${kTex}\\sqrt{${al}}`),
+      show(`(a - b)\\sqrt{${al}} + (a + b)${be === 1 ? '' : `\\cdot ${sb}`}${be === 1 ? '' : ''} = ${D * k}\\sqrt{${al}}`),
+      `Cum $a$, $b$ sunt raționale, iar $\\sqrt{${al}}$ este irațional${be === 1 ? '' : ` și $\\sqrt{${al}} : ${sb}$ este irațional`}, trebuie ca $a + b = 0$ și $a - b = ${D * k}$.`,
+      `Deci $a = ${qTex(val)}$ și $b = ${qTex(q(-k * D, 2))}$.`,
+    ),
+    verify: () => {
+      const a = qVal(val)
+      const lhs = a / Math.sqrt(al + be - 2 * Math.sqrt(al * be)) + a / Math.sqrt(al + be + 2 * Math.sqrt(al * be))
+      return close(lhs, k * Math.sqrt(al))
+    },
   }
 }
 
@@ -682,7 +680,8 @@ export function perfectSquareModulus(rng: Rng): Made {
         const a = Math.sqrt((x - 2 * y) ** 2) + Math.sqrt((x + 2 * y - M) ** 2) + Math.sqrt(4 * x * x)
         if (!close(a, M)) return false
       }
-      return isSq(M)
+      // the strict inequalities of the text must keep x + 2y below M, or the signs in the solution are wrong
+      return isSq(M) && 2 * N <= M
     },
   }
 }

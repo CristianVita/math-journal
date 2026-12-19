@@ -437,8 +437,10 @@ export function notSquareSum(rng: Rng): Made {
 export function notSquaresN(rng: Rng): Made {
   type It = { t: string; f: (n: number) => bigint; why: string }
   const lin = (): It => {
-    const a = pick(rng, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50])
+    const a0 = pick(rng, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50])
     const sub = rng() < 0.4
+    // 5n - 7 is negative for n = 1: the last-digit argument needs positive numbers
+    const a = sub && a0 === 5 ? 10 : a0
     const b = pick(rng, sub ? [2, 3, 7, 8] : [2, 3, 7, 8, 12, 13, 17, 18, 23, 27])
     const digs = sub ? [(10 - (b % 10)) % 10, (5 - (b % 10) + 10) % 10] : [b % 10, (b + 5) % 10]
     return {
@@ -1146,7 +1148,7 @@ export function periodicDigits(rng: Rng): Made {
   for (;;) {
     a = int(rng, 1, 5); b = int(rng, 1, 5)
     ok = []
-    for (let x = 1; x <= 8; x++) for (let y = 1; y <= 8; y++) if (x !== y && isSquare(9 * (a + b) + x + y)) ok.push([x, y])
+    for (let x = 1; x <= 9; x++) for (let y = 1; y <= 9; y++) if (x !== y && isSquare(9 * (a + b) + x + y)) ok.push([x, y])
     if (ok.length >= 2 && ok.length <= 8) break
   }
   const sums = [...new Set(ok.map(([x, y]) => x + y))]
@@ -1154,11 +1156,11 @@ export function periodicDigits(rng: Rng): Made {
     text: `Determinați cifrele nenule $x$ și $y$ ($x \\neq y$) pentru care numărul $\\sqrt{${a}{,}(x) + ${b}{,}(y)}$ este rațional.`,
     solution: lines(
       show(`${a}{,}(x) + ${b}{,}(y) = ${a + b} + \\frac{x + y}{9} = \\frac{${9 * (a + b)} + x + y}{9}`),
-      `Radicalul este rațional când $${9 * (a + b)} + x + y$ este pătrat perfect. Cum $${9 * (a + b) + 3} \\le ${9 * (a + b)} + x + y \\le ${9 * (a + b) + 15}$, obținem $x + y \\in \\{${sums.join('; ')}\\}$ și perechile $(x; y)$: $${ok.map(([x, y]) => `(${x}; ${y})`).join('; ')}$.`,
+      `Radicalul este rațional când $${9 * (a + b)} + x + y$ este pătrat perfect. Cum $${9 * (a + b) + 3} \\le ${9 * (a + b)} + x + y \\le ${9 * (a + b) + 17}$, obținem $x + y \\in \\{${sums.join('; ')}\\}$ și perechile $(x; y)$: $${ok.map(([x, y]) => `(${x}; ${y})`).join('; ')}$.`,
     ),
     verify: () => {
       const got: string[] = []
-      for (let x = 1; x <= 8; x++) for (let y = 1; y <= 8; y++) if (x !== y) { const r = Math.sqrt(a + b + (x + y) / 9) * 3; if (Math.abs(r - Math.round(r)) < 1e-9) got.push(`${x},${y}`) }
+      for (let x = 1; x <= 9; x++) for (let y = 1; y <= 9; y++) if (x !== y) { const r = Math.sqrt(a + b + (x + y) / 9) * 3; if (Math.abs(r - Math.round(r)) < 1e-9) got.push(`${x},${y}`) }
       return got.length === ok.length && got.every((g, i) => g === `${ok[i][0]},${ok[i][1]}`)
     },
   }
