@@ -1,4 +1,4 @@
-// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user:
+// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user:
 // chapter II, "Cercul", pp. 134–143 (pp. 134–135 theory): lesson 1 "Pozițiile relative ale unei drepte față de un cerc"
 // (pp. 136–140, ex. 1–33: inscribed angles, angles with the vertex inside or outside the circle, tangents) and lesson 2
 // "Triunghi și patrulater înscris într-un cerc" (pp. 140–143, ex. 1–30). No new kind: the forms are added to

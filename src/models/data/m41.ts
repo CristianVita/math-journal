@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 9 (Matematică pentru Evaluarea Națională, Art Klett, pages 251–256; the answers are
+// Perianu și alții, Testul 9 (Matematică pentru Evaluarea Națională, Paralela 45, pages 251–256; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { plane, solid, type P3 } from '../figure'
@@ -52,7 +52,7 @@ const fig17 = plane({ A: [0, 0], B: [8, 0], C: [8, 8], D: [0, 8], M: [4, 4 * r3]
 export const M41: EnModel = {
   id: 'en-41',
   title: 'Perianu, Testul 9',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 251–256',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 251–256',
   items: [
     { text: 'Dintre numerele: $0$, $1$, $2$ și $51$, unul singur este număr prim. Acesta este:', choices: ['$0$', '$1$', '$2$', '$51$'], ans: 2 },
     {

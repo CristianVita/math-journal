@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 15 (Matematică pentru Evaluarea Națională, Art Klett, pages 290–296; the answers are
+// Perianu și alții, Testul 15 (Matematică pentru Evaluarea Națională, Paralela 45, pages 290–296; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { along, plane, solid, type Pt } from '../figure'
@@ -31,7 +31,7 @@ const fig18 = solid(box(4, 3, 5), BOX, 120)
 export const M47: EnModel = {
   id: 'en-47',
   title: 'Perianu, Testul 15',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 290–296',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 290–296',
   items: [
     { text: 'Câte numere se găsesc în secvența $15,\\,20,\\,25,\\,\\ldots,\\,125$?', choices: ['$15$', '$20$', '$23$', '$22$'], ans: 2 },
     {

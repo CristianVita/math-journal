@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 12 (Matematică pentru Evaluarea Națională, Art Klett, pages 271–276; the answers are
+// Perianu și alții, Testul 12 (Matematică pentru Evaluarea Națională, Paralela 45, pages 271–276; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { meet, mid, plane, solid, type P3, type Pt } from '../figure'
@@ -57,7 +57,7 @@ const fig18 = solid(
 export const M44: EnModel = {
   id: 'en-44',
   title: 'Perianu, Testul 12',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 271–276',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 271–276',
   items: [
     { text: 'Scrierea în baza $2$ a numărului $123$ este:', choices: ['$11101$', '$1111011$', '$11001$', '$10101$'], ans: 1 },
     {

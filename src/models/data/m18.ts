@@ -1,4 +1,4 @@
-// Testul 2 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 205–211; the book's answers are
+// Testul 2 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 205–211; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { foot, plane, type Pt } from '../figure'
@@ -59,7 +59,7 @@ const fig17 = plane({ A: [12, 0], B: [0, 0], C: [0, 12], D: [12, 12], M: [-6, 0]
 export const M18: EnModel = {
   id: 'en-18',
   title: 'Perianu, Testul 2',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 205–211',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 205–211',
   items: [
     { text: 'Cel mai mic multiplu comun al numerelor $156$ și $84$ este:', choices: ['$312$', '$1092$', '$326$', '$546$'], ans: 1 },
     {

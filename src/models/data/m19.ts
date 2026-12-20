@@ -1,4 +1,4 @@
-// Testul 3 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 212–218; the book's answers are
+// Testul 3 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 212–218; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { meet, mid, plane, type Pt } from '../figure'
@@ -38,7 +38,7 @@ const fig17 = plane({ A: [0, 0], B: [6, 0], C: [6, 4], D: [0, 4], E: [2, 4], I: 
 export const M19: EnModel = {
   id: 'en-19',
   title: 'Perianu, Testul 3',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 212–218',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 212–218',
   items: [
     { text: 'Cel mai mare divizor comun al numerelor $220$ și $330$ este:', choices: ['$55$', '$10$', '$110$', '$220$'], ans: 2 },
     {

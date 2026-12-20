@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare, partea a II-a" (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare, partea a II-a" (Paralela 45), photographed by the user:
 // chapter I, lesson 2 "Ecuații de gradul I cu două necunoscute" (pp. 21–22, ex. 1–12, all ** = level 2) and lesson 3
 // "Sisteme de două ecuații de gradul I cu două necunoscute" (pp. 22–31, ex. 1–42 and "Tipuri deosebite de sisteme"
 // ex. 43–45). Levels by the stars: * Înțelegere = 1 (ex. 1–6), ** Aplicare = 2 (ex. 7–26), *** and **** = 3 (ex. 27–42),

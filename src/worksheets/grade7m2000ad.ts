@@ -1,4 +1,4 @@
-// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Art Klett), part II, photographed by the user
+// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Paralela 45), part II, photographed by the user
 // (`clasa7\Mate2000+ Consolidare partea a II-a\Geometrie`, folders 20-25, pp. 125-140): lesson II.7 "Triunghi echilateral,
 // patrat, hexagon regulat" (ex. 1-35) with its self-evaluation test (pp. 129-130), lesson II.8 "Aria patrulaterului"
 // (ex. 1-48), lesson II.9 "Probleme aplicate" (p. 136), the recap tests 1-4 (pp. 137-138) and the self-evaluation test of

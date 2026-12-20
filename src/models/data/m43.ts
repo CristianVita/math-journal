@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 11 (Matematică pentru Evaluarea Națională, Art Klett, pages 264–270; the answers are
+// Perianu și alții, Testul 11 (Matematică pentru Evaluarea Națională, Paralela 45, pages 264–270; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { along, foot, plane, solid, type Fig, type Pt } from '../figure'
@@ -46,7 +46,7 @@ const fig18 = solid(box(30, 20, 20), BOX, 160)
 export const M43: EnModel = {
   id: 'en-43',
   title: 'Perianu, Testul 11',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 264–270',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 264–270',
   items: [
     {
       text: 'Dintre scrierile de mai jos, scrierea rezultată din aplicarea teoremei împărțirii cu rest este:',

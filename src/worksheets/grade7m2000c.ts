@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user:
 // chapter 2, "Reguli de calcul cu radicali", pp. 35–39: 2.1 the product of radicals, 2.2 the quotient of radicals,
 // 2.3 taking factors out of the root, 2.4 putting factors under the root (ex. 16–21 of p. 39 still belong to 2.4).
 // Levels by the stars of the book: * Înțelegere = 1 (activități de învățare), ** Aplicare = 2, *** Aprofundare and

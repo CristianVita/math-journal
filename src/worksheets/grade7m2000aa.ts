@@ -1,4 +1,4 @@
-// Grade VII geometry after the workbook "Mate 2000+ Consolidare", part II (Art Klett), photographed by the user:
+// Grade VII geometry after the workbook "Mate 2000+ Consolidare", part II (Paralela 45), photographed by the user:
 // `Geometrie\09 Relatii metrice 1 Teorema inaltimii (p. 89-91)` (ex. 1–19), `10 … Teorema catetei (p. 92-95)`
 // (ex. 1–31), `11 Recapitulare prin teste 1-4 (p. 95-96)` and `12 Test de autoevaluare (p. 97-98)`. All join the kind
 // `vii-height-leg` of "cu puișorul" through `joins`. Levels by the stars of the book: * = 1, ** = 2, *** and **** = 3,

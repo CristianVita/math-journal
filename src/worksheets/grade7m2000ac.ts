@@ -1,4 +1,4 @@
-// Grade VII after the workbook "Mate 2000+ Consolidare" (Art Klett), part II, geometry, photographed by the user:
+// Grade VII after the workbook "Mate 2000+ Consolidare" (Paralela 45), part II, geometry, photographed by the user:
 // relations in the right triangle, lesson 5 "Noțiuni de trigonometrie" (pp. 113–118, ex. 1–57), the trigonometry
 // revision tests 1–4 (pp. 118–119) and lesson 6 "Aria triunghiului, rezolvarea triunghiului dreptunghic" (pp. 120–124,
 // ex. 1–47). Forms joined to the kinds of the workbook "cu puișorul" `vii-trig-book` and `vii-right-triangle-solve`.

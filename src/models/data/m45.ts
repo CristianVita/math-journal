@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 13 (Matematică pentru Evaluarea Națională, Art Klett, pages 277–282; the answers are
+// Perianu și alții, Testul 13 (Matematică pentru Evaluarea Națională, Paralela 45, pages 277–282; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { meet, mid3, plane, solid, type Pt } from '../figure'
@@ -41,7 +41,7 @@ const fig18 = solid({ ...p18, M: mid3(p18.B, p18.C) }, PYR4, 170, { seg: 'A-C B-
 export const M45: EnModel = {
   id: 'en-45',
   title: 'Perianu, Testul 13',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 277–282',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 277–282',
   items: [
     { text: 'Numărul divizibil cu $3$ este:', choices: ['$123456$', '$1234$', '$123457$', '$1234567$'], ans: 0 },
     {

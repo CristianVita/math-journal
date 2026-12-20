@@ -26,7 +26,7 @@ Subiectele I–II: răspunsul la 1–12. Subiectul III: ce dă cartea (uneori do
 - **M15:** 1b 2a 3b 4c 5c 6a 7b 8c 9d 10b 11c 12d · 13 a) Rareș; b) 240 lei · 14 b) n∈{−6,10} · 15 a) m=−2; b) |m|=9 ⇒ m∈{−3,3} (în aplicație {−9,9}) · 16 a) 42 cm · 17 a) DE=30/7 cm; b) 24/25 · 18 a) 36 cm²; b) √14/4
 - **M16:** 1a 2b 3c 4b 5d 6a 7b 8c 9c 10a 11b 12c · 13 a) n=145; b) n=593 (în aplicație 649) · 14 b) n∈{−5,−2,3,4,7} · 15 a) 3; b) CD=5 · 16 a) 180 cm² · 17 b) FG=3√5 cm · 18 b) 4√6 cm
 
-# Testele 1–15 din „Matematică pentru Evaluarea Națională. Teme, probleme și teste de verificare” (Perianu și alții, Art Klett, pag. 199–296), transcrise pe 18 noiembrie 2026
+# Testele 1–15 din „Matematică pentru Evaluarea Națională. Teme, probleme și teste de verificare” (Perianu și alții, Paralela 45, pag. 199–296), transcrise pe 18 noiembrie 2026
 
 Răspunsurile sunt din baremul cărții (pag. 364–390, fotografiat pe 17 noiembrie 2026). Unde aplicația diferă de carte, scrie „în aplicație” (cartea greșește acolo; detalii în `src/models/CLAUDE.md`). În aplicație sunt M17–M23 (Testele 1–7, fără Testul 6, M22, care are doar 5 exerciții la Subiectul I) și M40–M47 (Testele 8–15).
 

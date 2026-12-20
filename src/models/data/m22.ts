@@ -1,4 +1,4 @@
-// Testul 6 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 232–237; the book's answers are
+// Testul 6 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 232–237; the book's answers are
 // not in the photos, so every answer here is computed).
 // În carte, Subiectul I al acestui test are doar 5 exerciții (pag. 232); utilizatorul a ales pe 18 noiembrie 2026 să rămână așa
 // (`starts`: Subiectul II începe la al 6-lea exercițiu).
@@ -50,7 +50,7 @@ export const M22: EnModel = {
   id: 'en-22',
   title: 'Perianu, Testul 6',
   starts: [5, 11],
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 232–237',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 232–237',
   items: [
     { text: 'Scrierea numărului $10\\cdot63$ ca produs de puteri de numere prime este:', choices: ['$2\\cdot5\\cdot7\\cdot9$', '$2\\cdot5\\cdot3\\cdot21$', '$2\\cdot3^2\\cdot5\\cdot7$', '$2^2\\cdot3\\cdot5\\cdot7$'], ans: 2 },
     {

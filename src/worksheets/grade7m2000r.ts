@@ -1,4 +1,4 @@
-// Grade VII after the workbook "Mate 2000+ Consolidare" (Art Klett), the last part of the first semester:
+// Grade VII after the workbook "Mate 2000+ Consolidare" (Paralela 45), the last part of the first semester:
 // pp. 151-153 "Modele de teste pentru evaluarea finala" (tests 1-2), pp. 154-155 "Teste recapitulative" (tests 1-4),
 // pp. 156-157 "Probleme pentru performanta scolara si pregatirea olimpiadelor" (ex. 1-14).
 // Kinds join the existing lessons (`joins`): the quadrilaterals (rhombus, parallelogram, trapezoid, areas, square,

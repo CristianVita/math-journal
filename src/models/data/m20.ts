@@ -1,4 +1,4 @@
-// Testul 4 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 219–224; the book's answers are
+// Testul 4 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 219–224; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { plane } from '../figure'
@@ -23,7 +23,7 @@ const fig10 = { ...f10, path: [{ d: `M${dx + 2 * k10} ${dy} A${2 * k10} ${2 * k1
 export const M20: EnModel = {
   id: 'en-20',
   title: 'Perianu, Testul 4',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 219–224',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 219–224',
   items: [
     { text: 'Dublul lui $2^6$ este:', choices: ['$2^{12}$', '$2^7$', '$2^8$', '$5^5$'], ans: 1 },
     { text: 'Numerele $6$ și $8$ sunt direct proporționale cu:', choices: ['$7$ și $9$', '$10$ și $12$', '$24$ și $32$', '$-30$ și $40$'], ans: 2 },

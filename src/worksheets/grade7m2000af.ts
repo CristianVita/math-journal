@@ -1,4 +1,4 @@
-// Grade VII after the workbook "Mate 2000+ Consolidare, partea a II-a" (Art Klett), photographed by the user: the final
+// Grade VII after the workbook "Mate 2000+ Consolidare, partea a II-a" (Paralela 45), photographed by the user: the final
 // revision "Recapitulare si evaluare finala" (pp. 154-169): Algebra A and B (ex. 1-30, pp. 154-164) and Geometry A and B (ex. 1-20,
 // pp. 164-169). Sets A and B have the same plan with other numbers, so one parametrised form covers both exercises. The printed answers (pp. 209-211)
 // were compared on 20 Dec. 2026; each `verify` recomputes the answer from numbers or coordinates. All level 3

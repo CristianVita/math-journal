@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user: the review tests
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user: the review tests
 // "Recapitulare și sistematizare prin teste": radicals (pp. 71–74: tests 1–4, pp. 75–76: the self-evaluation test) and the
 // equations x² = a (pp. 81–83: tests 1–3). The multiple-choice items (subiectul I and II) are plain exercises here, without
 // the answers A–D. Levels: no stars in these tests; subiectul I–II = 2, subiectul III and the self-evaluation test = 3.

@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user:
 // (a) "Probleme pentru performanta scolara si pregatirea olimpiadelor", chapter 2, pp. 84-86 (ex. 1-27), all level 3;
 // (b) the self-assessment tests of lessons 1 and 2, pp. 19-20 and 27-28 (no stars: level 2 or 3 by the content).
 // No new kind: the forms are added to `vii-square-roots`, `vii-irrational`, `vii-real-add-sub`, `vii-rationalize` and

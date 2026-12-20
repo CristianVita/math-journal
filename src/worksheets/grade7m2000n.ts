@@ -1,4 +1,4 @@
-// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Art Klett), part I, chapter "Patrulatere" (photographed
+// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Paralela 45), part I, chapter "Patrulatere" (photographed
 // by the user): lesson 8 "Trapezul" (pp. 117-119, ex. 1-30) and lesson 9 "Linia mijlocie în trapez" (pp. 119-122, ex.
 // 1-20 and the self-evaluation test). No new kind: the forms join `vii-trapezoid` (lesson 8) and `vii-trapezoid-midline`
 // (lesson 9) of the "cu puișorul" workbook through `joins`. Levels by the stars of the book: * Înțelegere = 1, **

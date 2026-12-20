@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare", part II (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare", part II (Paralela 45), photographed by the user:
 // chapter I, lesson 4 "Probleme care se rezolvă cu ajutorul ecuațiilor sau al sistemelor" (pp. 31–36, ex. 1–60), the
 // section 5 "Probleme de matematică aplicată în viața cotidiană" (p. 36, ex. 1–5) and the tests of chapter I (Testele 1–4,
 // pp. 36–38, and the self-evaluation test pp. 39–40). No new kind: the forms join `vii-eq-problems` (word problems),

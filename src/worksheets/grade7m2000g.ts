@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user:
 // chapter 8, "Ecuații de forma x² = a, a ∈ R" (pp. 77–80, with the solved exercises of p. 77), and chapter 9,
 // "Probleme de matematică aplicată în viața cotidiană" (p. 80, ex. 1–6, no stars). Levels by the stars: * Înțelegere
 // (ex. 1–13) = 1, ** Aplicare (14–16) = 2, *** Aprofundare (17–21) and **** Supermate (22–24) = 3; the applied

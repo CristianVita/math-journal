@@ -1,4 +1,4 @@
-// Grade VII after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user: the self-evaluation tests
+// Grade VII after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user: the self-evaluation tests
 // that have no answers in the book and were left out of the earlier files, one form each (new file, so that the numbering
 // of the forms already saved on worksheets does not change). All join an existing kind of "cu puișorul" through `joins`.
 // - p. 20, III.2 (`telescopingSteps`, level 3, joins `vii-real-add-sub`): √(c·[Σ a/(k(k+a)) − Σ b/(k(k+b))]), the sums with

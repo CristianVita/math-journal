@@ -1,4 +1,4 @@
-// Testul 1 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 199–204; the book's answers are
+// Testul 1 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 199–204; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { meet, mid, plane, solid, type Pt } from '../figure'
@@ -62,7 +62,7 @@ const fig18 = solid(p18, BOX, 110, { seg: "A-C' B'-D'" })
 export const M17: EnModel = {
   id: 'en-17',
   title: 'Perianu, Testul 1',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 199–204',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 199–204',
   items: [
     { text: 'Dintre numerele $2$, $4$, $10$ și $21$, număr prim este:', choices: ['$2$', '$4$', '$10$', '$21$'], ans: 0 },
     {

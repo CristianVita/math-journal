@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), part II, photographed by the user (19 Dec. 2026):
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), part II, photographed by the user (19 Dec. 2026):
 // chapter II "Elemente de organizare a datelor", lesson 1 "Produsul cartezian. Sistem de axe ortogonale. Distanța dintre două
 // puncte. Mijlocul unui segment" (pp. 41–47, ex. 1–44), the tests 1–7 (pp. 48–50) and the self-evaluation test (pp. 51–52).
 // Levels by the stars of the book: * Înțelegere (ex. 1–15) = 1, ** Aplicare (ex. 16–25) = 2, *** Aprofundare (ex. 26–42) and

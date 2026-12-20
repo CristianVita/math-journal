@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user: pp. 64–70.
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user: pp. 64–70.
 // 5. Formule de calcul prescurtat (extindere, no stars: p. 64 ex. 1, p. 65 ex. 1 e)–f), 2, 3, 4, 5, 6, 7), 6. Media
 // geometrică a două numere reale nenegative (pp. 66–68: * ex. 1–3, ** ex. 4–9, *** ex. 10–13, **** ex. 14–19),
 // "Exerciții recapitulative. Media aritmetică și media geometrică" (p. 69 ex. 1–6, p. 70 ex. 7–9, no stars) and

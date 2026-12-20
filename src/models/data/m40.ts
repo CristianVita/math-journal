@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 8 (Matematică pentru Evaluarea Națională, Art Klett, pages 245–250; no answer pages in
+// Perianu și alții, Testul 8 (Matematică pentru Evaluarea Națională, Paralela 45, pages 245–250; no answer pages in
 // the photos: the answers are computed)
 import type { EnModel } from '../types'
 import { plane, type Pt } from '../figure'
@@ -40,7 +40,7 @@ const fig17 = plane({ A: [0, 16], B: [-12, 0], C: [12, 0] }, 140, { s: 'A-B-C-A'
 export const M40: EnModel = {
   id: 'en-40',
   title: 'Perianu, Testul 8',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 245–250',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 245–250',
   items: [
     { text: 'Cel mai mic multiplu comun al numerelor $24$ și $36$ este:', choices: ['$36$', '$54$', '$72$', '$144$'], ans: 2 },
     {

@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 14 (Matematică pentru Evaluarea Națională, Art Klett, pages 283–289; the answers are
+// Perianu și alții, Testul 14 (Matematică pentru Evaluarea Națională, Paralela 45, pages 283–289; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { along, meet, mid3, plane, solid, type Pt } from '../figure'
@@ -49,7 +49,7 @@ const fig18 = solid({ ...p18, M: mid3(p18.B, p18.C) }, PYR4, 170, { seg: 'A-C B-
 export const M46: EnModel = {
   id: 'en-46',
   title: 'Perianu, Testul 14',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 283–289',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 283–289',
   items: [
     { text: 'Pătratul numărului natural $N=4\\cdot9$ este:', choices: ['$6$', '$6^4$', '$36$', '$6^2$'], ans: 1 },
     {

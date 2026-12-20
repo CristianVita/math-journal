@@ -1,4 +1,4 @@
-// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Art Klett), photographed by the user:
+// Grade VII geometry after the workbook "Mate 2000+ Consolidare" (Paralela 45), photographed by the user:
 // chapter I, "Patrulatere", lesson 1 "Patrulatere convexe" (pp. 87–89, ex. 1–26) and lesson 2 "Paralelogramul"
 // (pp. 89–94, ex. 1–43, the self-evaluation test pp. 93–94). Levels by the stars of the book: * Înțelegere = 1,
 // ** Aplicare = 2, *** Aprofundare and **** Supermate = 3. No new kind: the forms join `vii-convex-quad` and

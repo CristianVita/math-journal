@@ -1,4 +1,4 @@
-// Testul 5 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 225–231; the book's answers are
+// Testul 5 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 225–231; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { meet, mid, plane, type Fig, type Pt } from '../figure'
@@ -44,7 +44,7 @@ const fig16 = plane(
 export const M21: EnModel = {
   id: 'en-21',
   title: 'Perianu, Testul 5',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 225–231',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 225–231',
   items: [
     { text: 'Suma numerelor prime formate dintr-o singură cifră este:', choices: ['$17$', '$18$', '$26$', '$27$'], ans: 0 },
     {

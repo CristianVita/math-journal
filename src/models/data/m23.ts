@@ -1,4 +1,4 @@
-// Testul 7 (Perianu și alții, Matematică pentru Evaluarea Națională, Art Klett, pages 238–244; the book's answers are
+// Testul 7 (Perianu și alții, Matematică pentru Evaluarea Națională, Paralela 45, pages 238–244; the book's answers are
 // not in the photos, so every answer here is computed)
 import type { EnModel } from '../types'
 import { plane, solid, type P3 } from '../figure'
@@ -36,7 +36,7 @@ const fig18 = solid(t18, 'A-B-C D-E-F A-B-E-D B-C-F-E C-A-D-F', 190)
 export const M23: EnModel = {
   id: 'en-23',
   title: 'Perianu, Testul 7',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 238–244',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 238–244',
   items: [
     { text: 'Raportul dintre $2^3\\cdot3^2\\cdot5$ și $2^2\\cdot3^3\\cdot5^2$ este egal cu:', choices: ['$\\dfrac{2}{3}$', '$\\dfrac{2}{15}$', '$\\dfrac{2}{5}$', '$\\dfrac{6}{10}$'], ans: 1 },
     { text: 'Cei $8$ băieți reprezintă două cincimi din numărul total de elevi ai unei clase. Numărul fetelor din clasă este de:', choices: ['$16$', '$14$', '$12$', '$20$'], ans: 2 },

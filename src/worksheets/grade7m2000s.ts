@@ -1,4 +1,4 @@
-// Grade VII algebra after the workbook "Mate 2000+ Consolidare, partea a II-a" (Art Klett), photographed by the user:
+// Grade VII algebra after the workbook "Mate 2000+ Consolidare, partea a II-a" (Paralela 45), photographed by the user:
 // chapter I, lesson 1 "Ecuatii de gradul I cu o necunoscuta" (pp. 5-16, ex. 1-44) and its tests (pp. 16-20: Testele 1-4 and the
 // (Printed answers, pp. 171-172, compared on 20 Dec: no difference; every `verify` stays independent of them.)
 // self-evaluation test). Levels by the stars: ex. 1-14 (* Intelegere) = 1, 15-26 (** Aplicare) = 2, 27-39 (*** Aprofundare) and

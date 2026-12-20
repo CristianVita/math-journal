@@ -1,4 +1,4 @@
-// Perianu și alții, Testul 10 (Matematică pentru Evaluarea Națională, Art Klett, pages 257–263; the answers are
+// Perianu și alții, Testul 10 (Matematică pentru Evaluarea Națională, Paralela 45, pages 257–263; the answers are
 // computed)
 import type { EnModel } from '../types'
 import { mid, plane, solid, mid3 } from '../figure'
@@ -54,7 +54,7 @@ const fig18 = solid({ ...p18, M: mid3(p18.V, p18.B), N: mid3(p18.V, p18.C) }, PY
 export const M42: EnModel = {
   id: 'en-42',
   title: 'Perianu, Testul 10',
-  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Art Klett), pag. 257–263',
+  source: 'Matematică pentru Evaluarea Națională (Perianu și alții, Paralela 45), pag. 257–263',
   items: [
     { text: 'În descompunerea în puteri de factori primi a lui $1000$, numărul $5$ apare de:', choices: ['$2$ ori', '$3$ ori', '$4$ ori', '$10$ ori'], ans: 1 },
     {
