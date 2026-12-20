@@ -2,8 +2,8 @@
 // user): lesson 2.1 the fundamental theorem of similarity (pp. 73–78, ex. 1–54), self-assessment test 2 (p. 79), lesson 2.2
 // the similarity criteria (pp. 81–85, ex. 1–45), the applied problems (p. 85, ex. 1–3) and the revision tests 1–6 (pp. 86–88).
 // Forms joined to the kinds of the workbook "cu puișorul" (`joins`). Levels by the stars on the exercise numbers: * → 1,
-// ** → 2, *** and **** → 3; the tests and the applied problems (no stars) → 3. The book has no answers for these pages:
-// every answer was solved here and each `verify` recomputes it in coordinates.
+// ** → 2, *** and **** → 3; the tests and the applied problems (no stars) → 3. Compared with the printed answers
+// (pp. 185–193; test 2 of p. 79 has none): they agree. Each `verify` recomputes the answer in coordinates.
 // Proofs became questions with numbers where the answer is sure. Point names follow the book.
 // Left out (proofs with nothing to ask, or the same pattern as another form or as a form of grade7puisor30/31):
 // p. 73–78: ex. 20 a) and 26 (proofs), 30 (DE ∥ BC, perimeter: `parallelCut`), 32 (bisector and parallel, the answer
@@ -12,8 +12,7 @@
 // (`inscribedInRight`), 21–24, 25 (p. 83), 26, 28, 29, 30 (`isoscelesFoot`), 31–35, 37, 42, 43, 44, 45 (p. 85, the answer
 // does not depend on any number); test I.1 (proportional parts, Thales lesson), I.3 (nature of a quadrilateral),
 // T6.2 (bisector theorem, lesson 1.2).
-// Possible book mistakes (reported, not repaired): p. 76 ex. 32 (AB = 26, AC = 28, BC = 30 gives a perimeter of ABED that
-// is not a whole number); p. 86 test 2, ex. 3 asks EF ∥ CD (true, since EF ∥ AB ∥ CD).
+// Possible book mistake (reported, not repaired): answer p. 191, ex. 37 (p. 84) swaps BO and DO (BO = 32, DO = 12).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { gcd, int, pick, type Rng } from './tex'

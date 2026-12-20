@@ -1,7 +1,7 @@
 // Grade VII algebra after the workbook "Mate 2000+ Consolidare" (Art Klett), part II, photographed by the user:
 // chapter II, lesson 2 "Dependența funcțională, reprezentarea prin tabele, diagrame și grafice" (pp. 53–55, ex. 1–20)
-// and lesson 3 "Elemente de statistică matematică" (pp. 56–61, ex. 1–13). There are no printed answers for this part:
-// every `verify` recomputes the answer by a different way than the solution (enumeration of the sets, brute force over
+// and lesson 3 "Elemente de statistică matematică" (pp. 56–61, ex. 1–13). Compared with the printed answers (pp. 177–180):
+// they agree, except ex. 19 p. 178, where the book gives 3^4 functional relations and ignores "onto" (36). Every `verify` recomputes the answer by a different way than the solution (enumeration of the sets, brute force over
 // all functions, exact fractions, sorted lists). Levels by the stars: lesson 2: ex. 1–6 = 1, 7–10 = 2, 11–20 = 3
 // (*** and ****); lesson 3 is all * (level 1); the grouped mean and the unknown frequency are put at level 2, being
 // harder than the rest of the lesson.

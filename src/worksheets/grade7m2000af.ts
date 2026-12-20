@@ -1,7 +1,7 @@
 // Grade VII after the workbook "Mate 2000+ Consolidare, partea a II-a" (Art Klett), photographed by the user: the final
 // revision "Recapitulare si evaluare finala" (pp. 154-169): Algebra A and B (ex. 1-30, pp. 154-164) and Geometry A and B (ex. 1-20,
-// pp. 164-169). Sets A and B have the same plan with other numbers, so one parametrised form covers both exercises. No printed answers:
-// every exercise was solved again independently and each `verify` recomputes the answer from numbers or coordinates. All level 3
+// pp. 164-169). Sets A and B have the same plan with other numbers, so one parametrised form covers both exercises. The printed answers (pp. 209-211)
+// were compared on 20 Dec. 2026; each `verify` recomputes the answer from numbers or coordinates. All level 3
 // (revision without stars), except the plainly simple ones (level 2: negative powers, altitude of the right triangle from two sides,
 // the rhombus, the triangle with whole sides, the right trapezoid with its distances). New file, so the numbering of saved worksheets
 // does not change.
@@ -21,8 +21,8 @@
 // Left out: B19 (a triangle from two sides and the angle of 60 degrees) and B20 (the angle of 45 degrees and tg B = 7), the periodic decimals
 //   0,08(3) and 0,0(6) of B18 are replaced by "directly proportional with p and r" (same ratio), and radical data of the book
 //   (12 sqrt 2, 20 sqrt 3) by whole numbers or simple radicals so that the answers stay clean.
-// Possible mistake in the book: A19, p. 166 (medians AD and BE perpendicular, AD = 18, BE = 24): then BG = 16, GD = 6 and BC = 2 sqrt(292),
-//   which does not give a whole BC; if the book prints BC = 24 or 30 the data are inconsistent. The photo is hard to read there.
+// Mistake in the book: A19, p. 166 (medians AD and BE perpendicular, AD = 18, BE = 24, BC = 24): then BG = 16, GD = 6 and BC = 4 sqrt(73),
+//   not 24; the printed answer d(A, BC) = 24 comes from the inconsistent BC.
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { addExact, exact, exactTex, exactValue, frac, gcd, int, pick, root, rootParts, surd, type Rng } from './tex'

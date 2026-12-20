@@ -6,8 +6,8 @@
 // Levels. Lesson 8 follows the stars of the book: ex. 1-14 = 1, ex. 15-36 = 2, ex. 37-48 = 3. Lesson 7 has a single
 // header "*" (p. 126) although ex. 13-35 are much harder, so here ex. 1-12 = 1, ex. 13-18 = 2, ex. 19-35 = 3 (our choice).
 // Tests without stars: the one-step "completati" items and grid items are at level 2, the longer ones at 3 (as in
-// grade7m2000q). Applied problems (p. 136) = 3. The book prints no answers for these pages: every exercise was solved
-// here and each `verify` rebuilds the figure in coordinates.
+// grade7m2000q). Applied problems (p. 136) = 3. Each `verify` rebuilds the figure in coordinates; compared with the printed
+// answers (pp. 199-205) where they exist (the self-evaluation tests have none).
 // Left out: lesson 7 ex. 23 (see below), 25 and 28 (proofs of general facts), 29 (only the side of an equilateral
 // triangle), self-test III.1 (half of a regular hexagon, already `halfHexagon` in grade7m2000o); p. 136 ex. 1, 2 and 4
 // (the dimensions can only be read from a composed drawing); the proofs of tests 1 ex. 4 a) and 4 ex. 3 c) are kept as
@@ -1079,20 +1079,20 @@ export function rightTrapezoidMidpoint(rng: Rng): Made {
 
 /** p. 134, ex. 32: the triangle formed by the non-parallel sides against the trapezoid */
 export function trapezoidExtended(rng: Rng): Made {
-  const [d, h, l] = triple(rng, ([x, y]) => x <= 24 && y <= 40), r = pick(rng, [3, 5])
-  const b = r === 3 ? d : 3 * d, a = b + 2 * d, S = ((a + b) * h) / 2
-  const pct = r === 3 ? 112.5 : 156.25
+  const [d, h, l] = triple(rng, ([x, y]) => x <= 24 && y <= 40), r = pick(rng, [2, 3])
+  const b = r * d, a = b + 2 * d, S = ((a + b) * h) / 2
+  const pct = r === 2 ? 75 : 64 // 100 · (1 − (b/a)²)
   const p = isoT(a, b, h)
   p.M = meet(p.A, p.D, p.B, p.C)
   const H = p.M[1]
   return {
-    text: `Trapezul $ABCD$ are bazele $AB = ${a}$ cm și $CD = ${b}$ cm, iar laturile neparalele $AD = BC = ${l}$ cm. Calculați aria trapezului. Dacă $AD \\cap BC = \\{M\\}$, aflați cât la sută din aria trapezului reprezintă aria triunghiului $ABM$.`,
+    text: `Trapezul $ABCD$ are bazele $AB = ${a}$ cm și $CD = ${b}$ cm, iar laturile neparalele $AD = BC = ${l}$ cm. Calculați aria trapezului. Dacă $AD \\cap BC = \\{M\\}$, aflați cât la sută din aria triunghiului $ABM$ reprezintă aria trapezului.`,
     solution: lines(
       `$h = \\sqrt{${l}^2 - ${d}^2} = ${h}$ cm, deci $${ar('ABCD')} = \\frac{(${a} + ${b}) \\cdot ${h}}{2} = ${S}${cm2}$.`,
       `$CD \\parallel AB$, deci $\\triangle MDC \\sim \\triangle MAB$: înălțimea $H$ din $M$ a triunghiului $MAB$ verifică $\\frac{H - ${h}}{H} = \\frac{${b}}{${a}}$, deci $H = ${num(a * h, a - b)}$ cm și $${ar('ABM')} = \\frac{${a} \\cdot H}{2} = ${num(a * a * h, 2 * (a - b))}${cm2}$.`,
-      `$\\frac{${ar('ABM')}}{${ar('ABCD')}} \\cdot 100 = ${fmt(pct)}$, deci $${fmt(pct)}\\%$.`,
+      `$\\frac{${ar('ABCD')}}{${ar('ABM')}} \\cdot 100 = ${fmt(pct)}$, deci $${fmt(pct)}\\%$.`,
     ),
-    verify: () => close(area(p.A, p.B, p.C, p.D), S) && close(dist(p.A, p.D), l) && close((area(p.A, p.B, p.M) / S) * 100, pct) && close(H, (a * h) / (a - b)),
+    verify: () => close(area(p.A, p.B, p.C, p.D), S) && close(dist(p.A, p.D), l) && close((area(p.A, p.B, p.C, p.D) / area(p.A, p.B, p.M)) * 100, pct) && close(H, (a * h) / (a - b)),
     fig: draw(p, Q + ' D-M-C'),
   }
 }

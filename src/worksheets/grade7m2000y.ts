@@ -2,8 +2,8 @@
 // user, 19-20 Dec. 2026): lesson 1.1 "Raportul a două segmente" (pp. 62-65, ex. 1-20), lesson 1.2 "Teorema lui Thales" (pp. 65-70,
 // ex. 1-45) and the self-evaluation test 1 (pp. 71-72). The forms join the kinds of the workbook "cu puișorul" (`joins`):
 // `vii-thales-book` (ratios, Thales, bisector theorem), `vii-trapezoid-midline` and `vii-midline-centroid`; they are appended to
-// the end of the host's lists, so the numbering of the saved worksheets does not change. The answers are not printed in the
-// part II book: every exercise was solved here independently and the numbers generalised; every `verify` rebuilds the figure in
+// the end of the host's lists, so the numbering of the saved worksheets does not change. Compared with the printed answers
+// (pp. 181-185; the test has none): 1.1 ex. 14 takes P on the line AB (two cases). Every `verify` rebuilds the figure in
 // coordinates (or recomputes the lengths) and compares.
 // Levels by the stars: Înțelegere * (1.1 ex. 1-10, 1.2 ex. 1-10) = 1, Aplicare ** (1.1 ex. 11-14, 1.2 ex. 11-32) = 2, Aprofundare *** and
 // Supermate **** (1.1 ex. 15-20, 1.2 ex. 33-45) = 3, the test (no stars) = 3 (but easy exercises of it are still level 3 by the rule).
@@ -13,10 +13,8 @@
 // 1.2 ex. 9 (trapezoid diagonals, = `trapezoidDiagonals` of grade7puisor29.ts), 12, 14, 16, 17, 19, 21, 23 b), 24-25, 26-30, 33-36, 38-42, 45
 // (proofs of parallelism or of an equality of products, no number), and of the test III.1 (= `trapezoidDiagonals`), I.1-I.6, II.1-II.4 and
 // III.3, III.4 are asked as numbers; test III.2 (MN ∥ AD in the quadrilateral) is a pure proof and was left out.
-// Possible mistakes in the book (not "repaired" there): 1.2 ex. 5 a) p. 67 (MT + MP = 24, MN = 14, RN = 10 gives MP = 56/3, not a whole
-// number: perhaps MT + TP was meant); test p. 71 I.1 (PB = 1 cm gives AB = 5/3 cm); 1.2 ex. 11 b) p. 68 (the point F with CF = 1,(6)·BF
-// does not occur in the questions); 1.2 ex. 22 p. 68 gives EG = 14,4 cm (not whole); 1.1 ex. 13 c) p. 64 (CD = 20% DE does not make the
-// segments proportional: the answer is "no"); test p. 71 III.1 does not say that AB ∥ CD (taken so).
+// Possible mistakes in the book (not "repaired" there): 1.2 ex. 11 b) p. 68 (the point F with CF = 1,(6)·BF does not occur in
+// the questions); test p. 71 III.1 does not say that AB ∥ CD (taken so).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { frac, gcd, int, pick, shuffle, type Rng } from './tex'
@@ -242,7 +240,7 @@ export function dividePointOne(rng: Rng): Made {
   const [S, P] = pick(rng, [['AB', 'M'], ['MN', 'P'], ['EF', 'K']])
   const [s0, s1] = [S[0], S[1]]
   return {
-    text: `Se consideră segmentul $${S}$ cu $${S} = ${AB}$ cm și $${P} \\in ${S}$, astfel încât $\\frac{${s0}${P}}{${s1}${P}} = \\frac{${p}}{${q}}$. Calculați $${s0}${P}$ și $${s1}${P}$.`,
+    text: `Se consideră segmentul $${S}$ cu $${S} = ${AB}$ cm și $${P} \\in [${S}]$, astfel încât $\\frac{${s0}${P}}{${s1}${P}} = \\frac{${p}}{${q}}$. Calculați $${s0}${P}$ și $${s1}${P}$.`,
     solution: lines(
       `Din $\\frac{${s0}${P}}{${s1}${P}} = \\frac{${p}}{${q}}$: $${s0}${P} = ${p}k$ și $${s1}${P} = ${q}k$.`,
       `$${s0}${P} + ${s1}${P} = ${S}$, deci $${p + q}k = ${AB}$ și $k = ${u}$.`,
@@ -272,19 +270,34 @@ export function divideProportional(rng: Rng): Made {
 
 // ─────────────── level 2 ───────────────
 
-/** p. 64, ex. 14: a point of AB with AP : PB given, two cases, one length AB */
+/** pairs of ratios whose four answers are whole for a small AB: [p1, q1, p2, q2, smallest AB] */
+const TWO_RATIOS: [number, number, number, number, number][] = []
+{
+  const r: [number, number][] = []
+  for (let p = 1; p <= 7; p++) for (let q = 1; q <= 7; q++) if (p !== q && gcd(p, q) === 1) r.push([p, q])
+  for (const [p1, q1] of r) for (const [p2, q2] of r) {
+    const L = lcm(lcm(p1 + q1, Math.abs(p1 - q1)), lcm(p2 + q2, Math.abs(p2 - q2)))
+    if ((p1 !== p2 || q1 !== q2) && L <= 180) TWO_RATIOS.push([p1, q1, p2, q2, L])
+  }
+}
+
+/** p. 64, ex. 14: a point of the line AB with AP : PB given: inside the segment and outside it (the book gives both) */
 export function dividePointTwo(rng: Rng): Made {
-  const [p1, q1] = coprime(rng, 1, 7)
-  let p2: number, q2: number
-  do { [p2, q2] = coprime(rng, 1, 7) } while (p2 + q2 === p1 + q1 || p2 * q1 === p1 * q2)
-  const s1 = p1 + q1, s2 = p2 + q2, AB = lcm(s1, s2) * int(rng, 1, 3)
+  const [p1, q1, p2, q2, L] = pick(rng, TWO_RATIOS)
+  const AB = L * int(rng, 1, 3)
   const [A, B, P] = pick(rng, [['A', 'B', 'P'], ['M', 'N', 'Q'], ['C', 'D', 'E']])
-  const part = (p: number, q: number, s: number) => lines(
-    `$${A}${P} = ${p}k$, $${P}${B} = ${q}k$, $${s}k = ${AB}$, deci $k = ${AB / s}$.`, `$${A}${P} = ${(p * AB) / s}$ cm și $${P}${B} = ${(q * AB) / s}$ cm.`)
+  const part = (p: number, q: number) => {
+    const s = p + q, d = Math.abs(q - p)
+    return lines(
+      `Cazul I, $${P}$ între $${A}$ și $${B}$: $${A}${P} = ${p}k$, $${P}${B} = ${q}k$, $${s}k = ${AB}$, deci $k = ${AB / s}$; $${A}${P} = ${(p * AB) / s}$ cm și $${P}${B} = ${(q * AB) / s}$ cm.`,
+      `Cazul II, $${P}$ în afara segmentului, ${p < q ? `cu $${A}$ între $${P}$ și $${B}$: $${P}${B} - ${A}${P} = ${A}${B}$` : `cu $${B}$ între $${A}$ și $${P}$: $${A}${P} - ${P}${B} = ${A}${B}$`}, deci $${d === 1 ? '' : d}k = ${AB}$${d === 1 ? '' : ` și $k = ${AB / d}$`}; $${A}${P} = ${(p * AB) / d}$ cm și $${P}${B} = ${(q * AB) / d}$ cm.`)
+  }
+  /** P on the line with A = 0, B = AB: inside and outside */
+  const check = (p: number, q: number) => [(p * AB) / (p + q), (p * AB) / (p - q)].every((x) => Number.isInteger(x) && near(Math.abs(x) * q, Math.abs(AB - x) * p))
   return {
-    text: `Fie segmentul $${A}${B}$ de lungime $${AB}$ cm și $${P} \\in ${A}${B}$. Calculați $${A}${P}$ și $${P}${B}$, dacă: ${lst([`$\\frac{${A}${P}}{${P}${B}} = \\frac{${p1}}{${q1}}$`, `$\\frac{${A}${P}}{${P}${B}} = \\frac{${p2}}{${q2}}$`])}.`,
-    solution: lines(`a) ${part(p1, q1, s1)}`, `b) ${part(p2, q2, s2)}`),
-    verify: () => (AB * p1) % s1 === 0 && (AB * p2) % s2 === 0 && near(((p1 * AB) / s1) * q1, ((q1 * AB) / s1) * p1) && near(((p2 * AB) / s2) * q2, ((q2 * AB) / s2) * p2),
+    text: `Fie segmentul $${A}${B}$ de lungime $${AB}$ cm și punctul $${P}$ pe dreapta $${A}${B}$. Calculați $${A}${P}$ și $${P}${B}$ (analizați ambele cazuri: $${P}$ pe segment și în afara lui), dacă: ${lst([`$\\frac{${A}${P}}{${P}${B}} = \\frac{${p1}}{${q1}}$`, `$\\frac{${A}${P}}{${P}${B}} = \\frac{${p2}}{${q2}}$`])}.`,
+    solution: lines(`a) ${part(p1, q1)}`, `b) ${part(p2, q2)}`),
+    verify: () => check(p1, q1) && check(p2, q2),
     noFig: true,
   }
 }
@@ -478,7 +491,7 @@ export function testSegmentFromPart(rng: Rng): Made {
     do { [p, q] = coprime(rng, 1, 9) } while (p > q)
     const u = int(rng, 1, 9), PB = (q - p) * u, AB = q * u
     return {
-      text: `Dacă $P \\in AB$ astfel încât $\\frac{AP}{AB} = \\frac{${p}}{${q}}$ și $PB = ${PB}$ cm, atunci lungimea segmentului $AB$ este egală cu...`,
+      text: `Dacă $P \\in [AB]$ astfel încât $\\frac{AP}{AB} = \\frac{${p}}{${q}}$ și $PB = ${PB}$ cm, atunci lungimea segmentului $AB$ este egală cu...`,
       solution: lines(`Fie $AB = ${q}k$; atunci $AP = ${p}k$ și $PB = AB - AP = ${q - p}k = ${PB}$, deci $k = ${u}$.`, `$AB = ${q} \\cdot ${u} = ${AB}$ cm.`),
       verify: () => near(PB, AB - (p * AB) / q) && near(PB * q, (q - p) * AB),
       noFig: true,
@@ -486,7 +499,7 @@ export function testSegmentFromPart(rng: Rng): Made {
   }
   const [p, q] = coprime(rng, 2, 9), u = int(rng, 1, 9), AB = (p + q) * u * 2, AP = (q * AB) / (p + q)
   return {
-    text: `Fie $P \\in AB$ astfel încât $\\frac{PB}{AP} = \\frac{${p}}{${q}}$. Dacă $AB = ${AB}$ cm, lungimea segmentului $AP$ este egală cu...`,
+    text: `Fie $P \\in [AB]$ astfel încât $\\frac{PB}{AP} = \\frac{${p}}{${q}}$. Dacă $AB = ${AB}$ cm, lungimea segmentului $AP$ este egală cu...`,
     solution: lines(`$PB = ${p}k$ și $AP = ${q}k$, deci $AB = ${p + q}k = ${AB}$ și $k = ${AB / (p + q)}$.`, `$AP = ${q} \\cdot ${AB / (p + q)} = ${AP}$ cm.`),
     verify: () => near(AP + (p * AB) / (p + q), AB) && near(((p * AB) / (p + q)) * q, AP * p),
     noFig: true,

@@ -2,12 +2,12 @@
 // `Geometrie\09 Relatii metrice 1 Teorema inaltimii (p. 89-91)` (ex. 1–19), `10 … Teorema catetei (p. 92-95)`
 // (ex. 1–31), `11 Recapitulare prin teste 1-4 (p. 95-96)` and `12 Test de autoevaluare (p. 97-98)`. All join the kind
 // `vii-height-leg` of "cu puișorul" through `joins`. Levels by the stars of the book: * = 1, ** = 2, *** and **** = 3,
-// the tests (no stars) = 3. No answers in the book for these pages: every form is solved and checked on its own.
+// the tests (no stars) = 3. Compared on 20 December with the printed answers (pp. 194–195; none for pp. 97–98).
 // Left out: p. 90 ex. 1 (true / false about the projections, no numbers); p. 94 ex. 30 (a quadrilateral with two right
 // angles whose areas ratio has one numerical set, 4√2/9, with no simple way to vary it); p. 97 I.1 and I.3, I.6, II.1,
 // III.3 (the same exercise as heightTwoWays, the engine forms or plain Pythagoras of "cu puișorul"); p. 97 I.2
 // (the same data as isoscelesTrapezoidArea of grade7puisor32) and II.3 (the leg of a right isosceles triangle).
-// Possible book problems (not repaired): none found; p. 91 ex. 16 reads oddly (the projection of OA on AD equal to the
+// Possible book problems (not repaired): p. 94 ex. 26 d) prints 42√15, the distance is 21√15; p. 91 ex. 16 reads oddly (the projection of OA on AD equal to the
 // height, 12 cm) but is consistent (side 15, area 180).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'

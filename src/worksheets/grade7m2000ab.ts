@@ -1,9 +1,10 @@
 // Grade VII geometry after the workbook "Mate 2000+ Consolidare", part II, photographed by the user on 19 December 2026:
 // chapter II "Relații metrice în triunghiul dreptunghic", lesson 3 (Pitagora, pp. 99–107, ex. 1–81), lesson 4 "Probleme
 // aplicate" (p. 107), the revision tests 1–3 (p. 108) and the self-assessment tests 1–2 (pp. 109–112). Forms joined to the
-// kind `vii-pythagoras-book` of "cu puișorul". No answers are printed or photographed: every answer is solved here and
+// kind `vii-pythagoras-book` of "cu puișorul". Every answer is solved here and
 // checked in `verify` from coordinates. Levels by the book's stars: ex. 1–22 → 1, ex. 23–54 → 2, ex. 55–81, applied
 // problems and tests → 3. Proofs became questions with numbers. Each form names its page and exercise.
+// Compared on 20 December with the printed answers (pp. 195–198: ex. 6–81, applied problems, tests 1–3).
 //
 // Left out: ex. 24 as a bare "proportional sides" check is merged in `rightCheckProportional`; ex. 38 (inscribed isosceles
 // trapezoid: same right-angle trick as ex. 70/78), 48 (right trapezoid with AB = 2·DC: a special case of ex. 47), 57 (the
@@ -825,19 +826,25 @@ export function arcsTriangle(rng: Rng): Made {
 export function isoscelesHeightsSegments(rng: Rng): Made {
   let x = 0, h = 0, l = 0
   do [x, h, l] = tripleAny(rng, 65); while (h <= x)
-  const BE = (2 * x * h) / l, AE = (h * h - x * x) / l
+  // as in the book (ex. 44), the angle A may be obtuse: E is then on the line AC, beyond A
+  const obtuse = rng() < 0.3
+  if (obtuse) [x, h] = [h, x]
+  const BE = (2 * x * h) / l, AE = Math.abs(h * h - x * x) / l, CE = obtuse ? l + AE : l - AE
   return {
-    text: `În triunghiul isoscel $ABC$, $AB = AC = ${l}$ cm și $BC = ${2 * x}$ cm, se duc înălțimile $AD \\perp BC$, $D \\in BC$, și $BE \\perp AC$, $E \\in AC$. Calculați lungimile segmentelor $AD$, $BE$, $AE$ și $CE$.`,
+    text: `În triunghiul isoscel $ABC$, $AB = AC = ${l}$ cm și $BC = ${2 * x}$ cm, se duc înălțimile $AD \\perp BC$, $D \\in BC$, și $BE \\perp AC$, ${obtuse ? '$E$ aparținând dreptei $AC$' : '$E \\in AC$'}. Calculați lungimile segmentelor $AD$, $BE$, $AE$ și $CE$.`,
     solution: lines(
       `$D$ este mijlocul lui $BC$: $AD^2 = AB^2 - BD^2 = ${l * l} - ${x * x} = ${h * h}$, $AD = ${h}$ cm.`,
       `Aria se scrie în două moduri: $BC \\cdot AD = AC \\cdot BE$, deci $BE = \\frac{${2 * x} \\cdot ${h}}{${l}} = ${num(2 * x * h, l)}$ cm.`,
-      `În $\\triangle ABE$: $AE^2 = AB^2 - BE^2 = ${l * l} - ${num((2 * x * h) ** 2, l * l)}$, deci $AE = ${num(h * h - x * x, l)}$ cm și $CE = AC - AE = ${num(l * l - (h * h - x * x), l)}$ cm.`,
+      `În $\\triangle ABE$: $AE^2 = AB^2 - BE^2 = ${l * l} - ${num((2 * x * h) ** 2, l * l)}$, deci $AE = ${num(Math.abs(h * h - x * x), l)}$ cm.`,
+      obtuse
+        ? `Cum $BC^2 > AB^2 + AC^2$, unghiul $A$ este obtuz, deci $E$ se află pe prelungirea laturii $AC$ dincolo de $A$: $CE = AC + AE = ${num(l * l + x * x - h * h, l)}$ cm.`
+        : `$CE = AC - AE = ${num(l * l - (h * h - x * x), l)}$ cm.`,
     ),
     verify: () => {
       const A: Pt = [x, h], B: Pt = [0, 0], C: Pt = [2 * x, 0], E = foot(B, A, C)
-      return near(dist(B, E), BE) && near(dist(A, E), AE) && near(dist(C, E), l - AE) && near(dist(A, B), l)
+      return near(dist(B, E), BE) && near(dist(A, E), AE) && near(dist(C, E), CE) && near(dist(A, B), l)
     },
-    fig: draw({ A: [x, h], B: [0, 0], C: [2 * x, 0], D: [x, 0], E: foot([0, 0], [x, h], [2 * x, 0]) }, { s: 'A-B-C-A A-D B-E', ra: ['ADB', 'BEA'] }),
+    fig: draw({ A: [x, h], B: [0, 0], C: [2 * x, 0], D: [x, 0], E: foot([0, 0], [x, h], [2 * x, 0]) }, { s: obtuse ? 'A-B-C-A A-D B-E A-E' : 'A-B-C-A A-D B-E', ra: ['ADB', 'BEA'] }),
   }
 }
 
@@ -1104,17 +1111,17 @@ export function altitudeLegAndSegment(rng: Rng): Made {
 export function equilateralInRightIsosceles(rng: Rng): Made {
   const t = int(rng, 1, 16), a = 6 * t, side = 2 * t * Math.sqrt(6)
   const h: Pt = [a / 2, a / 2], u: Pt = [Math.SQRT1_2, -Math.SQRT1_2]
-  const E: Pt = [h[0] - (side / 2) * u[0], h[1] - (side / 2) * u[1]], F: Pt = [h[0] + (side / 2) * u[0], h[1] + (side / 2) * u[1]]
+  const E: Pt = [h[0] + (side / 2) * u[0], h[1] + (side / 2) * u[1]], F: Pt = [h[0] - (side / 2) * u[0], h[1] - (side / 2) * u[1]]
   const ask = rng() < 0.5
   return {
-    text: `Triunghiul $ABC$ este dreptunghic isoscel, cu $\\angle A = 90^\\circ$ și $AB = AC = ${a}$ cm. Punctele $E$ și $F$ aparțin ipotenuzei $BC$ ($E$ între $C$ și $F$), astfel încât triunghiul $AEF$ este echilateral. Calculați ${ask ? 'latura și aria triunghiului $AEF$' : 'distanțele de la $E$ la catetele $AB$ și $AC$'}.`,
+    text: `Triunghiul $ABC$ este dreptunghic isoscel, cu $\\angle A = 90^\\circ$ și $AB = AC = ${a}$ cm. Punctele $E$ și $F$ aparțin ipotenuzei $BC$ ($E$ între $B$ și $F$), astfel încât triunghiul $AEF$ este echilateral. Calculați ${ask ? 'latura și aria triunghiului $AEF$' : 'distanțele de la $E$ la catetele $AB$ și $AC$'}.`,
     solution: lines(
       `Înălțimea din $A$ pe $BC$ este $AD = \\frac{BC}{2} = ${surd(3 * t, 1, 2)}$ cm și este și înălțimea triunghiului $AEF$.`,
       `$AD = \\frac{l\\sqrt{3}}{2}$, deci latura triunghiului este $l = ${surd(2 * t, 1, 6)}$ cm, iar aria $\\frac{l^2\\sqrt{3}}{4} = ${surd(6 * t * t, 1, 3)}$ cm$^2$.`,
       ...(ask ? [] : [`$DE = \\frac{l}{2} = ${surd(t, 1, 6)}$ cm. Proiectând $E$ pe catete (triunghiurile obținute sunt dreptunghice isoscele): $d(E, AB) = ${3 * t} - ${surd(t, 1, 3)}$ cm și $d(E, AC) = ${3 * t} + ${surd(t, 1, 3)}$ cm.`]),
     ),
     verify: () => near(dist([0, 0], E), side) && near(dist([0, 0], F), side) && near(dist(E, F), side)
-      && near(E[1], 3 * t + t * Math.sqrt(3)) !== near(E[0], 3 * t + t * Math.sqrt(3)) && near(Math.min(E[0], E[1]), 3 * t - t * Math.sqrt(3)) && near(polyArea([[0, 0], E, F]), 6 * t * t * Math.sqrt(3)),
+      && near(E[1], 3 * t - t * Math.sqrt(3)) && near(E[0], 3 * t + t * Math.sqrt(3)) && near(polyArea([[0, 0], E, F]), 6 * t * t * Math.sqrt(3)),
     fig: draw({ A: [0, 0], B: [a, 0], C: [0, a], E, F }, { s: 'A-B-C-A A-E A-F', ra: ['BAC'] }),
   }
 }
@@ -1203,7 +1210,7 @@ export function parallelogramPerpDiagonal(rng: Rng): Made {
   }
 }
 
-/** p. 106, ex. 72 and p. 108, test 2 ex. 3: the isosceles trapezoid, its diagonals and the point where they meet */
+/** p. 106, ex. 72 and p. 108, test 2 ex. 3 a) and c) (its b) is about the legs' meeting point: `generalTrapezoid`): the isosceles trapezoid, its diagonals and the point where they meet */
 export function isoscelesTrapezoidDiagonals(rng: Rng): Made {
   const [y, h, l] = tripleAny(rng, 30), b = int(rng, 3, 30), B = b + 2 * y
   const pts = isoTrap(B, b, h)

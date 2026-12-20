@@ -2,8 +2,8 @@
 // chapter I, lesson 4 "Probleme care se rezolvă cu ajutorul ecuațiilor sau al sistemelor" (pp. 31–36, ex. 1–60), the
 // section 5 "Probleme de matematică aplicată în viața cotidiană" (p. 36, ex. 1–5) and the tests of chapter I (Testele 1–4,
 // pp. 36–38, and the self-evaluation test pp. 39–40). No new kind: the forms join `vii-eq-problems` (word problems),
-// `vii-linear-system` and `vii-linear-eq` (grade7puisor13.ts / 12.ts / 11.ts) through `joins`. There are no printed answers
-// for this part (not photographed): every `verify` searches the answer again from the data of the statement (all the
+// `vii-linear-system` and `vii-linear-eq` (grade7puisor13.ts / 12.ts / 11.ts) through `joins`. Printed answers (pp. 173-174)
+// compared on 20 Dec (ex. 1-60, section 5, Testele 1-4: no difference in our method): every `verify` searches the answer again from the data of the statement (all the
 // candidates are tried, exactly one must fit) or substitutes into the original equations.
 // Levels by the stars: ex. 1–18 (*) = 1, ex. 19–37 (**) = 2, ex. 38–57 (***) and 58–60 (****) = 3; the unstarred section 5 and
 // the tests = 3, except the plain items (section 5 ex. 1–3, test I.3, II.3 and the easy equations) which are at level 2.
@@ -25,7 +25,7 @@
 // of ex. 31's "din întreaga sumă" (a fraction of the whole sum on day two: `tripChain` uses only fractions of the rest).
 // Book mistakes: test 4, ex. 5 (p. 38): "276 lei" with "5 lei more than a third of the first two together" gives the third child
 // 72,75 lei (4z - 15 = 276): the statement does not have a whole answer, the form `threeNumbersPivot` is written with numbers
-// that fit. The text of ex. 20 on p. 33 is read as "fetele cu 25% mai multe". Ex. 60 and section 5 ex. 5: "va umple singur
+// that fit. The printed answer (72, 96, 108) fits "52 lei" instead of "5 lei": a misprint in the statement. The text of ex. 20 on p. 33 is read as "fetele cu 25% mai multe". Ex. 60 and section 5 ex. 5: "va umple singur
 // bazinul în b ore" is ambiguous; read as "the second one needs b more hours alone to finish" (it fits the data: 12/20 + 24/60 = 1)
 // and written like that in the forms.
 import type { Made } from './generators'

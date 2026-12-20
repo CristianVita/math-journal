@@ -3,7 +3,7 @@
 // "Sisteme de două ecuații de gradul I cu două necunoscute" (pp. 22–31, ex. 1–42 and "Tipuri deosebite de sisteme"
 // ex. 43–45). Levels by the stars: * Înțelegere = 1 (ex. 1–6), ** Aplicare = 2 (ex. 7–26), *** and **** = 3 (ex. 27–42),
 // the unstarred ex. 43–45 = 3. No new kind: every form joins `vii-linear-system` (grade7puisor12.ts) through `joins`.
-// There are no printed answers for this part: each `verify` rebuilds the system from the chosen solution, evaluates the
+// Printed answers (pp. 172-173) compared on 20 Dec (ex. 9-12 of lesson 2, ex. 35-45 of lesson 3: no difference); each `verify` rebuilds the system from the chosen solution, evaluates the
 // printed expressions at that solution (closures that do not use the expanded coefficients), checks that the expanded
 // form is the same affine function, and solves the expanded form again with Cramer's rule.
 // Forms (page, exercise):

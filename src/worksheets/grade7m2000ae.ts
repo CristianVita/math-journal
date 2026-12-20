@@ -2,7 +2,7 @@
 // recapitulative" (pp. 141-146: Subiectul I six answers, Subiectul II equation / problem / system / right triangle /
 // trapezoid) and the three "Modele de teste pentru Evaluarea Nationala" (pp. 147-153: I six multiple choices, II six
 // multiple choices with figures, III six full solutions). Mixed algebra and geometry; every exercise joins the kind of
-// "cu puisorul" of its domain through `joins`. There are no printed answers: every exercise was solved again by hand and
+// "cu puisorul" of its domain through `joins`. The printed answers (pp. 205-208) were compared on 20 Dec. 2026; every exercise was also solved by hand and
 // every `verify` recomputes the answer from coordinates (geometry) or by brute force / floating point on the printed
 // expression (algebra), never from the formula of the solution. Each form names its page and test.
 // Levels: the tests have no stars, so everything is level 3 (the table `sortare-niveluri (geometrie si teste).md` puts
@@ -323,15 +323,14 @@ export function isoscelesProjection(rng: Rng): Made {
 export function isoscelesDE(rng: Rng): Made {
   const [w, t, m] = pick(rng, ISO_PROJ), { CA, AM, A, B, C, M, N } = isoGeometry(w, t, m)
   const sinA = (2 * m * AM) / (CA * CA)
-  const num = 2 * m * m * t * 100, den = Math.round(CA * CA * 100 * w)
   return {
     text: `În figură este reprezentat un triunghi isoscel $ABC$, cu $AB = AC$, $AD \\perp BC$, $D \\in BC$ și $DE \\perp AC$, $E \\in AC$. Dacă $BC = ${2 * m}$ cm și $DE = ${t}$ cm, aflați: ${ask(['lungimea laturii $AC$;', 'sinusul unghiului $BAC$.'])}`,
     solution: lines(
       `$D$ este mijlocul lui $[BC]$ ($AD$ este și mediană), deci $CD = ${m}$ cm. În triunghiul $CDE$: $CE = \\sqrt{${m}^2 - ${t}^2} = ${w}$ cm.`,
       `a) Teorema catetei în triunghiul $ADC$ (dreptunghic în $D$): $CD^2 = CE \\cdot CA$, deci $AC = \\frac{${m}^2}{${w}} = ${n(CA)}$ cm.`,
-      `b) $AD = \\sqrt{AC^2 - CD^2} = ${n(AM)}$ cm. Aria $= \\frac{BC \\cdot AD}{2} = ${n(m * AM)}$ $\\text{cm}^2$, iar și $= \\frac{AB \\cdot AC \\cdot \\sin A}{2}$, deci $\\sin ${'A'} = \\frac{2 \\cdot ${n(m * AM)}}{${n(CA)}^2} = ${n(Math.round(sinA * 1e4) / 1e4)}$.`,
+      `b) $AD = \\sqrt{AC^2 - CD^2} = ${n(AM)}$ cm. Aria $= \\frac{BC \\cdot AD}{2} = ${n(m * AM)}$ $\\text{cm}^2$, iar și $= \\frac{AB \\cdot AC \\cdot \\sin A}{2}$, deci $\\sin ${'A'} = \\frac{2 \\cdot ${n(m * AM)}}{${n(CA)}^2} = ${frac(2 * t * w, m * m)}$.`,
     ),
-    verify: () => near(dist(M, N), t) && near(dist(A, C), CA) && near(Math.sin(rad(angleAt(A, B, C))), sinA) && num > 0 && den > 0,
+    verify: () => near(dist(M, N), t) && near(dist(A, C), CA) && near(Math.sin(rad(angleAt(A, B, C))), sinA) && near((2 * t * w) / (m * m), sinA),
     fig: draw({ A, B, C, D: M, E: N }, { s: 'A-B-C-A A-D D-E', ra: ['ADB', 'DEC'] }),
   }
 }
@@ -1115,16 +1114,15 @@ export function partsThenLast(rng: Rng): Made {
       ? `Un ${kind === 0 ? 'biciclist' : 'excursionist'} a parcurs un drum în trei zile astfel: în prima zi ${part1} din lungimea drumului, a doua zi $${pc}\\%$ din drumul rămas de parcurs, iar în a treia zi ultimii ${last} km. Calculați lungimea întregului drum parcurs.`
       : `Un elev, după ce a cheltuit în prima zi ${part1} din suma pe care o avea și a doua zi $${pc}\\%$ din rest, i-au mai rămas pentru a treia zi ultimii ${lei(last)}. Ce sumă a cheltuit elevul în excursie?`
     const unit = route ? 'km' : 'lei'
-    const answer = route ? X : X - last
     return {
       text,
       solution: lines(
         `Fie $x$ ${route ? 'lungimea drumului' : 'suma avută'}. Prima zi: $${kind === 0 ? `\\frac{${fp}}{${fq}}` : `${fp}\\%`}x = ${first}$ ${unit} (după aflarea lui $x$); rămâne $${kind === 0 ? `\\left(1 - \\frac{${fp}}{${fq}}\\right)` : `${100 - fp}\\%`}x$.`,
         `A doua zi: $${pc}\\%$ din rest, deci rămâne $${100 - pc}\\%$ din rest: $\\frac{${100 - pc}}{100} \\cdot ${kind === 0 ? `\\frac{${fq - fp}}{${fq}}` : `\\frac{${100 - fp}}{100}`}x = ${last}$.`,
         `$x = ${last} : \\left(${frac((100 - pc) * (fq - fp), 100 * fq)}\\right) = ${X}$.`,
-        route ? `Drumul are ${X} km.` : `Suma inițială a fost ${lei(X)}, deci elevul a cheltuit $${X} - ${last} = ${X - last}$ lei.`,
+        route ? `Drumul are ${X} km.` : `Banii rămași se cheltuiesc în a treia zi, deci elevul a cheltuit în excursie toată suma: ${lei(X)}.`,
       ),
-      verify: () => { const r1 = X - X * (fp / fq), r2 = r1 - (pc / 100) * r1; return near(r2, last) && near(answer, route ? X : X - last) && near(second + first + last, X) },
+      verify: () => { const r1 = X - X * (fp / fq), r2 = r1 - (pc / 100) * r1; return near(r2, last) && near(second + first + last, X) },
       noFig: true,
     }
   }

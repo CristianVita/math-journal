@@ -19,7 +19,7 @@
 // question and T2.2, T5.2, T7.2 (as `triangleNature`); T2.5, T6.3, I III.? with a side parallel to an axis (as `triangleArea`);
 // the multiple-choice and fill-in parts of the self-evaluation test (the same patterns, asked above in the form of an exercise).
 // Book mistakes: none found on these pages (ex. 22 a: G(−4/9; |−4/9|) is on the SECOND bisector, a trap, not a mistake).
-// There are no printed answers for this part: every `verify` recomputes the result from the coordinates, not from the text.
+// Answers on pp. 174-177 (compared 20 Dec.); every `verify` recomputes the result from the coordinates, not from the text.
 // Figures: none; the points are given by coordinates and where the book asks to draw them, the drawing is the student's task.
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'

@@ -1,7 +1,8 @@
 // Grade VII algebra after the workbook "Mate 2000+ Consolidare, partea a II-a" (Art Klett), photographed by the user:
 // chapter I, lesson 1 "Ecuatii de gradul I cu o necunoscuta" (pp. 5-16, ex. 1-44) and its tests (pp. 16-20: Testele 1-4 and the
+// (Printed answers, pp. 171-172, compared on 20 Dec: no difference; every `verify` stays independent of them.)
 // self-evaluation test). Levels by the stars: ex. 1-14 (* Intelegere) = 1, 15-26 (** Aplicare) = 2, 27-39 (*** Aprofundare) and
-// 40-44 (**** Supermate) = 3; tests without stars = 3. There are no printed answers for this part: every `verify` solves the
+// 40-44 (**** Supermate) = 3; tests without stars = 3. Answers on pp. 171-172 (compared 20 Dec.); every `verify` solves the
 // equation again on its own (the printed text is read back by `texVal`, or the unknown is brute-forced on a grid) and compares.
 // No new kind: the equations join `vii-linear-eq` (grade7puisor11.ts), the ones with moduli join `vii-abs-order` (grade7puisor2.ts).
 // Level 1: ex. 1 (values of x), 2 (sets of solutions), 3 (elementary, decimals, periodic decimals), 4 and 7 and 9 (equivalent
@@ -19,7 +20,7 @@
 //   (the same pattern), ex. 5 and 6 with several unknown letters, ex. 12 e) and 15-16 beyond the nested-bracket pattern (all
 //   the same pattern), the multiple-choice items of Test 4 and of the self-evaluation test (the same equations as the others),
 //   the "Aratati ca a este solutie" items of the tests (the same as `checkSolution` of the host kind).
-// Book mistakes: none found (the printed pages have no answers; ex. 14 d) and 17 f) have a hard-to-read photo, their patterns were taken from the neighbours).
+// Book mistakes: none found (ex. 14 d) and 17 f) have a hard-to-read photo, their patterns were taken from the neighbours).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { gcd, int, pick, shuffle, type Rng } from './tex'

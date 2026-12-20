@@ -3,14 +3,15 @@
 // revision tests 1–4 (pp. 118–119) and lesson 6 "Aria triunghiului, rezolvarea triunghiului dreptunghic" (pp. 120–124,
 // ex. 1–47). Forms joined to the kinds of the workbook "cu puișorul" `vii-trig-book` and `vii-right-triangle-solve`.
 // Levels by the book's stars: * → 1, ** → 2, *** and **** and the tests (no stars) → 3.
-// Proofs became questions with numbers; every form names its page and exercise. The answers are not printed in the book
-// (pp. 171–, not photographed): each was solved independently and `verify` rebuilds the figure in coordinates.
+// Proofs became questions with numbers; every form names its page and exercise. `verify` rebuilds the figure in coordinates; compared
+// with the printed answers (pp. 198–202).
 // Left out: the tables of p. 114 (ex. 1; as `twoSidesRatios` of lesson 8.4), ex. 10 and 6 c–e (identities), 24–27 as
 // separate forms (in `specialHeight`), 37 (as `rightTrapezoid`), 47 (trapezoid with the sides extended), 49–52 (15°/75°
 // proofs: `fifteenDegrees` asks the numbers of p. 124 ex. 47 instead), 54 (bisector with the height), 55 c (proof), 56;
 // p. 119 test 2.2 (a different right trapezoid with AC ⟂ BC); lesson 6 ex. 7, 8, 14, 15, 17, 18, 22, 26, 30, 36–42 (proofs
 // or medians and centroid already covered by the other lessons), 43, 44 (as `anglesTwoHeights`), 45.
-// Possible mistakes in the book: none found for sure (there were no printed answers to compare with).
+// Mistakes in the printed answers: p. 117 ex. 43 b) (AC = BD = 12√7, correct 18√3); p. 119 test 4 ex. 2 (CE = 36, correct
+// 72√5/5; HD = 18(√5+1) and tg BHD = (√5−1)/2, correct 72 and 1/2).
 import type { Made } from './generators'
 import type { GradeKind } from './grade7puisor1'
 import { addExact, exact, exactTex, frac, int, pick, rootParts, surd, type Exact, type Rng } from './tex'
