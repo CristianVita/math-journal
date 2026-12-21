@@ -2,7 +2,7 @@
 
 *[English](README.md) · Română*
 
-AI written with Claude-Code
+Scris cu AI, folosind Claude-Code
 
 Jurnal pentru meditații de matematică: elevi, ședințe, notițe cu formule LaTeX, construcții geometrice, unelte de trigonometrie și o paletă completă de simboluri matematice.
 
