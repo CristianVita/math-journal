@@ -119,6 +119,14 @@ import { KINDS as K8C } from './grade8puisor3'
 import { KINDS as K8E } from './geometry8e'
 import { KINDS as K8F } from './geometry8f'
 import { KINDS as K8G } from './geometry8g'
+import { KINDS as KCM1 } from './grade8cm1'
+import { KINDS as KCM2 } from './grade8cm2'
+import { KINDS as KCM3 } from './grade8cm3'
+import { KINDS as KCM4 } from './grade8cm4'
+import { KINDS as KCM5 } from './grade8cm5'
+import { KINDS as KCM6 } from './grade8cm6'
+import { KINDS as KCM7 } from './grade8cm7'
+import { KINDS as KCM8 } from './grade8cm8'
 import { KINDS as KFIG, CONTEST as CFIG } from './grade5drawn'
 import { KINDS as K6B1 } from './grade6book1'
 import { KINDS as K6B2 } from './grade6book2'
@@ -1223,7 +1231,8 @@ GENERATORS.push(
 export const FORM8 = new Map<Form, { gen: string; level: Level; form: number }>()
 // geometry8e.ts (27 November 2026): what the tests of chapter 5 of the same workbook ask, joined to the geometry kinds;
 // geometry8f.ts (28 November 2026): the same for chapter 6; geometry8g.ts (28 November 2026): lessons 5.1, 5.5–5.8
-for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G]) {
+// grade8cm1.ts (22 December 2026): Clubul matematicienilor VIII, part I, joined after all the forms above
+for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM2, ...KCM3, ...KCM4, ...KCM5, ...KCM6, ...KCM7, ...KCM8]) {
   const i = k.joins ? GENERATORS.findIndex((g) => g.id === k.joins) : -1
   const g = i < 0 ? null : GENERATORS[i]
   for (const l of [1, 2, 3] as const) k.forms[l].forEach((f, n) => FORM8.set(f, { gen: g?.id ?? k.id, level: l, form: (g?.forms(l) ?? 0) + n }))
