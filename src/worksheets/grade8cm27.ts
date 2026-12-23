@@ -6,6 +6,7 @@
 // (the definition of E is replaced by the statement of ex. 3).
 import { frac, gcd, int, nonZero, pick, root, shuffle, surd, de, type Rng } from './tex'
 import type { Made } from './generators'
+import { fcCompleteSquareOdd } from './grade8cm6'
 import { R, X, fr, lin, lines, near, same, setOf, sgn, show, q, range, type Kind8 } from './alg8'
 
 const items = (...l: string[]) => l.map((t, i) => `${'abcd'[i]}) ${t}`)
@@ -1024,4 +1025,6 @@ export const KINDS: Kind8[] = [
   kind('perp-planes', 'Geometrie', 'viii-cm-perp-planes', [], [cmvSquarePerpendicular], [cmvTrirectangular]),
   kind('diedral', 'Geometrie', 'viii-cm-diedral', [], [], [cmvCentrePerpendicular, cmvCubeDihedral]),
   kind('three-perp', 'Geometrie', 'viii-cm-three-perp', [], [cmvPrismThree], []),
+  // added after the lesson II.4 was compared with the book; last, so that the forms on saved sheets keep their numbers
+  kind('factoring-odd', 'Algebră', 'viii-factoring', [fcCompleteSquareOdd], [], []),
 ]

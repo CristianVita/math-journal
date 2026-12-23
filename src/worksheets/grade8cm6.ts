@@ -974,6 +974,24 @@ export function fcCompleteSquare(rng: Rng): Made {
   return build('Scrieți expresiile ca diferențe de pătrate și apoi descompuneți în factori:', [unit(), unit(), lead()].filter((it, i, l) => l.findIndex((o) => o.t === it.t) === i))
 }
 
+/** p. 67, ex. 40–44, an odd coefficient of x: the square is completed with halves */
+export function fcCompleteSquareOdd(rng: Rng): Made {
+  const one = (): Item => {
+    for (;;) {
+      const r = nonZero(rng, -12, 12), v = nonZero(rng, -12, 12)
+      if ((r + v) % 2 === 0) continue
+      const [a, b] = [Math.min(r, v), Math.max(r, v)], p = a + b, d = b - a
+      const half = `x ${p < 0 ? '-' : '+'} ${fr(Math.abs(p), 2)}`
+      return {
+        t: X([1, p, a * b]),
+        s: `\\left(${half}\\right)^2 - \\left(${fr(d, 2)}\\right)^2 = \\left(${half} - ${fr(d, 2)}\\right)\\left(${half} + ${fr(d, 2)}\\right) = (x${sgn(a)})(x${sgn(b)})`,
+        ok: eq3((x) => x * x + p * x + a * b, (x) => (x + p / 2) ** 2 - (d / 2) ** 2) && eq3((x) => x * x + p * x + a * b, (x) => (x + a) * (x + b)),
+      }
+    }
+  }
+  return build('Scrieți expresiile ca diferențe de pătrate și apoi descompuneți în factori:', [one(), one(), one()].filter((it, i, l) => l.findIndex((o) => o.t === it.t) === i))
+}
+
 /** p. 67, ex. 45 */
 export function fcLiteral(rng: Rng): Made {
   const k = int(rng, 2, 15), m = int(rng, 2, 15), p = pick(rng, [2, 3, 5, 7, 11]), n = int(rng, 2, 12)
