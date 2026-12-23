@@ -74,7 +74,7 @@ export default function TriangleSolver({ onOpenInBoard }: { onOpenInBoard?: (s: 
                 <div className="muted small">h — înălțimi, l — bisectoare, m — mediane (din vârful opus laturii).</div>
                 <div className="muted">Triunghi {x.type}, {x.sidesType}.</div>
               </div>
-              {onOpenInBoard && <button className="btn small" onClick={() => onOpenInBoard(triangleScene(t))}>Deschide pe tablă</button>}
+              {onOpenInBoard && <button className="btn small" onClick={() => onOpenInBoard(triangleScene(t))}>Deschide în Caiet</button>}
             </div>
           )
         })}

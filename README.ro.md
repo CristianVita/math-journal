@@ -28,19 +28,19 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Poze la temă: din fișier sau lipite cu Ctrl+V, păstrate în backup; „Text din poză” ajută ca textul să fie scris de chatul gratuit claude.ai și pus în căsuța de temă
 - Fișele folosite la o ședință se păstrează la elev (automat, la export în PDF sau Word); „Deschide” o pune înapoi pe pagina Fișe
 - Un elev poate avea mai multe obiective
-- Rezumat pentru părinte: un text gata scris despre ședințele unei luni (subiecte, cum a mers, teme), de copiat într-un mesaj
+- Mesaj pentru părinte: gata de trimis după ultima ședință (ziua, subiectele, cum a mers, tema) sau pentru o lună, cu expresiile pe care le bifezi; îl copiezi și îl lipești
 - Programări: „Programează” alege data și ora; următoarele apar deasupra elevilor și se numără abia după ce au avut loc
 - Notițe în Markdown cu formule: `$...$` în rând, `$$...$$` separat (randate cu KaTeX), cu previzualizare live
 - Statistici per elev: număr de ședințe, ore, procent teme făcute, evaluare medie; filtrare după subiect
 - Salvare automată locală (IndexedDB); backup / restaurare în fișier JSON
 - **Backup automat** în aplicația de desktop: alegi o dată un folder (de exemplu unul sincronizat cu Google Drive sau OneDrive), iar aplicația pune singură acolo o copie zilnic, săptămânal sau lunar și păstrează ultimele copii; în browser, un memento când ultimul backup e prea vechi
 
-**Tablă (geometrie)**
+**Plan cu axe** („+ Plan cu axe” în Caiet: o pagină cu axe, pe care o muți și o mărești)
 - Punct, segment (cu lungime), dreaptă, semidreaptă, cerc, poligon, poligon regulat cu n laturi
 - **Rândul Figuri**, ca în Caiet: triunghiuri, pătrat, dreptunghi, paralelogram, romb, trapeze (isoscel, oarecare, dreptunghic), zmeu, cerc, desenate prin tragere, cu litere la vârfuri (centrul cercului e O, sau O′ când O e luat). Tras de un vârf, figura rămâne de tipul ei: trapezul își păstrează bazele paralele, iar cel isoscel rămâne isoscel, paralelogramul rămâne paralelogram, pătratul pătrat
 - **Unghiul dintre două linii**, cu măsura afișată (grade sau radiani) și marcaj automat de unghi drept; măsurile de la același vârf nu se suprapun; la muchii necoplanare ale unui corp, unghiul e desenat într-un capăt, cu paralela punctată la cealaltă, și are cel mult 90°
 - **Construiește un unghi** din trei puncte (al doilea este vârful), cu măsura exactă și lungimile exacte ale laturilor scrise într-un dialog
-- **Arce și sectoare de cerc**, cu gradele afișate din 1° în 1°; cu bifa **Arată măsura** gradele rămân scrise pe tablă
+- **Arce și sectoare de cerc**, cu gradele afișate din 1° în 1°; cu bifa **Arată măsura** gradele rămân scrise pe plan
 - Dialogurile păstrează ce ai scris când o valoare e greșită și spun ce trebuie corectat
 - Desenezi un punct, o dreaptă sau un cerc după coordonate sau ecuație: alegi ce desenezi, apoi scrii sub un exemplu (A(2, -3), y = 2x + 1, (x - 1)^2 + (y + 2)^2 = 9)
 - Mijloc, intersecție (și între laturi de poligon sau muchii de corp), **perpendiculara dintr-un punct până la picior** (cu distanța și cu prelungire punctată, dacă piciorul iese din segment), **mediatoare**, paralele și perpendiculare de lungime aleasă, **bisectoare** până la latura opusă sau de lungime aleasă
@@ -48,15 +48,15 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Punctele noi **se lipesc de linii, cercuri și intersecții**, cu previzualizare înainte de click; punctele lipite rămân pe linie și se plimbă de-a lungul ei
 - **Selectezi o figură întreagă** și o muți, o scalezi sau o rotești (în jurul centrului sau al oricărui vârf), cu mânere sau cu valori exacte
 - Construcțiile sunt dependente: muți un punct și tot ce e construit pe el se actualizează
-- Text și formule LaTeX pe tablă, desen liber (mouse / stylus), graficul oricărei funcții f(x)
-- Grilă, axe, aliniere la grilă, zoom (rotița), mutarea tablei (unealta mână, click dreapta sau Space + trage), anulare/refacere, export PNG/SVG
-- Figurile pot fi salvate direct într-o ședință din jurnal
+- Text și formule LaTeX pe plan, desen liber (mouse / stylus), graficul oricărei funcții f(x)
+- Grilă, axe, aliniere la grilă, zoom (rotița), mutarea planului (unealta mână, click dreapta sau Space + trage), anulare/refacere, export PNG/SVG
+- Pagina curentă din Caiet (plan sau foaie) se salvează direct într-o ședință din jurnal
 - **Instrumente de desen:** riglă, echer, raportor și compas, care se lipesc între ele pentru a trasa drepte paralele; o linie dreaptă trasă pe lângă ele devine un segment adevărat, pe care se poate construi
 - Ștergerea unui poligon ia și segmentele create din laturile lui; un vârf comun mai multor unghiuri are litera în afara tuturor
 
-**Corpuri 3D** (pe Tablă și în Caiet)
+**Corpuri 3D** (pe plan și pe foile Caietului)
 - Cub, paralelipiped, prisme triunghiulară, patrulateră și hexagonală, cilindru, con, sferă, tetraedru regulat, piramide triunghiulară, patrulateră și hexagonală, trunchiuri de piramidă (triunghiulară, patrulateră, hexagonală) și trunchiul de con, cu muchiile ascunse punctate
-- Modele 3D reale: pe Tablă **rotești corpul în spațiu** cu mânerul 3D sau cu glisoarele, iar muchiile ascunse se recalculează; un buton îl rotește singur în jurul axei
+- Modele 3D reale: **rotești corpul în spațiu** cu mânerul 3D sau cu glisoarele, iar muchiile ascunse se recalculează; un buton îl rotește singur în jurul axei
 - **Vârfuri cu litere** (ABCDA′B′C′D′, V, O, O′), pentru diagonale, raze și înălțimi; punctele noi se prind de muchii și de cercuri și rămân pe ele când corpul se mută sau se rotește
 - Mijlocul, perpendiculara, mediatoarea, paralela, bisectoarea și unghiul dintre două linii merg direct pe muchii și sunt **calculate pe corp, nu pe ecran**: unghiul drept al unui cub arată 90° din orice direcție, iar lungimile sunt cele reale
 - **Dreptele necoplanare se văd:** unde două linii ale corpului doar par să se taie, cea din spate e întreruptă; cele care se taie cu adevărat rămân continue
@@ -70,18 +70,18 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 **Caiet**
 - Scris liber cu pixul, evidențiatorul sau radiera, cu mouse-ul, creionul sau degetul; text scris de la tastatură; pagini și mai multe tipuri de foaie
 - **Radiera șterge doar porțiunea pe care treci**, ca una adevărată
-- **Scrisul de mână se selectează cu un dreptunghi și se mută oriunde** (Cursorul, în Caiet și pe Tablă; Delete îl șterge); tabla se mută cu „Mută tabla”
+- **Scrisul de mână se selectează cu un dreptunghi și se mută oriunde** (Cursorul; Delete îl șterge), iar o figură, o linie sau un text se prind și se trag direct; pagina cu axe se mută cu „Mută planul”
 - Liniile trase cu rigla, echerul sau raportorul merg cu uneltele de construcție (mijloc, perpendiculară, paralelă, bisectoare, intersecție, unghi între două linii)
 - Mărimea literelor punctelor se alege, de la mici la uriașe
 - Rândul Figuri (segment, triunghiuri, patrulatere, zmeu, cerc, elipsă), cu vârfuri cu litere pe care se poate construi; scrii datele problemei (laturi, înălțime, un unghi) și figura ia forma lor, în același loc pe pagină
-- Rândul Construcții: toate uneltele Tablei, separat pe fiecare pagină
+- Rândul Construcții: toate uneltele planului, separat pe fiecare pagină
 - **Culorile din tastatură** (rândul de sus sau tastatura numerică): 1–4 culorile pixului (sau ale uneltei din mână), Shift + 1–4 evidențiatorul, 1–8 culorile construcțiilor, X culoarea de dinainte
 - **Unealta „Ecuație”** (tasta Q): scrii o ecuație (sau doar o expresie, de exemplu sqrt6, care doar se aranjează; Enter o pune pe foaie, Shift+Enter trece pe rând nou), tragi un termen peste egal, iar pe rândul următor el apare trecut cu operația opusă (termenul își schimbă semnul, factorul devine numitor, numitorul factor); termenul tras lasă un loc gol și arată noua operație cât îl muți. Merge cu puteri, paranteze, fracții și radicali (scriși √2, sqrt(2), sqrt2 sau rad2). Exponentul unei puteri singure pe partea ei, tras peste egal, pune cealaltă parte sub un radical de același ordin, cu ± la ordin par: din x² = 9 iese x = ±√9
-- Instrumentele de desen, care stau deasupra construcțiilor, și corpurile 3D, care **se rotesc în spațiu** ca pe Tablă
+- Instrumentele de desen, care stau deasupra construcțiilor, și corpurile 3D, care **se rotesc în spațiu** ca pe plan
 - **Zoom fluid** între 50% și 300%: rotița mouse-ului sau touchpad-ul, Ctrl cu + sau -, Ctrl+0 pentru revenire, sau butoanele. Micșorată, foaia crește cât fereastra, iar ce scrii acolo rămâne de găsit la 100%
 - Export în PDF, Word sau PNG
 - **⧉ Fereastră nouă:** deschide aplicația într-o a doua fereastră (pe al doilea ecran, de exemplu); Caietul de acolo e separat, deci fiecare ecran are paginile lui, iar celelalte pagini își împart datele
-- **☾ Mod întunecat:** un buton în dreapta barei de sus; pe ecran, foaia fișei și figurile devin deschise pe fond închis, iar PDF-ul și Word-ul tipărite rămân albe. Tabla și Caietul rămân albe, ca culorile cernelii să fie aceleași pe ecranul partajat, iar literele punctelor, măsurile și explicațiile uneltelor de pe ele rămân închise la culoare și se citesc
+- **☾ Mod întunecat:** un buton în dreapta barei de sus; pe ecran, foaia fișei și figurile devin deschise pe fond închis, iar PDF-ul și Word-ul tipărite rămân albe. Caietul rămâne alb, ca culorile cernelii să fie aceleași pe ecranul partajat, iar literele punctelor, măsurile și explicațiile uneltelor de pe ele rămân închise la culoare și se citesc
 - **Iconiță în zona de notificări** (Windows): clic stânga readuce aplicația; meniul de la clic dreapta o afișează, îi ascunde ferestrele sau o închide pe loc, după ce salvează tot (butonul X întreabă în continuare)
 
 **Fișe de lucru** (clasele V–VIII, până la Evaluarea Națională)
@@ -186,7 +186,7 @@ Installerele apar într-un release *draft* pe GitHub. Îl verifici și apoi îl 
 
 ```
 src/
-  App.tsx              navigare: Jurnal, Tablă, Caiet, Trigonometrie, Calculator, Simboluri
+  App.tsx              navigare: Jurnal, Caiet, Trigonometrie, Calculator, Simboluri
   db.ts                baza de date locală (Dexie / IndexedDB), backup
   journal/             elevi, listă de ședințe, editorul de ședință
   geometry/            modelul scenei, motorul de construcții, tabla interactivă

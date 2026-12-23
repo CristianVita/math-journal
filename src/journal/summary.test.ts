@@ -17,27 +17,61 @@ it('tells the sessions of the period, without plans and without the notes', () =
   ]
   const text = parentSummary({ ...base, sessions, good: ['quick', 'calc'], work: ['write'], money: true })
   expect(text).toBe([
-    'Ana, decembrie',
+    'Bună ziua!',
+    '',
+    'Vă scriu câteva rânduri despre cum a mers Ana în luna decembrie.',
+    '',
     'Am avut 4 ședințe (4 ore).',
     'Am lucrat: fracții, ecuații.',
-    '',
     'În a doua parte a perioadei lucrurile au mers mai bine decât la început.',
+    '',
     'Ce merge bine: calculează corect și înțelege repede noțiunile noi.',
     'Mai are nevoie de exercițiu la: redactarea rezolvărilor.',
     '',
     'Teme făcute: 1 din 2.',
     'Rest de plată: 150 lei.',
+    '',
+    'O zi bună!',
   ].join('\n'))
 })
 
 it('one session, and none at all', () => {
-  expect(parentSummary({ ...base, sessions: [s('2026-12-01', { durationMin: 90 })] })).toBe('Ana, decembrie\nAm avut o ședință (1,5 ore).')
-  expect(parentSummary({ ...base, sessions: [] })).toContain('Nu au fost ședințe')
+  expect(parentSummary({ ...base, sessions: [s('2026-12-01', { durationMin: 90 })] })).toContain('Am avut o ședință (1,5 ore).')
+  expect(parentSummary({ ...base, sessions: [] })).toContain('Nu am avut ședințe')
+})
+
+it('says what was ticked even without sessions, by the first name', () => {
+  const text = parentSummary({ ...base, name: 'Ana Pop', sessions: [], work: ['formulas'] })
+  expect(text).toContain('despre cum a mers Ana în luna')
+  expect(text).toContain('Mai are nevoie de exercițiu la: învățarea formulelor.')
+  expect(text).not.toContain('ședințe')
 })
 
 it('uses the phrases one added', () => {
   const text = parentSummary({ ...base, sessions: [s('2026-12-01')], good: ['own-1'], chips: { good: [['own-1', 'vine pregătit', 'vine pregătit']], work: [] } })
   expect(text).toContain('Ce merge bine: vine pregătit.')
+})
+
+it('the last session: its day, topics and homework, not the one still to come', () => {
+  const sessions = [
+    s('2026-12-10', { topics: ['vechi'] }),
+    s('2026-12-17', { time: '10:00', rating: 4, topics: ['fracții'], homework: 'ex. 3' }),
+    s('2026-12-22', { topics: ['programată'] }),
+  ]
+  expect(parentSummary({ ...base, period: 'last', sessions })).toBe([
+    'Bună ziua!',
+    '',
+    'Vă scriu câteva rânduri despre cum a mers Ana la ședința de astăzi.',
+    '',
+    'Am lucrat: fracții.',
+    'Ședința a mers bine.',
+    '',
+    'Temă pentru acasă: ex. 3',
+    '',
+    'O zi bună!',
+  ].join('\n'))
+  expect(parentSummary({ ...base, period: 'last', sessions: [s('2026-12-16')] })).toContain('la ședința de ieri.')
+  expect(parentSummary({ ...base, period: 'last', sessions: [s('2026-12-01')] })).toContain('la ședința din 1 decembrie.')
 })
 
 it('the periods', () => {

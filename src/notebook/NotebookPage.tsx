@@ -4,6 +4,8 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import { flushSync } from 'react-dom'
 import { getStroke } from 'perfect-freehand'
 import { isExtraWindow, saveFile } from '../platform'
+import SaveToSession from '../journal/SaveToSession'
+import { sheetToScene } from './toScene'
 import { rasterize, saveDocx, savePdf, svgElementPicture, today } from '../export/exportDoc'
 import GeometryBoard, { SHEET_ORIGIN } from '../geometry/GeometryBoard'
 import { dist, resolve } from '../geometry/engine'
@@ -11,7 +13,7 @@ import { emptyScene, type GObj, type PointObj, type Scene } from '../geometry/ty
 import { usePrompt } from '../components/PromptDialog'
 import { onLocalChange, readLocal, writeLocal } from '../db'
 import { eraseLine } from './erase'
-import { boxOf, inside, rectOf, shifted, straightEnds, takesBox, takesLine, unionOf, type Rect } from './selection'
+import { boxOf, inside, rectOf, shifted, straightEnds, takesBox, takesLine, unionOf, type Rect, figureGroup } from './selection'
 import { defaultInstruments, InstrumentsLayer, PX_PER_CM, type Bounds, type Instruments } from './instruments'
 import { ShapeIcon, SolidIcon, ToolIcon } from '../components/ToolIcon'
 import { InstrumentsBar, linePoints, round, useInstruments } from './useInstruments'
@@ -76,6 +78,9 @@ interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefo
   part?: Part
   /** a corner of a figure being dragged: the figure (its group), which corner, and whether it has moved yet */
   fig?: { group: string; index: number; moved: boolean }
+  /** a selection being dragged: the points of figures that go with it, and whether it has moved yet */
+  points?: string[]
+  moved?: boolean
 }
 
 /** The text being typed; id is null for a new one. */
@@ -115,6 +120,31 @@ const PAPERS: { id: Paper; label: string }[] = [
   { id: 'blank', label: 'Albă' },
 ]
 
+// what is to be opened as a plane with axes: the drawing of the old board page, or a figure from Trigonometry
+export const PLANE_INBOX = 'math-journal:board'
+
+/** A new page that is a plane with axes. */
+const newPlane = (): Scene => ({ ...emptyScene(), plane: true })
+
+/** Puts what waits in the inbox on a plane page of its own (in place of the only page, if that one is empty). */
+function takeInbox(nb: Notebook): Notebook {
+  let waiting: Scene
+  try {
+    waiting = JSON.parse(readLocal(PLANE_INBOX) || 'null')
+  } catch {
+    return nb
+  }
+  if (!waiting?.objects?.length) return nb
+  const only = nb.pages.length === 1 && !nb.pages[0].length && !nb.scenes[0].objects.length
+  const pages = only ? [[]] : [...nb.pages, []]
+  const scenes = [...(only ? [] : nb.scenes), { ...waiting, plane: true }]
+  const next = { ...nb, pages, scenes, current: pages.length - 1 }
+  // the notebook first, so that the drawing is never in neither place
+  writeLocal(KEY, JSON.stringify(next))
+  writeLocal(PLANE_INBOX, '')
+  return next
+}
+
 const newScene = (): Scene => {
   const scene = emptyScene()
   // the paper is the grid here, and the plane does not move
@@ -126,6 +156,10 @@ const ZOOM_MAX = 3
 const ZOOM_STEP = 1.1
 
 function load(): Notebook {
+  return takeInbox(saved())
+}
+
+function saved(): Notebook {
   try {
     const raw = readLocal(KEY)
     if (raw) {
@@ -374,6 +408,28 @@ async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, width: n
   return rasterize(markup, width, height, title, scene.objects.length ? (ctx) => paintScene(ctx, scene, width, height) : undefined)
 }
 
+/** A plane page as a picture, as the whole figure fits: it is drawn by the board itself, off-screen. */
+async function planePicture(scene: Scene, width: number, height: number, title: string) {
+  const { createRoot } = await import('react-dom/client')
+  const host = document.createElement('div')
+  Object.assign(host.style, { position: 'fixed', left: '-10000px', top: '0', width: width + 'px', height: height + 'px' })
+  document.body.appendChild(host)
+  const root = createRoot(host)
+  try {
+    root.render(<GeometryBoard scene={scene} onChange={() => {}} height={height} readOnly />)
+    let svg: SVGSVGElement | null = null
+    // until it has measured itself
+    for (let i = 0; i < 40 && Math.round(svg?.getBoundingClientRect().width ?? 0) !== Math.round(width); i++) {
+      await new Promise((r) => setTimeout(r, 25))
+      svg = host.querySelector('svg')
+    }
+    return await svgElementPicture(svg!, EDIT_ONLY, title)
+  } finally {
+    root.unmount()
+    host.remove()
+  }
+}
+
 export default function NotebookPage() {
   const [nb, setNb] = useState<Notebook>(load)
   const [tool, setTool] = useState<Tool>('pen')
@@ -404,6 +460,8 @@ export default function NotebookPage() {
   const toOpen = useRef<NoteEdit | null>(null)
   const dropEdit = useRef(false)
   const [busy, setBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const planeRef = useRef<HTMLDivElement>(null)
   // in-app dialog: window.confirm may return at once without showing anything inside the app's webview
   const { ask, confirm: confirmDialog, dialog } = usePrompt()
   const svgRef = useRef<SVGSVGElement>(null)
@@ -412,7 +470,8 @@ export default function NotebookPage() {
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
-    const ro = new ResizeObserver(([e]) => setBounds({ w: e.contentRect.width, h: e.contentRect.height }))
+    // hidden under a plane page, it measures nothing: the last size stays
+    const ro = new ResizeObserver(([e]) => { if (e.contentRect.width) setBounds({ w: e.contentRect.width, h: e.contentRect.height }) })
     ro.observe(svg)
     return () => ro.disconnect()
   }, [])
@@ -429,7 +488,7 @@ export default function NotebookPage() {
   useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
-    const ro = new ResizeObserver(() => setFrame({ w: wrap.offsetWidth, h: wrap.offsetHeight }))
+    const ro = new ResizeObserver(() => { if (wrap.offsetWidth) setFrame({ w: wrap.offsetWidth, h: wrap.offsetHeight }) })
     ro.observe(wrap)
     return () => ro.disconnect()
   }, [])
@@ -536,6 +595,8 @@ export default function NotebookPage() {
   const reach = useMemo(() => reachOf(strokes), [strokes])
   reachNow.current = reach
   const scene = nb.scenes[nb.current]
+  const plane = !!scene.plane
+  const addPlane = () => setNb((n) => ({ ...n, pages: [...n.pages, []], scenes: [...n.scenes, newPlane()], current: n.pages.length }))
   const blankPage = !strokes.length && !scene.objects.length
   // the edge of a solid drawn as ink breaks the lines behind it only where it was not rubbed out;
   // 7 px reaches over the gap between two dashes of a hidden edge
@@ -564,10 +625,12 @@ export default function NotebookPage() {
     ...strokes.filter((s) => selected.includes(s.id)).map(itemBox),
     ...scene.objects.filter((o) => freeInk(o) && selected.includes(o.id)).map((o) => freeInk(o) ? unionOf([boxOf(o.points.map(toPx))], o.width) : null),
   ], 6), [strokes, scene.objects, selected])
-  const moveScene = (before: Scene, dx: number, dy: number): Scene => ({
+  const moveScene = (before: Scene, dx: number, dy: number, points: string[] = []): Scene => ({
     ...before,
-    objects: before.objects.map((o) => (freeInk(o) && selected.includes(o.id)
-      ? { ...o, points: o.points.map(([x, y]) => [x + dx / PX_PER_CM, y - dy / PX_PER_CM] as [number, number]) } : o)),
+    objects: before.objects.map((o) => {
+      if (freeInk(o) && selected.includes(o.id)) return { ...o, points: o.points.map(([x, y]) => [x + dx / PX_PER_CM, y - dy / PX_PER_CM] as [number, number]) }
+      return o.type === 'point' && points.includes(o.id) ? { ...o, x: o.x + dx / PX_PER_CM, y: o.y - dy / PX_PER_CM } : o
+    }),
   })
   const moveItem = (s: Item, dx: number, dy: number): Item =>
     s.tool === 'text' ? { ...s, x: round(s.x + dx), y: round(s.y + dy) } : { ...s, points: shifted(s.points, dx, dy).map((p) => p.map((v) => round(v, 2))) }
@@ -580,6 +643,28 @@ export default function NotebookPage() {
   const figureCorners = (objects: GObj[], group: string) => objects
     .filter((o): o is PointObj => o.type === 'point' && o.group === group && o.corner !== undefined && !o.hidden)
     .sort((a, b) => a.corner! - b.corner!)
+  /** The points of the figures of a page, in the sheet's pixels. */
+  const figurePoints = (objects: GObj[]) => objects.flatMap((o) => (o.type === 'point' && o.group && !o.at3 ? [{ group: o.group, at: toPx([o.x, o.y]) }] : []))
+  /** The lines and texts to move when (x, y) is pressed: the whole figure, or the one line or text there. */
+  const grabAt = (x: number, y: number): string[] => {
+    const hit = [...strokes].reverse().find((s) => (s.tool === 'text'
+      ? inside(itemBox(s)!, x, y)
+      : s.points.some((p, i) => segDist(x, y, ...((s.points[i - 1] ?? p).slice(0, 2) as [number, number]), p[0], p[1]) <= Math.max(7, s.size))))
+    if (!hit) return []
+    const corners = figurePoints(scene.objects)
+    const group = hit.tool !== 'text' ? figureGroup(hit.points, corners) : null
+    return group ? strokes.filter((s) => s.tool !== 'text' && figureGroup(s.points, corners) === group).map((s) => s.id) : [hit.id]
+  }
+  /** The points of the figures whose lines are all taken: they go with the ink. */
+  const figurePointsOf = (ids: string[]) => {
+    const corners = figurePoints(scene.objects)
+    const taken = new Map<string, boolean>()
+    for (const s of strokes) {
+      const group = s.tool !== 'text' ? figureGroup(s.points, corners) : null
+      if (group) taken.set(group, (taken.get(group) ?? true) && ids.includes(s.id))
+    }
+    return scene.objects.flatMap((o) => (o.type === 'point' && o.group && taken.get(o.group) ? [o.id] : []))
+  }
   /** A corner of a figure at (x, y) on the sheet; not a solid's, a circle's or the ends of a ruler line. */
   const cornerAt = (x: number, y: number): PointObj | null => {
     const hit = scene.objects.find((o): o is PointObj => o.type === 'point' && !!o.group && !!o.locked && !o.hidden && !o.at3
@@ -804,6 +889,8 @@ export default function NotebookPage() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // a plane page has the keys of the board
+      if (plane) return
       // also while typing: otherwise Ctrl with + or - would zoom the whole window
       if (e.ctrlKey || e.metaKey) {
         const change = e.key === '+' || e.key === '=' ? ZOOM_STEP : e.key === '-' ? 1 / ZOOM_STEP : e.key === '0' ? 0 : null
@@ -942,11 +1029,15 @@ export default function NotebookPage() {
       if (corner) {
         const index = figureCorners(nb.scenes[nb.current].objects, corner.group!).findIndex((q) => q.id === corner.id)
         active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'corner', fig: { group: corner.group!, index, moved: false } }
-      } else if (selBox && inside(selBox, p[0], p[1])) active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'drag' }
+      } else if (selBox && inside(selBox, p[0], p[1])) active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'drag', points: figurePointsOf(selected) }
       else {
-        setSelected([])
-        active.current = { ...base, mode: 'lasso' }
-        setMarquee(rectOf(p, p))
+        const grabbed = grabAt(p[0], p[1])
+        setSelected(grabbed)
+        if (grabbed.length) active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'drag', points: figurePointsOf(grabbed) }
+        else {
+          active.current = { ...base, mode: 'lasso' }
+          setMarquee(rectOf(p, p))
+        }
       }
     } else if (tool === 'eraser') {
       active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'erase' }
@@ -984,11 +1075,14 @@ export default function NotebookPage() {
     }
     if (a.mode === 'drag') {
       const [dx, dy] = [px - a.start[0], py - a.start[1]]
+      // a slip of the hand while clicking is not a move
+      if (!a.moved && Math.hypot(dx, dy) < 3) return
+      a.moved = true
       const sb = a.sceneBefore
       return setNb((n) => ({
         ...n,
         pages: n.pages.map((p, i) => (i === n.current ? a.before.map((s) => (selected.includes(s.id) ? moveItem(s, dx, dy) : s)) : p)),
-        scenes: sb ? n.scenes.map((sc, i) => (i === n.current ? moveScene(sb, dx, dy) : sc)) : n.scenes,
+        scenes: sb ? n.scenes.map((sc, i) => (i === n.current ? moveScene(sb, dx, dy, a.points) : sc)) : n.scenes,
       }))
     }
     if (a.mode === 'shape') {
@@ -1135,15 +1229,22 @@ export default function NotebookPage() {
 
   const exportAs = async (kind: 'pdf' | 'docx' | 'png') => {
     // the size of the sheet at 100%, whatever the zoom; larger only if something was written beyond it while zoomed out
-    if (!bounds) return
+    const sheet = bounds ?? { w: 1200, h: 800 }
     const far = reachOf(nb.pages.flat())
-    const width = Math.min(bounds.w, Math.max(frame?.w ?? bounds.w, far[0]))
-    const height = Math.min(bounds.h, Math.max(frame?.h ?? bounds.h, far[1]))
+    const width = Math.min(sheet.w, Math.max(frame?.w ?? sheet.w, far[0]))
+    const height = Math.min(sheet.h, Math.max(frame?.h ?? sheet.h, far[1]))
     const pages = kind === 'png' ? [nb.current] : nb.pages.map((_, i) => i).filter((i) => nb.pages[i].length || nb.scenes[i].objects.length)
     setBusy(true)
     try {
       const pictures = []
-      for (const i of pages) pictures.push(await pagePicture(nb.pages[i], nb.scenes[i], nb.paper, width, height, `Pagina ${i + 1}`))
+      for (const i of pages) {
+        const title = `Pagina ${i + 1}`
+        // the plane on screen goes as it is seen, with its zoom and position
+        const shown = i === nb.current ? planeRef.current?.querySelector<SVGSVGElement>('.board-canvas svg') : null
+        pictures.push(shown ? await svgElementPicture(shown, EDIT_ONLY, title)
+          : nb.scenes[i].plane ? await planePicture(nb.scenes[i], width, height, title)
+          : await pagePicture(nb.pages[i], nb.scenes[i], nb.paper, width, height, title))
+      }
       const name = `caiet-${today()}`
       if (kind === 'png') await saveFile(`${name}-pagina-${nb.current + 1}.png`, pictures[0].blob)
       else if (kind === 'pdf') await savePdf(pictures, name + '.pdf')
@@ -1158,6 +1259,17 @@ export default function NotebookPage() {
   const empty = nb.pages.every((p, i) => !p.length && !nb.scenes[i].objects.length)
   const editBox = editing && noteBox(editing.text, editing.size)
 
+  const pageNav = (
+    <span className="notebook-pages">
+      <button className="btn small" disabled={nb.current === 0} onClick={() => setNb({ ...nb, current: nb.current - 1 })} title="Pagina anterioară">◀</button>
+      <span>Pagina {nb.current + 1} / {nb.pages.length}</span>
+      <button className="btn small" disabled={nb.current === nb.pages.length - 1} onClick={() => setNb({ ...nb, current: nb.current + 1 })} title="Pagina următoare">▶</button>
+      <button className="btn small" onClick={addPage}>+ Pagină</button>
+      <button className="btn small" onClick={addPlane} title="Pagină nouă cu axe: grafice, coordonate, plan care se mută și se mărește">+ Plan cu axe</button>
+      <button className="btn small danger" onClick={deletePage} title="Șterge pagina">🗑</button>
+    </span>
+  )
+
   return (
     <div className="page notebook-page">
       <div className="page-head">
@@ -1170,10 +1282,23 @@ export default function NotebookPage() {
           <button className="btn" onClick={() => exportAs('pdf')} disabled={empty || busy} title="Toate paginile scrise, câte una pe o foaie A4">📄 PDF</button>
           <button className="btn" onClick={() => exportAs('docx')} disabled={empty || busy} title="Document Word cu toate paginile scrise">📝 Word</button>
           <button className="btn" onClick={() => exportAs('png')} disabled={blankPage || busy} title="Pagina curentă ca imagine PNG">🖼️ Imagine</button>
+          <button className="btn primary" onClick={() => setSaving(true)} disabled={blankPage} title="Pune pagina curentă ca desen într-o ședință">Salvează în jurnal</button>
         </div>
       </div>
 
-      <div className="notebook">
+      {plane && (
+        <div className="notebook notebook-plane" ref={planeRef}>
+          <div className="board-toolbar notebook-toolbar">{pageNav}</div>
+          <GeometryBoard
+            key={`${nb.current}/${nb.pages.length}`}
+            scene={scene}
+            height="calc(100vh - 300px)"
+            instruments
+            onChange={(next) => setNb((n) => ({ ...n, scenes: n.scenes.map((s, i) => (i === n.current ? { ...next, plane: true } : s)) }))}
+          />
+        </div>
+      )}
+      <div className="notebook" style={plane ? { display: 'none' } : undefined}>
         <div className="board-toolbar notebook-toolbar">
           <div className="seg">
             <button className={tool === 'pen' ? 'active' : ''} onClick={() => setTool('pen')} title="Pix (P)"><ToolIcon name="pen" />Pix</button>
@@ -1216,13 +1341,7 @@ export default function NotebookPage() {
             <button className="btn small" onClick={() => zoomTo(1)} title="Înapoi la 100% (Ctrl+0)">{Math.round(zoom * 100)}%</button>
             <button className="btn small" disabled={zoom >= ZOOM_MAX} onClick={() => zoomTo(zoom * ZOOM_STEP)} title="Mărește (Ctrl și +, sau rotița mouse-ului)" aria-label="Mărește">+</button>
           </span>
-          <span className="notebook-pages">
-            <button className="btn small" disabled={nb.current === 0} onClick={() => setNb({ ...nb, current: nb.current - 1 })} title="Pagina anterioară">◀</button>
-            <span>Pagina {nb.current + 1} / {nb.pages.length}</span>
-            <button className="btn small" disabled={nb.current === nb.pages.length - 1} onClick={() => setNb({ ...nb, current: nb.current + 1 })} title="Pagina următoare">▶</button>
-            <button className="btn small" onClick={addPage}>+ Pagină</button>
-            <button className="btn small danger" onClick={deletePage} title="Șterge pagina">🗑</button>
-          </span>
+          {pageNav}
         </div>
 
         <div className="board-toolbar notebook-toolbar shapes-bar">
@@ -1324,7 +1443,7 @@ export default function NotebookPage() {
             <circle className="eraser-cursor" cx={cursor.x} cy={cursor.y} r={size} fill="rgba(255,255,255,.6)" stroke="#6b7280" strokeDasharray="3 3" />
           )}
         </svg>
-        <div className={'sheet-constructions' + (tool === 'geometry' || tool === 'select' ? ' active' : '')}>
+        {!plane && <div className={'sheet-constructions' + (tool === 'geometry' || tool === 'select' ? ' active' : '')}>
           <GeometryBoard
             scene={scene}
             height="100%"
@@ -1350,7 +1469,7 @@ export default function NotebookPage() {
               inkNear,
             }}
           />
-        </div>
+        </div>}
         {/* the instruments lie over the constructions too, as they would over the page; they are reached by where the pointer is, not through this layer */}
         <svg className="sheet-instruments" aria-hidden>
           <InstrumentsLayer tools={nb.tools} bounds={bounds} />
@@ -1392,6 +1511,7 @@ export default function NotebookPage() {
         })()}
         </div>
       </div>
+      {saving && <SaveToSession scene={plane ? scene : sheetToScene(strokes, scene)} onClose={() => setSaving(false)} />}
       {dialog}
     </div>
   )

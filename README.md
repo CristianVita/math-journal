@@ -34,19 +34,19 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Homework photos: added from a file or pasted with Ctrl+V, kept in the backup; "Text din poză" helps have the text typed out by the free claude.ai chat and put into the homework box
 - Worksheets used in a session are kept on the student (saved automatically when exported to PDF or Word); "Deschide" puts one back on the Worksheets page
 - A student can have several goals
-- Summary for the parent: a ready-written text about the sessions of a month (topics, how it went, homework), to copy and paste into a message
+- Message for the parent: ready to send after the last session (its day, topics, how it went, homework) or for a month, with the phrases you tick; copy and paste it
 - Appointments: "Programează" sets a date and time; the next ones are listed above the students, and count only once held
 - Markdown notes with formulas: `$...$` inline and `$$...$$` on their own line, rendered with KaTeX, with a live preview
 - Per-student stats: number of sessions, hours, homework completion rate, average rating; filter sessions by topic
 - Local autosave (IndexedDB) plus JSON backup and restore
 - **Automatic backup** in the desktop app: choose a folder once (one synced with Google Drive or OneDrive, say) and the app puts a copy there by itself, daily, weekly or monthly, keeping the latest ones; in the browser, a reminder when the last backup is too old
 
-**Geometry board**
+**Coordinate plane** (“+ Plan cu axe” in the notebook: a page with axes that you move and zoom)
 - Point, segment (with length), line, ray, circle, polygon, regular polygon with n sides
 - **A row of figures**, as in the notebook: triangles, square, rectangle, parallelogram, rhombus, trapezoids (isosceles, any, right), kite, circle, drawn by dragging, with lettered corners (a circle's center is O, or O′ when O is taken). Dragging a corner keeps the figure of its kind: a trapezoid keeps its bases parallel and an isosceles one stays isosceles, a parallelogram stays a parallelogram, a square a square
 - **Angle between two lines**, with its measure (degrees or radians), an automatic right-angle mark; for skew edges of a solid it is drawn at the end of one, with a dashed parallel to the other, never obtuse; measures at the same vertex keep clear of one another
 - **Construct an angle** from three points (the second is the vertex), with the exact measure and the exact lengths of its sides typed in a dialog
-- Circular **arcs and sectors**, with the degrees shown in steps of 1°; tick **Show measure** to keep them written on the board
+- Circular **arcs and sectors**, with the degrees shown in steps of 1°; tick **Show measure** to keep them written on the plane
 - Dialogs keep what you typed when a value is wrong, and say what to fix
 - Draw a point, a line or a circle from its coordinates or equation: choose what to draw, then type it under an example (A(2, -3), y = 2x + 1, (x - 1)^2 + (y + 2)^2 = 9)
 - Midpoint, intersection (also of polygon sides and solid edges), **perpendicular from a point to its foot** (with the distance, and a dashed extension when the foot falls beyond a segment), **perpendicular bisector**, parallel and perpendicular lines of a chosen length, **angle bisector** to the opposite side or of a chosen length
@@ -56,13 +56,13 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Constructions are dependent: move a point and everything built on it follows
 - Text and LaTeX labels, freehand drawing (mouse or stylus), plot any function f(x)
 - Grid, axes, snap to grid, zoom (mouse wheel), pan (hand tool, right-drag or Space-drag), undo/redo, PNG/SVG export
-- Save a figure straight into a journal session
+- Save the current notebook page (plane or sheet) straight into a journal session
 - **Drawing instruments:** ruler, set square, protractor and compass, which dock onto each other to draw parallel lines; a straight line drawn along them becomes a real segment that the tools can build on
 - Deleting a polygon also deletes the segments made from its sides; a vertex shared by several angles keeps its letter outside all of them
 
-**3D solids** (on the board and in the notebook)
+**3D solids** (on the plane and on the notebook’s sheets)
 - Cube, cuboid, triangular, square and hexagonal prisms, cylinder, cone, sphere, regular tetrahedron, triangular, square and hexagonal pyramids, frustums of the three pyramids and of the cone, with their hidden edges dashed
-- Real 3D models: on the board, **turn a solid in space** with the 3D handle or the sliders, and the hidden edges are worked out again; a button spins it by itself about its axis
+- Real 3D models: **turn a solid in space** with the 3D handle or the sliders, and the hidden edges are worked out again; a button spins it by itself about its axis
 - **Lettered corners** (ABCDA′B′C′D′, V, O, O′) to draw diagonals, radii and heights; new points snap onto edges and circles, and stay there when the solid moves or turns
 - Midpoint, perpendicular, perpendicular bisector, parallel, angle bisector and angle between two lines work directly on edges, and are **computed on the body, not on the screen**: a right angle of a cube reads 90° from any direction, and lengths are the real ones
 - **Skew lines are visible:** where two lines of a solid only seem to cross, the one behind is broken; lines that really meet stay whole
@@ -76,18 +76,18 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 **Notebook**
 - Free writing with a pen, highlighter or eraser, using a mouse, a stylus or a finger; typed text; pages and several kinds of paper
 - The **eraser rubs out only what it passes over**, like a real one
-- **Select handwriting with a rectangle and drag it anywhere** (the Cursor, on the notebook and on the board; Delete removes it); the board itself moves with "Mută tabla"
+- **Select handwriting with a rectangle and drag it anywhere** (the Cursor; Delete removes it), or grab a figure, a line or a text and drag it directly; a plane page moves with "Mută planul"
 - Lines drawn with the ruler, set square or protractor work with the construction tools (midpoint, perpendicular, parallel, bisector, intersection, angle between two lines)
 - The size of the point letters is yours to choose, from small to very large
 - A row of figures (segment, triangles, quadrilaterals, kite, circle, ellipse) with lettered corners that tools can build on; type the data of the problem (sides, height, an angle) and the figure takes its shape, in the same place on the page
-- A row of constructions: all the tools of the board, separately on each page
+- A row of constructions: all the tools of the plane, separately on each page
 - **Colours from the keyboard** (top row or numeric keypad): 1–4 the colours of the pen (or of the tool in hand), Shift + 1–4 the highlighter, 1–8 the colours of the constructions, X back to the colour before
 - **Equation tool** (key Q): type an equation (or just an expression, such as sqrt6, which is only laid out; Enter puts it on the page, Shift+Enter starts a new line), then drag a term over the equals sign and the next line shows it moved with the opposite operation (a term changes its sign, a factor becomes a denominator, a denominator a factor); the dragged term leaves a gap and shows its new operation as it goes. Works with powers, brackets, fractions and radicals (typed √2, sqrt(2), sqrt2 or rad2). Dragging the exponent of a power alone on its side puts the other side under a root of the same order, with ± for an even one: x² = 9 gives x = ±√9
-- The drawing instruments, which lie over the constructions, and the 3D solids, which **turn in space** as on the board
+- The drawing instruments, which lie over the constructions, and the 3D solids, which **turn in space** as on the plane
 - **Smooth zoom** from 50% to 300%: mouse wheel or touchpad, Ctrl with + or -, Ctrl+0 to reset, or the buttons. Zoomed out, the page grows to fill the window, and what is written there stays within reach at 100%
 - Export to PDF, Word or PNG
 - **⧉ New window:** open a second window of the app (on a second screen, say); the notebook there is a separate one, so each screen has its own pages, while the other pages share their data
-- **☾ Dark mode:** a button at the right of the top bar; the worksheet paper and the figures turn light on dark on screen, while the printed PDF and Word copies stay white. The board and the notebook stay white, so the ink colours are the same on a shared screen, and the letters of the points, the measures and the tool hints on them stay dark and readable
+- **☾ Dark mode:** a button at the right of the top bar; the worksheet paper and the figures turn light on dark on screen, while the printed PDF and Word copies stay white. The notebook stays white, so the ink colours are the same on a shared screen, and the letters of the points, the measures and the tool hints on them stay dark and readable
 - **Icon in the notification area** (Windows): a left click brings the app back; the right-click menu shows it, hides its windows or closes it at once, saving everything first (the X button still asks)
 
 **Worksheets** (grades V–VIII, up to the national exam)
@@ -119,7 +119,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 **Trigonometry**
 - Interactive unit circle: sin, cos, tan, cot with exact values at the special angles
 - Plots of `A·f(Bx + C) + D` for sin, cos, tan, cot, **inverse trigonometric** (arcsin, arccos, arctan, arccot) and **hyperbolic** functions (sinh, cosh, tanh, coth), with period / domain and range and their asymptotes
-- Solve any triangle (SSS, SAS, ASA, AAS, and SSA including the ambiguous case): area, perimeter, circumradius, inradius, heights, **angle bisectors and medians**; open the result on the board
+- Solve any triangle (SSS, SAS, ASA, AAS, and SSA including the ambiguous case): area, perimeter, circumradius, inradius, heights, **angle bisectors and medians**; open the result in the notebook
 - Degrees ↔ radians converter, table of special values, identities (reduction, sum and difference, double angle, sum-to-product, equations, triangle formulas)
 
 **Calculus calculator**
@@ -192,7 +192,7 @@ The installers are attached to a *draft* release on GitHub. Review it, then publ
 
 ```
 src/
-  App.tsx              navigation: Journal, Board, Notebook, Trigonometry, Calculator, Symbols
+  App.tsx              navigation: Journal, Notebook, Trigonometry, Calculator, Symbols
   db.ts                local database (Dexie / IndexedDB), backup
   journal/             students, session list, session editor
   geometry/            scene model, construction engine, interactive board

@@ -32,11 +32,11 @@ export const WORK: Chip[] = [
   ['pace', 'ritmul', 'ritmul de lucru'],
 ]
 
-export type Period = 'month' | 'lastMonth' | 'days30'
-export const PERIODS: [Period, string][] = [['month', 'Luna aceasta'], ['lastMonth', 'Luna trecută'], ['days30', 'Ultimele 30 de zile']]
+export type Period = 'last' | 'month' | 'lastMonth' | 'days30'
+export const PERIODS: [Period, string][] = [['last', 'Ultima ședință'], ['month', 'Luna aceasta'], ['lastMonth', 'Luna trecută'], ['days30', 'Ultimele 30 de zile']]
 
 /** The first and last day of the period (YYYY-MM-DD) and its name. */
-export function periodRange(p: Period, now = new Date()): { from: string; to: string; label: string } {
+export function periodRange(p: Exclude<Period, 'last'>, now = new Date()): { from: string; to: string; label: string } {
   const y = now.getFullYear()
   const m = now.getMonth()
   if (p === 'days30') return { from: localDate(new Date(y, m, now.getDate() - 29)), to: localDate(now), label: 'ultimele 30 de zile' }
@@ -46,6 +46,13 @@ export function periodRange(p: Period, now = new Date()): { from: string; to: st
 }
 
 const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} și ${items[items.length - 1]}` : items[0])
+
+/** "de astăzi", "de ieri", "din 18 decembrie" */
+function day(date: string, now: Date): string {
+  if (date === localDate(now)) return 'de astăzi'
+  if (date === localDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'de ieri'
+  return `din ${new Date(`${date}T12:00`).toLocaleDateString('ro-RO', { day: 'numeric', month: 'long' })}`
+}
 
 /** "o ședință", "4 ședințe", "20 de ședințe" */
 function count(n: number, one: string, many: string): string {
@@ -78,30 +85,52 @@ export function parentSummary({ name, period, sessions, good, work, money, now =
   now?: Date
   chips?: Chips
 }): string {
-  const { from, to, label } = periodRange(period, now)
-  const held = sessions
-    .filter((s) => s.date >= from && s.date <= to && !isUpcoming(s, now))
+  const range = period === 'last' ? null : periodRange(period, now)
+  const past = sessions
+    .filter((s) => !isUpcoming(s, now))
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
-  const lines = [`${name}, ${label}`]
-  if (!held.length) return `${lines[0]}\nNu au fost ședințe în această perioadă.`
-
-  const hours = held.reduce((s, x) => s + (x.durationMin || 0), 0) / 60
-  lines.push(`Am avut ${count(held.length, 'o ședință', 'ședințe')} (${count(hours, 'o oră', 'ore')}).`)
-  const topics = [...new Set(held.flatMap((s) => s.topics))]
-  if (topics.length) lines.push(`Am lucrat: ${topics.join(', ')}.`)
-
-  const how = [course(held.map((s) => s.rating))]
+  const held = range ? past.filter((s) => s.date >= range.from && s.date <= range.to) : past.slice(-1)
+  // a message ready to send: the first name, and only the parts there is something to say about
+  const first = name.trim().split(/\s+/)[0]
+  const when = !range
+    ? held.length ? `la ședința ${day(held[0].date, now)}` : ''
+    : period === 'days30' ? `în ${range.label}` : `în luna ${range.label}`
+  const lines = ['Bună ziua!', '', `Vă scriu câteva rânduri despre cum a mers ${first}${when && ` ${when}`}.`]
   const picked = (all: Chip[], ids: string[]) => all.filter(([id]) => ids.includes(id)).map(([, , text]) => text)
   const g = picked(chips.good, good)
   const w = picked(chips.work, work)
-  if (g.length) how.push(`Ce merge bine: ${list(g)}.`)
-  if (w.length) how.push(`Mai are nevoie de exercițiu la: ${list(w)}.`)
-  if (how.some(Boolean)) lines.push('', ...how.filter(Boolean), '')
+
+  const about: string[] = []
+  if (!range && held.length) {
+    const [s] = held
+    if (s.topics.length) about.push(`Am lucrat: ${s.topics.join(', ')}.`)
+    // 3 is what a new session starts with: it says nothing
+    if (s.rating >= 4) about.push('Ședința a mers bine.')
+    else if (s.rating <= 2) about.push('A fost o ședință mai dificilă.')
+  } else if (held.length) {
+    const hours = held.reduce((s, x) => s + (x.durationMin || 0), 0) / 60
+    about.push(`Am avut ${count(held.length, 'o ședință', 'ședințe')} (${count(hours, 'o oră', 'ore')}).`)
+    const topics = [...new Set(held.flatMap((s) => s.topics))]
+    if (topics.length) about.push(`Am lucrat: ${topics.join(', ')}.`)
+    const how = course(held.map((s) => s.rating))
+    if (how) about.push(how)
+  } else if (!g.length && !w.length) about.push(range ? 'Nu am avut ședințe în această perioadă.' : 'Încă nu am avut ședințe.')
+  if (about.length) lines.push('', ...about)
+
+  const marks: string[] = []
+  if (g.length) marks.push(`Ce merge bine: ${list(g)}.`)
+  if (w.length) marks.push(`Mai are nevoie de exercițiu la: ${list(w)}.`)
+  if (marks.length) lines.push('', ...marks)
 
   // the homework of the latest session may not be due yet: it counts only once it is done
-  const withHw = held.filter((s, i) => s.homework.trim() && (s.homeworkDone || i < held.length - 1))
-  if (withHw.length) lines.push(`Teme făcute: ${withHw.filter((s) => s.homeworkDone).length} din ${withHw.length}.`)
+  const withHw = range ? held.filter((s, i) => s.homework.trim() && (s.homeworkDone || i < held.length - 1)) : []
+  const end: string[] = []
+  // after one session, what there is to do at home
+  if (!range && held[0]?.homework.trim()) end.push(`Temă pentru acasă: ${held[0].homework.trim()}`)
+  if (withHw.length) end.push(`Teme făcute: ${withHw.filter((s) => s.homeworkDone).length} din ${withHw.length}.`)
   const owed = money ? unpaidTotal(sessions, now) : 0
-  if (owed) lines.push(`Rest de plată: ${owed} lei.`)
+  if (owed) end.push(`Rest de plată: ${owed} lei.`)
+  if (end.length) lines.push('', ...end)
+  lines.push('', 'O zi bună!')
   return lines.join('\n').trim()
 }

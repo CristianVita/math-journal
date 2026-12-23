@@ -238,6 +238,8 @@ export interface View {
 export interface Scene {
   objects: GObj[]
   view: View
+  /** a page of the notebook that is a plane with axes, moved and zoomed, and not a sheet of paper */
+  plane?: boolean
 }
 
 export const emptyScene = (): Scene => ({

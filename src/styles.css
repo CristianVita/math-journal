@@ -213,7 +213,7 @@ textarea { resize: vertical; width: 100%; }
 .halo-pt { fill: #a5b4fc; opacity: .6; }
 .halo-box { fill: #eef2ff; stroke: #a5b4fc; rx: 4; }
 .preview { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.board-text { white-space: nowrap; line-height: 1.2; }
+.board-text { text-align: left; white-space: nowrap; line-height: 1.2; }
 .inspector { width: 240px; border-left: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #fafafa; font-size: 13px; overflow: auto; }
 .insp-title { font-weight: 700; }
 .insp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

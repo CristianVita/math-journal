@@ -2,46 +2,28 @@ import { useEffect, useRef, useState } from 'react'
 import StudentsSidebar from './journal/StudentsSidebar'
 import StudentView from './journal/StudentView'
 import SessionEditor from './journal/SessionEditor'
-import BoardPage from './pages/BoardPage'
 import SymbolsPage from './pages/SymbolsPage'
 import TrigPage from './trig/TrigPage'
 import CalculusPage from './calculus/CalculusPage'
-import NotebookPage from './notebook/NotebookPage'
+import NotebookPage, { PLANE_INBOX } from './notebook/NotebookPage'
 import WorksheetsPage from './worksheets/WorksheetsPage'
 import ModelsPage from './models/ModelsPage'
-import { emptyScene, type Scene } from './geometry/types'
-import { db, flushLocal, localSaveFailed, onLocalChange, readLocal, writeLocal } from './db'
+import { db, flushLocal, localSaveFailed, writeLocal } from './db'
 import { autoBackup } from './backup'
 import './symbols/insert'
 import { usePrompt } from './components/PromptDialog'
 import { isDesktop, isExtraWindow, openWindow } from './platform'
 import { currentTheme, followTheme, setTheme, type Theme } from './theme'
 
-type Page = 'journal' | 'board' | 'notebook' | 'worksheets' | 'models' | 'trig' | 'calculus' | 'symbols'
-
-const BOARD_KEY = 'math-journal:board'
-
-function loadBoard(): Scene {
-  try {
-    const raw = readLocal(BOARD_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch {
-    /* storage unavailable: start empty */
-  }
-  return emptyScene()
-}
+type Page = 'journal' | 'notebook' | 'worksheets' | 'models' | 'trig' | 'calculus' | 'symbols'
 
 export default function App() {
   // a window opened with "Fereastră nouă" starts on the page it was opened from
   const [page, setPage] = useState<Page>(() => (new URLSearchParams(location.search).get('page') as Page | null) ?? 'journal')
   const [studentId, setStudentId] = useState<number>()
   const [sessionId, setSessionId] = useState<number>()
-  const [board, setBoard] = useState<Scene>(loadBoard)
   const [theme, setThemeState] = useState<Theme>(currentTheme)
   useEffect(() => followTheme(setThemeState), [])
-
-  useEffect(() => writeLocal(BOARD_KEY, JSON.stringify(board)), [board])
-  useEffect(() => onLocalChange(BOARD_KEY, () => setBoard(loadBoard())), [])
 
   // desktop app: ask before closing the window. Everything is saved as you go, so the question is only a
   // guard against closing by mistake; after "Închide" it waits a moment for saves still under way.
@@ -73,7 +55,7 @@ export default function App() {
           // the whole app closes from the tray or from X in the main window; only X asks first (28 November 2026, asked)
           const confirmClose = quitFromTray || !isExtraWindow()
           if (confirmClose && !quitFromTray && !(await confirmRef.current('Închizi aplicația?', 'Închide', false, {
-            detail: 'Tot ce ai lucrat — jurnalul, caietul și tabla — e salvat automat. Îl regăsești exact așa data viitoare.',
+            detail: 'Tot ce ai lucrat — jurnalul și caietul — e salvat automat. Îl regăsești exact așa data viitoare.',
             cancelLabel: 'Rămân',
           }))) return
 
@@ -82,7 +64,7 @@ export default function App() {
           await flushLocal()
           if (confirmClose) {
             await autoBackup()
-            if (localSaveFailed() && !(await confirmRef.current('Ultimele modificări din Caiet sau de pe Tablă nu au putut fi salvate.', 'Închide oricum', true, {
+            if (localSaveFailed() && !(await confirmRef.current('Ultimele modificări din Caiet nu au putut fi salvate.', 'Închide oricum', true, {
               detail: 'Dacă închizi acum, le pierzi. Poți rămâne și face un backup din Jurnal.',
               cancelLabel: 'Rămân',
             }))) return
@@ -127,7 +109,6 @@ export default function App() {
 
   const NAV: { id: Page; label: string; icon: string }[] = [
     { id: 'journal', label: 'Jurnal', icon: '📓' },
-    { id: 'board', label: 'Tablă', icon: '📐' },
     { id: 'notebook', label: 'Caiet', icon: '✍️' },
     { id: 'worksheets', label: 'Fișe', icon: '📝' },
     { id: 'models', label: 'Modele E.N.', icon: '🎯' },
@@ -169,8 +150,7 @@ export default function App() {
                   <h1>Bun venit!</h1>
                   <p>Adaugă un elev din bara din stânga, apoi notează fiecare ședință: subiecte, notițe cu formule, construcții geometrice și tema.</p>
                   <ul>
-                    <li><b>Tablă</b> — puncte, drepte, segmente, cercuri, poligoane, unghiuri de orice măsură, perpendiculare, paralele, bisectoare, grafice.</li>
-                    <li><b>Caiet</b> — scrii liber cu mouse-ul sau cu creionul, ca pe o foaie de matematică sau dictando.</li>
+                    <li><b>Caiet</b> — scrii liber cu mouse-ul sau cu creionul, construiești figuri și desenezi grafice pe un plan cu axe.</li>
                     <li><b>Fișe</b> — fișe de lucru pentru clasele V–XII (la liceu, pe profilurile de Bacalaureat), cu exerciții generate sau scrise de tine, tipărite cu rezolvările separat.</li>
                     <li><b>Modele E.N.</b> — modele de teste pentru Evaluarea Națională, ca în culegere, cu figuri și barem, bifate pe elev.</li>
                     <li><b>Trigonometrie</b> — cercul trigonometric interactiv, grafice sin/cos/tg/ctg, rezolvarea oricărui triunghi, formule.</li>
@@ -182,10 +162,9 @@ export default function App() {
             </main>
           </>
         )}
-        {page === 'board' && <main className="content full"><BoardPage scene={board} onChange={setBoard} /></main>}
         {page === 'trig' && (
           <main className="content full">
-            <TrigPage onOpenInBoard={(s) => { setBoard(s); setPage('board') }} />
+            <TrigPage onOpenInBoard={(s) => { writeLocal(PLANE_INBOX, JSON.stringify(s)); setPage('notebook') }} />
           </main>
         )}
         {page === 'calculus' && <main className="content full"><CalculusPage /></main>}

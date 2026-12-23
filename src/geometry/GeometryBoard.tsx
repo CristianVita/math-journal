@@ -104,8 +104,8 @@ type Tool =
   | 'intersection' | 'text' | 'pen' | 'delete' | 'solid' | 'figure'
 
 const TOOLS: { id: Tool; label: string; hint: string[] }[] = [
-  { id: 'move', label: 'Cursor', hint: ['Selectează și trage puncte sau figuri; pe un loc gol, trage un dreptunghi ca să prinzi scrisul cu pixul și apoi mută-l (Delete îl șterge); tabla o muți cu Mută tabla; rotița = zoom'] },
-  { id: 'pan', label: 'Mută tabla', hint: ['Trage oriunde pentru a te deplasa în sistemul xOy; rotița = zoom'] },
+  { id: 'move', label: 'Cursor', hint: ['Selectează și trage puncte sau figuri; pe un loc gol, trage un dreptunghi ca să prinzi scrisul cu pixul și apoi mută-l (Delete îl șterge); planul îl muți cu Mută planul; rotița = zoom'] },
+  { id: 'pan', label: 'Mută planul', hint: ['Trage oriunde pentru a te deplasa în sistemul xOy; rotița = zoom'] },
   { id: 'point', label: 'Punct', hint: ['Click pentru a plasa un punct'] },
   { id: 'segment', label: 'Segment', hint: ['Primul capăt', 'Al doilea capăt'] },
   { id: 'line', label: 'Dreaptă', hint: ['Primul punct al dreptei', 'Al doilea punct'] },
@@ -1701,7 +1701,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
     writeLocal(LETTERS_KEY, String(px))
   }
   // the Cursor on an empty place draws a rectangle that takes the free drawing and the texts in it (22 November
-  // 2026, asked for after a lesson); the board itself moves with Mută tabla
+  // 2026, asked for after a lesson); the board itself moves with Mută planul
   const [boxSel, setBoxSel] = useState<string[]>([])
   const [marquee, setMarquee] = useState<Rect | null>(null)
   useEffect(() => setBoxSel([]), [tool])
@@ -2737,7 +2737,9 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
 
   const sel = scene.objects.find((o) => o.id === selected)
   const toolInfo = TOOLS.find((t) => t.id === tool)!
-  const hint = toolInfo.hint[Math.min(pending.length, toolInfo.hint.length - 1)]
+  // a sheet of the notebook does not move: its Cursor says nothing about that
+  const fullHint = toolInfo.hint[Math.min(pending.length, toolInfo.hint.length - 1)]
+  const hint = sheet ? fullHint.replace('; planul îl muți cu Mută planul; rotița = zoom', '') : fullHint
 
   // ---------- the layout of the writing (12 November 2026) ----------
   {
@@ -2826,7 +2828,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           <button
             key={t.id}
             className={'tool' + (tool === t.id && (!sheet || sheet.active) ? ' active' : '') + (t.id === 'move' || t.id === 'pan' ? ' wide labeled' : '')}
-            title={t.id === 'move' ? 'Cursor (Esc)' : t.id === 'pan' ? 'Mută tabla (sau: click dreapta / Space + trage)' : t.label}
+            title={t.id === 'move' ? 'Cursor (Esc)' : t.id === 'pan' ? 'Mută planul (sau: click dreapta / Space + trage)' : t.label}
             onClick={() => { changeTool(t.id); sheet?.onActivate() }}
           >
             <ToolIcon name={t.id} />
@@ -2860,7 +2862,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           <button className="tool wide" onClick={() => setView({ cx: 0, cy: 0, scale: 40 })} title="Centrează">⌖</button>
           <button className="tool wide" onClick={exportPng} title="Exportă PNG">PNG</button>
           <button className="tool wide" onClick={exportSvg} title="Exportă SVG">SVG</button>
-          <button className="tool wide danger" title="Golește tabla" onClick={() => scene.objects.length && commit(emptyScene().objects)}>Golește</button>
+          <button className="tool wide danger" title="Golește planul" onClick={() => scene.objects.length && commit(emptyScene().objects)}>Golește</button>
         </>}
       </div>
   )
@@ -3028,7 +3030,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           </svg>
           {!readOnly && (!sheet || sheet.active) && <div className="board-status">
             <b>{toolInfo.label}:</b> {flashMsg ? <span className="flash">{flashMsg}</span> : hint}
-            {tool !== 'move' && tool !== 'pan' && <span className="muted">· Esc = cursor{!sheet && ' · click dreapta + trage = mută tabla'}</span>}
+            {tool !== 'move' && tool !== 'pan' && <span className="muted">· Esc = cursor{!sheet && ' · click dreapta + trage = mută planul'}</span>}
             {mouse && (!sheet || view.axes) && <span className="coords">({formatNum(mouse.x)}, {formatNum(mouse.y)})</span>}
           </div>}
         </div>
@@ -3145,8 +3147,15 @@ function fitView(scene: Scene, points: Map<string, Vec | null>, size: { w: numbe
     }
   }
   if (!xs.length) return { ...scene.view, scale: Math.min(scene.view.scale, 20) }
-  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const scale = Math.min(80, (size.w - 40) / Math.max(maxX - minX, 1), (size.h - 40) / Math.max(maxY - minY, 1))
+  // a text is as large on screen at any scale: how much of the plane it covers depends on the scale being found
+  const texts = scene.objects.filter((o) => o.type === 'text')
+  let [minX, maxX, minY, maxY, scale] = [0, 0, 0, 0, 40]
+  for (let i = 0; i < 30; i++) {
+    const right = texts.map((o) => o.x + (o.text.length * o.size * 0.55) / scale)
+    const top = texts.map((o) => o.y + o.size / scale)
+    ;[minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs, ...right), Math.min(...ys), Math.max(...ys, ...top)]
+    scale = Math.min(80, (size.w - 40) / Math.max(maxX - minX, 1), (size.h - 40) / Math.max(maxY - minY, 1))
+  }
   return { ...scene.view, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, scale }
 }
 

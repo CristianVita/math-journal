@@ -8,7 +8,7 @@ export default function ParentSummary({ student, sessions, onClose }: {
   sessions: Session[]
   onClose: () => void
 }) {
-  const [period, setPeriod] = useState<Period>('month')
+  const [period, setPeriod] = useState<Period>('last')
   // the chips are kept on the student: next month only what changed is touched
   const [good, setGood] = useState(student.summaryGood ?? [])
   const [work, setWork] = useState(student.summaryWork ?? [])
@@ -93,7 +93,7 @@ export default function ParentSummary({ student, sessions, onClose }: {
         {row('Mai e de lucrat', 'work', work, 'summaryWork', setWork)}
         <button type="button" className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setManaging(!managing)}>{managing ? 'Gata' : 'Modifică lista'}</button>
         <label className="check"><input type="checkbox" checked={money} onChange={(e) => { setMoney(e.target.checked); redo() }} /> Adaugă restul de plată</label>
-        <textarea rows={11} spellCheck={false} value={text} onChange={(e) => { setEdited(e.target.value); setState('') }} />
+        <textarea rows={16} spellCheck={false} value={text} onChange={(e) => { setEdited(e.target.value); setState('') }} />
         <div className="modal-actions">
           {state === 'failed' && <span className="muted">Nu s-a putut copia: selectează textul și apasă Ctrl+C.</span>}
           <button type="button" className="btn" onClick={onClose}>Închide</button>

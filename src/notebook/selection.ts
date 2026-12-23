@@ -60,3 +60,20 @@ export function straightEnds(points: number[][], min = 15, tol = 1.5): [number[]
   }
   return points.every((p) => off(p) <= tol) ? [a, b] : null
 }
+
+/**
+ * The figure a line of ink belongs to, told by the points of the figures (in the sheet's pixels): a side ends in
+ * two of its corners, a circle or an ellipse closes around one.
+ */
+export function figureGroup(points: number[][], corners: { group: string; at: number[] }[]): string | null {
+  const near = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 3
+  if (points.length < 2) return null
+  const [first, last] = [points[0], points[points.length - 1]]
+  const box = boxOf(points)!
+  if (near(first, last)) {
+    const middle = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2]
+    return corners.find((c) => near(c.at, middle))?.group ?? null
+  }
+  const ends = corners.filter((c) => near(c.at, first))
+  return ends.find((a) => corners.some((b) => b !== a && b.group === a.group && near(b.at, last)))?.group ?? null
+}
