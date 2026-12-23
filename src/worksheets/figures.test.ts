@@ -42,6 +42,8 @@ describe('figures of the generated geometry', () => {
           // the share is counted from grade VII up: grades V–VI have points on a line, angles and parallel lines,
           // which the reader does not draw (14 November 2026)
           if (g.grade < 7) continue
+          // a pattern after a book problem that has no figure there stays without one (23 December 2026)
+          if (!got && g.make(seeded(7919 + f), level, f).noFig) continue
           forms++
           if (got) drawn++
           else misses.push(`${g.id} ${level}/${f}: ${g.make(seeded(7919 + f), level, f).text}`)

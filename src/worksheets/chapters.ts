@@ -37,7 +37,8 @@ export const CHAPTERS: Chapter[] = [
   { id: 'quads', title: 'Patrulatere și arii', off: /\bcub|paralelipiped|volum|litr|piramid|prism/i, gens: ['v-rectangle', 'vii-convex-quad', 'vii-parallelogram', 'vii-midline-centroid', 'vii-rectangle', 'vii-rhombus', 'vii-square', 'vii-trapezoid', 'vii-trapezoid-midline', 'vii-quad-areas', 'v-length-perimeter', 'v-area-units', 'v-final-recap-figures'] },
   { id: 'circle', title: 'Cercul', on: /cerc|coard|arcul|tangent|\bdisc/i, gens: ['vi-lines-circle', 'vii-inscribed-angle', 'vii-tangents', 'vii-regular-polygons', 'vii-circle-length-area', 'vii-polygon-elements'] },
   { id: 'solids', title: 'Corpuri: arii și volume', on: /\bcub|paralelipiped|piramid|tetraedr|prism|\bcon\b|\bconul|cilindr|sfer|trunchi|volum|litr|\^3|\bhl|\bml|acvari|piscin|bazin|cutie/i, gens: ['viii-solids', 'viii-cuboid', 'viii-prisms', 'viii-pyramids', 'viii-round', 'viii-frustums', 'viii-elements', 'v-volume-units', 'v-final-measures'] },
-  { id: 'space', title: 'Distanțe și unghiuri în spațiu', gens: ['viii-space', 'viii-dihedral'] },
+  { id: 'space', title: 'Distanțe și unghiuri în spațiu', gens: ['viii-space', 'viii-dihedral',
+    'viii-cm-points', 'viii-cm-parallel-lines', 'viii-cm-line-plane', 'viii-cm-parallel-planes', 'viii-cm-parallel-sections', 'viii-cm-perp-line', 'viii-cm-height-pyramid', 'viii-cm-height-prism', 'viii-cm-height-frustum', 'viii-cm-perp-planes', 'viii-cm-sections', 'viii-cm-projections', 'viii-cm-line-angle', 'viii-cm-diedral', 'viii-cm-three-perp'] },
 ]
 
 /** Whether a generated statement keeps to the subject of the chapter. */

@@ -223,7 +223,7 @@ export function cmLitProductChoice(rng: Rng): Made {
   const a = m(), b = m(), s = pick(rng, [2, 3, 5]), other = t(nz(rng, 3), 'x3yz', 1, s), known = t(-1, 'xy2', 1, s), P = mul(other, known)
   const k = int(rng, 1, 3), f1 = t(1, 'x', 1, 2), f2 = t(-1, 'y', 1, 3), f3 = t(-k * 2, 'yz', 3, 6), f4 = t(1, 'z', 2)
   const res = [mul(a, b), other, mul(mul(f1, f2), mul(f3, f4))]
-  const taskTex = [`${par(a)} \\cdot ${par(b)}`, '', `${par(f1)} \\cdot ${par(f2)} \\cdot ${par(f3)} \\cdot ${tx(f4).replace('\\frac{z}{2}', '0{,}5z')}`]
+  const taskTex = [`${par(a)} \\cdot ${par(b)}`, '', `${par(f1)} \\cdot ${par(f2)} \\cdot ${par(f3)} \\cdot ${tx(f4).replace('\\frac{1}{2}z', '0{,}5z')}`]
   const rows = res.map((r) => choose(rng, tx(r), [tx(mul(t(-1), r)), tx(mul(r, t(2))), tx(mul(r, t(1, 'x'))), tx(t(r.p, r.L, r.q)), tx(t(r.p, r.L, r.q, r.r * 2)), tx(mul(r, t(1, 'y'))), tx(mul(r, t(3)))]))
   return {
     text: lines('Alegeți răspunsul corect:', `a) $${taskTex[0]} = \\ldots$`, rows[0][0], `b) Un produs de doi factori este egal cu $${tx(P)}$, iar unul dintre factori este $${tx(known)}$. Celălalt factor este:`, rows[1][0], `c) $${taskTex[2]} = \\ldots$`, rows[2][0]),

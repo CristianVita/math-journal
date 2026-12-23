@@ -317,9 +317,10 @@ export function cmCubes(rng: Rng): Made {
   // p/(x² − σkx + k²) − r/(x + σk) + s/(x³ + σk³)
   const a = sg * k, tri: P = [1, -a, k * k], num = add(add(mul([p], [1, a]), mul([r], tri), -1), [s])
   const cube = `x^3 ${sg > 0 ? '+' : '-'} ${k ** 3}`
+  const cancels = at(num, -a) === 0
   return {
     text: `Efectuați, pentru $x \\ne ${-a}$: $${fr(p, X(tri))} - ${fr(r, lin(a))} ${s < 0 ? '-' : '+'} ${fr(Math.abs(s), cube)}$.`,
-    solution: lines(`$${cube} = (${lin(a)})(${X(tri)})$ este numitorul comun; $${X(tri)} > 0$ pentru orice $x$.`, show(`${fr(`${cf(p)}(${lin(a)}) - ${cf(r)}(${X(tri)})${sgn(s)}`, cube)} = ${fr(X(num), cube)}`)),
+    solution: lines(`$${cube} = (${lin(a)})(${X(tri)})$ este numitorul comun; $${X(tri)} > 0$ pentru orice $x$.`, show(`${fr(`${cf(p)}(${lin(a)}) - ${cf(r)}(${X(tri)})${sgn(s)}`, cube)} = ${fr(X(num), cube)}${cancels ? ` = ${fr(X(divide(num, -a)), X(tri))}` : ''}`)),
     verify: () => same((x) => p / (x * x - a * x + k * k) - r / (x + a) + s / (x ** 3 + a ** 3), (x) => at(num, x) / (x ** 3 + a ** 3)),
   }
 }
@@ -329,9 +330,14 @@ export function cmFourth(rng: Rng): Made {
   const k = int(rng, 1, 5), p = int(rng, 1, 9), r = int(rng, 1, 9), s = int(rng, 1, 9), k2 = k * k
   const num: P = [s - r, 0, p - r * k2 - s * k2]
   const den = `x^4 - ${k2 * k2}`
+  const d = num[0], short = (b: string) => (d < 0 ? `-${fr(-d, b)}` : fr(d, b))
+  const res = num.every((c) => c === 0) ? '0'
+    : d !== 0 && num[2] === -d * k2 ? short(`x^2 + ${k2}`)
+    : d !== 0 && num[2] === d * k2 ? short(`x^2 - ${k2}`)
+    : d === 0 && num[2] < 0 ? `-${fr(-num[2], den)}` : fr(X(num), den)
   return {
     text: `Efectuați, pentru $x \\ne \\pm ${k}$: $${fr(p, den)} - ${fr(r, `x^2 - ${k2}`)} + ${fr(s, `x^2 + ${k2}`)}$.`,
-    solution: lines(`$${den} = (x^2 - ${k2})(x^2 + ${k2})$ este numitorul comun.`, show(`${fr(`${p} - ${cf(r)}(x^2 + ${k2}) + ${cf(s)}(x^2 - ${k2})`, den)} = ${num[0] === 0 && num[2] < 0 ? `-${fr(-num[2], den)}` : fr(X(num), den)}`)),
+    solution: lines(`$${den} = (x^2 - ${k2})(x^2 + ${k2})$ este numitorul comun.`, show(`${fr(`${p} - ${cf(r)}(x^2 + ${k2}) + ${cf(s)}(x^2 - ${k2})`, den)} = ${res}`)),
     verify: () => same((x) => p / (x ** 4 - k ** 4) - r / (x * x - k2) + s / (x * x + k2), (x) => at(num, x) / (x ** 4 - k ** 4)),
   }
 }
@@ -451,12 +457,14 @@ export function cmCubicValues(rng: Rng): Made {
   const k = int(rng, 2, 7), m = pick(rng, [2, 3, 5, 6, 7, 10, 11]), n = int(rng, k + 1, 30)
   const num = mul([1, k], [1, 0, -m])
   const E = (x: number) => (x * x - m) / (x - k)
+  // (n - k)E(n) + 2tn + t^2 + m = (n + t)^2
+  const t = ((n + m) % 4) + 2
   const prod = (at([1, 0, -m], -1) * at([1, 0, -m], 0) * at([1, 0, -m], 1))
   const den = (-1 - k) * -k * (1 - k)
   return {
-    text: lines(`Fie expresia $E(x) = ${fr(X(num), `x^2 - ${k * k}`)}$, unde $x \\in ${R} \\setminus \\{\\pm ${k}\\}$.`, 'a) Simplificați expresia.', 'b) Calculați $E(-1) \\cdot E(0) \\cdot E(1)$.', `c) Calculați $(${n} - ${k}) \\cdot E(${n}) + ${m}$.`),
-    solution: lines(`a) Grupăm: $${X(num)} = x^2(${lin(k)}) - ${m}(${lin(k)}) = (${lin(k)})(x^2 - ${m})$, deci $E(x) = ${fr(`x^2 - ${m}`, `x - ${k}`)}$.`, `b) $E(-1) \\cdot E(0) \\cdot E(1) = ${fr(1 - m, -1 - k).replace(/\{(-\d+)\}\{(-\d+)\}/, (_, u, v) => `{${-u}}{${-v}}`)} \\cdot ${q(m, k)} \\cdot ${fr(m - 1, k - 1)} = ${q(prod, den)}$.`, `c) $(${n} - ${k}) \\cdot E(${n}) = ${n}^2 - ${m}$, deci rezultatul este $${n * n} = ${n}^2$, pătrat perfect.`),
-    verify: () => same((x) => at(num, x) / (x * x - k * k), E) && near(E(-1) * E(0) * E(1), prod / den) && near((n - k) * E(n) + m, n * n),
+    text: lines(`Fie expresia $E(x) = ${fr(X(num), `x^2 - ${k * k}`)}$, unde $x \\in ${R} \\setminus \\{\\pm ${k}\\}$.`, 'a) Simplificați expresia.', 'b) Calculați $E(-1) \\cdot E(0) \\cdot E(1)$.', `c) Arătați că $(n - ${k}) \\cdot E(n) + ${2 * t}n + ${t * t + m}$ este pătrat perfect pentru orice $n \\in \\mathbb{N}$, $n \\ge ${k + 1}$.`),
+    solution: lines(`a) Grupăm: $${X(num)} = x^2(${lin(k)}) - ${m}(${lin(k)}) = (${lin(k)})(x^2 - ${m})$, deci $E(x) = ${fr(`x^2 - ${m}`, `x - ${k}`)}$.`, `b) $E(-1) \\cdot E(0) \\cdot E(1) = ${fr(1 - m, -1 - k).replace(/\{(-\d+)\}\{(-\d+)\}/, (_, u, v) => `{${-u}}{${-v}}`)} \\cdot ${q(m, k)} \\cdot ${fr(m - 1, k - 1)} = ${q(prod, den)}$.`, `c) $(n - ${k}) \\cdot E(n) = n^2 - ${m}$, deci expresia este $n^2 + ${2 * t}n + ${t * t} = (n + ${t})^2$, pătrat perfect.`),
+    verify: () => same((x) => at(num, x) / (x * x - k * k), E) && near(E(-1) * E(0) * E(1), prod / den) && near((n - k) * E(n) + 2 * t * n + t * t + m, (n + t) ** 2),
   }
 }
 
@@ -508,9 +516,9 @@ export function cmConsecutive(rng: Rng): Made {
   const E = (x: number) => ((x + k) ** 3 - x - k) / (x * (x + 2 * k + 1) + k * (k + 1)) + ((x * x - j * j) * (x + 1)) / ((x - j) * (x + 1))
   const shown = v === j ? v + 1 : v
   return {
-    text: lines(`Fie expresia $E(x) = ${fr(`(x + ${k})^3 - x - ${k}`, `x(x + ${2 * k + 1}) + ${k * (k + 1)}`)} + ${fr(`(x^2 - ${j * j})(x + 1)`, X(mul([1, 1], [1, -j])))}$.`, `a) Calculați $E(${shown})$.`, `b) Descompuneți în factori $E((n + 1)^3) + E(n^3) - ${2 * (k + j - 1)}$, unde $n$ este număr natural.`),
-    solution: lines(`Prima fracție: $${fr(`(x + ${k - 1})(x + ${k})(x + ${k + 1})`, `(x + ${k})(x + ${k + 1})`)} = x + ${k - 1}$; a doua este $${lin(j)}$. Deci $E(x) = ${X([2, k + j - 1])}$.`, `a) $E(${shown}) = ${2 * shown + k + j - 1}$.`, `b) $2(n + 1)^3 + 2n^3 + ${2 * (k + j - 1)} - ${2 * (k + j - 1)} = 2(2n^3 + 3n^2 + 3n + 1) = 2(2n + 1)(n^2 + n + 1)$.`),
-    verify: () => near(E(shown), 2 * shown + k + j - 1) && [0, 1, 4].every((n) => near(E((n + 1) ** 3) + E(n ** 3) - 2 * (k + j - 1), 2 * (2 * n + 1) * (n * n + n + 1))),
+    text: lines(`Fie expresia $E(x) = ${fr(`(x + ${k})^3 - x - ${k}`, `x(x + ${2 * k + 1}) + ${k * (k + 1)}`)} + ${fr(`(x^2 - ${j * j})(x + 1)`, X(mul([1, 1], [1, -j])))}$.`, `a) Calculați $E(${shown})$.`, `b) Descompuneți în factori $E((n + 1)^3) + E(n^3) - ${2 * (k + j - 2)}$, unde $n$ este număr natural.`),
+    solution: lines(`Prima fracție: $${fr(`(x + ${k - 1})(x + ${k})(x + ${k + 1})`, `(x + ${k})(x + ${k + 1})`)} = x + ${k - 1}$; a doua este $${lin(j)}$. Deci $E(x) = ${X([2, k + j - 1])}$.`, `a) $E(${shown}) = ${2 * shown + k + j - 1}$.`, `b) $2(n + 1)^3 + 2n^3 + ${2 * (k + j - 1)} - ${2 * (k + j - 2)} = 2(2n^3 + 3n^2 + 3n + 2) = 2(n + 1)(2n^2 + n + 2)$.`),
+    verify: () => near(E(shown), 2 * shown + k + j - 1) && [0, 1, 4].every((n) => near(E((n + 1) ** 3) + E(n ** 3) - 2 * (k + j - 2), 2 * (n + 1) * (2 * n * n + n + 2))),
   }
 }
 
@@ -558,9 +566,24 @@ export function cmFourTerms(rng: Rng): Made {
   const s1: P = [1, 0, k2]
   const num = add(add(add([m, 0, 0, 0], mul([p], mul([1, -k], s1)), -1), mul([r], mul([1, k], s1))), mul([s, 0], [1, 0, -k2]), -1)
   const den = `x^4 - ${k2 * k2}`
+  let top: P = num.slice(num.findIndex((c) => c !== 0))
+  const left = ([[1, -k], [1, k], [1, 0, k2]] as P[]).filter((factor) => {
+    const rest = top.slice(), quot: P = []
+    while (rest.length >= factor.length) {
+      const c = rest.shift()!
+      quot.push(c)
+      factor.slice(1).forEach((v, i) => { rest[i] -= c * v })
+    }
+    if (!quot.length || rest.some((c) => c !== 0)) return true
+    top = quot
+    return false
+  })
+  const linear = left.filter((factor) => factor.length === 2)
+  const bottom = [linear.length === 2 ? `x^2 - ${k2}` : linear.length ? X(linear[0]) : '', left.some((factor) => factor.length === 3) ? `x^2 + ${k2}` : ''].filter(Boolean)
+  const res = left.length === 3 ? fr(X(num), den) : fr(X(top), bottom.length > 1 ? bottom.map((b) => `(${b})`).join('') : bottom[0])
   return {
     text: `Efectuați, pentru $x \\ne \\pm ${k}$: $${fr(`${m}x^3`, den)} - ${fr(p, lin(k))} + ${fr(r, lin(-k))} - ${fr(`${cf(s)}x`, `x^2 + ${k2}`)}$.`,
-    solution: lines(`$${den} = (x - ${k})(x + ${k})(x^2 + ${k2})$ este numitorul comun.`, `Numărătorul: $${m}x^3 - ${cf(p)}(x - ${k})(x^2 + ${k2}) + ${cf(r)}(x + ${k})(x^2 + ${k2}) - ${cf(s)}x(x^2 - ${k2}) = ${X(num)}$.`, show(`${fr(X(num), den)}`)),
+    solution: lines(`$${den} = (x - ${k})(x + ${k})(x^2 + ${k2})$ este numitorul comun.`, `Numărătorul: $${m}x^3 - ${cf(p)}(x - ${k})(x^2 + ${k2}) + ${cf(r)}(x + ${k})(x^2 + ${k2}) - ${cf(s)}x(x^2 - ${k2}) = ${X(num)}$.`, show(left.length === 3 ? res : `${fr(X(num), den)} = ${res}`)),
     verify: () => same((x) => (m * x ** 3) / (x ** 4 - k ** 4) - p / (x + k) + r / (x - k) - (s * x) / (x * x + k2), (x) => at(num, x) / (x ** 4 - k ** 4)),
   }
 }
@@ -688,7 +711,7 @@ export function cmSquarePlus(rng: Rng): Made {
     const s = m + 1, num = mul([2 * k, 2 * m], [1, -p])
     const x0 = range(0, 200).find((x) => (k * x + s) % 10 === 0)
     if (x0 === undefined) continue
-    const total = q(N + 1, k * s * (k * (N + 1) + s))
+    const total = q(N + 1, s * (k * (N + 1) + s))
     return {
       text: lines(`Fie expresia $E(x) = (${X([k, m])})^2 + ${fr(X(num), lin(-p))} + 1$.`, `a) Simplificați fracția $${fr(X(num), lin(-p))}$.`, 'b) Scrieți $E(x)$ ca pătratul unui binom.', 'c) Determinați cel mai mic număr natural $x$ pentru care $E(x)$ se divide cu 100.', `d) Calculați $F(0) + F(1) + \\ldots + F(${N})$, unde $F(x) = ${fr(X([k, s]), `(${X([k, k + s])}) \\cdot E(x)`)}$.`),
       solution: lines(`a) $${X(num)} = (${lin(-p)})(${X([2 * k, 2 * m])})$, deci fracția este $${X([2 * k, 2 * m])}$, pentru $x \\ne ${p}$.`, `b) $E(x) = (${X([k, m])})^2 + 2(${X([k, m])}) + 1 = (${X([k, s])})^2$.`, `c) $E(x)$ se divide cu 100 când $${X([k, s])}$ se divide cu 10; cel mai mic $x$ natural este $${x0}$.`, `d) $F(x) = ${fr(1, `(${X([k, s])})(${X([k, k + s])})`)} = ${fr(1, k)}\\left(${fr(1, X([k, s]))} - ${fr(1, X([k, k + s]))}\\right)$, deci suma este $${fr(1, k)}\\left(${fr(1, s)} - ${fr(1, k * (N + 1) + s)}\\right) = ${total}$.`),

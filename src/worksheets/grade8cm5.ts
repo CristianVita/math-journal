@@ -416,9 +416,10 @@ export function cmHeron(rng: Rng): Made {
     if (d <= 0 || new Set(s).size < 3 || s.every((n) => rootParts(n)[1] === 1)) continue
     const [k, m] = rootParts(d), area = surd(k, 4, m)
     return {
-      text: `Aria unui triunghi cu laturile $a$, $b$, $c$ este $S = \\sqrt{p(p - a)(p - b)(p - c)}$, unde $p = \\frac{a + b + c}{2}$ (formula lui Heron). Calculați aria triunghiului cu $a = ${root(A)}$, $b = ${root(B)}$ și $c = ${root(C)}$.`,
+      text: listed('', ['Efectuați $(a + b + c)(-a + b + c)(a - b + c)(a + b - c)$', `Aria unui triunghi cu laturile $a$, $b$, $c$ este $S = \\sqrt{p(p - a)(p - b)(p - c)}$, unde $p = \\frac{a + b + c}{2}$ (formula lui Heron). Calculați aria triunghiului cu $a = ${root(A)}$, $b = ${root(B)}$ și $c = ${root(C)}$`]).trim(),
       solution: lines(
-        'Înlocuim $p$ și desfacem produsul cu formulele de calcul prescurtat:',
+        'a) $(a + b + c)(-a + b + c)(a - b + c)(a + b - c) = [(b + c)^2 - a^2] \\cdot [a^2 - (b - c)^2] = 2(a^2b^2 + b^2c^2 + c^2a^2) - (a^4 + b^4 + c^4)$',
+        'b) Înlocuim $p$: sub radical apare produsul de la a), împărțit la 16. Deci:',
         show('S = \\frac{1}{4}\\sqrt{2(a^2b^2 + b^2c^2 + c^2a^2) - (a^4 + b^4 + c^4)}'),
         `Aici $a^2 = ${A}$, $b^2 = ${B}$, $c^2 = ${C}$:`,
         show(`S = \\frac{1}{4}\\sqrt{2(${A * B} + ${B * C} + ${C * A}) - (${A * A} + ${B * B} + ${C * C})} = \\frac{1}{4}\\sqrt{${d}} = ${area}`),

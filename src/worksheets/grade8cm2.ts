@@ -122,7 +122,7 @@ export function cmRelations(rng: Rng): Made {
     [`${q(p, k)} < x`, mk(f(p, k), null, false, false)],
   ] as [string, J][]).slice(0, 4)
   return {
-    text: lines('Scrieți sub formă de interval mulțimea numerelor reale $x$ care satisfac relația:', ...items.map(([t], i) => `${'abcd'[i]}) $${t}$`)),
+    text: lines('Scrieți sub formă de interval mulțimea numerelor reale $x$ care satisfac relația, apoi reprezentați fiecare interval pe axa numerelor:', ...items.map(([t], i) => `${'abcd'[i]}) $${t}$`)),
     solution: lines('Citim relația de la numărul cel mai mic spre cel mai mare; semnele $\\le$ și $\\ge$ dau paranteză dreaptă.', ...items.map(([, i], k2) => `${'abcd'[k2]}) $x \\in ${tx(i)}$`)),
     verify: () => u < v && p / k > u,
   }
@@ -167,10 +167,13 @@ export function cmPointOps(rng: Rng): Made {
 /** Intersections and unions of two intervals, with the answer chosen out of four. */
 function pairChoice(rng: Rng, union: boolean, pair: () => [J, J]): Made {
   const items = range(0, 2).map(() => {
-    const [u, v] = pair(), op = union ? cupT : capT, c = union ? cup(u, v) : cap(u, v)
+    const [u, v] = pair(), op = union ? cupT : capT, met = union ? cup(u, v) : cap(u, v)
+    // a single point has no "other brackets" to offer as wrong answers
+    const c = met && met.a && met.b && met.a.v === met.b.v ? null : met
     const right = op(u, v)
     const wrong = c ? [tx(flip(c, !c.l, c.r)), tx(flip(c, c.l, !c.r)), tx(flip(c)), tx(u), tx(v), union ? capT(u, v) : cupT(u, v), '\\varnothing'] : [tx(u), tx(v), cupT(u, v), '\\varnothing', R]
-    const [row, letter] = choose(rng, right, wrong)
+    // (-inf, +inf) is R written differently: not a wrong answer
+    const [row, letter] = choose(rng, right, right === R ? wrong.filter((w) => w !== tx(mk(null, null, false, false))) : wrong)
     return { task: `${tx(u)} ${union ? '\\cup' : '\\cap'} ${tx(v)}`, right, row, letter, u, v }
   })
   return {
@@ -251,7 +254,7 @@ export function cmModulusLe(rng: Rng): Made {
     if (gcd(gcd(k, s), c) !== 1) continue
     const M = c * d, I = mk(f(s - M, k), f(s + M, k), !strict, !strict), rel = strict ? '<' : '\\le'
     return {
-      text: `Scrieți sub formă de interval mulțimea $A = \\left\\{x \\in ${R} \\;\\middle|\\; \\left|${inMod(k, s, c)}\\right| ${rel} ${d}\\right\\}$.`,
+      text: `Scrieți sub formă de interval mulțimea $A = \\left\\{x \\in ${R} \\;\\middle|\\; \\left|${inMod(k, s, c)}\\right| ${rel} ${d}\\right\\}$ și reprezentați-o pe axa numerelor.`,
       solution: lines(`Folosim $|y| ${rel} a \\Leftrightarrow -a ${rel} y ${rel} a$${c === 1 ? '' : `, apoi înmulțim cu ${c}`}:`, show(`-${M} ${rel} ${X([k, -s])} ${rel} ${M} \\Leftrightarrow ${s - M} ${rel} ${k}x ${rel} ${s + M}`), show(`A = ${tx(I)}`)),
       verify: () => [I.a!.v, I.b!.v].every((x) => Math.abs(Math.abs((k * x - s) / c) - d) < 1e-9),
     }
@@ -265,7 +268,7 @@ export function cmModulusGe(rng: Rng): Made {
     if (gcd(gcd(k, s), c) !== 1) continue
     const M = c * d, I = mk(null, f(s - M, k), false, !strict), K = mk(f(s + M, k), null, !strict, false), rel = strict ? '>' : '\\ge', inv = strict ? '<' : '\\le'
     return {
-      text: `Scrieți ca reuniune de două intervale mulțimea $A = \\left\\{x \\in ${R} \\;\\middle|\\; \\left|${inMod(k, s, c)}\\right| ${rel} ${d}\\right\\}$.`,
+      text: `Scrieți ca reuniune de două intervale mulțimea $A = \\left\\{x \\in ${R} \\;\\middle|\\; \\left|${inMod(k, s, c)}\\right| ${rel} ${d}\\right\\}$ și reprezentați-o pe axa numerelor.`,
       solution: lines(`Folosim $|y| ${rel} a \\Leftrightarrow y ${inv} -a$ sau $y ${rel} a$${c === 1 ? '' : `, după ce înmulțim cu ${c}`}:`, show(`${X([k, -s])} ${inv} -${M} \\text{ sau } ${X([k, -s])} ${rel} ${M}`), show(`A = ${tx(I)} \\cup ${tx(K)}`)),
       verify: () => [I.b!.v, K.a!.v].every((x) => Math.abs(Math.abs((k * x - s) / c) - d) < 1e-9),
     }

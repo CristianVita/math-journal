@@ -127,6 +127,25 @@ import { KINDS as KCM5 } from './grade8cm5'
 import { KINDS as KCM6 } from './grade8cm6'
 import { KINDS as KCM7 } from './grade8cm7'
 import { KINDS as KCM8 } from './grade8cm8'
+import { KINDS as KCM9 } from './grade8cm9'
+import { KINDS as KCM10 } from './grade8cm10'
+import { KINDS as KCM11 } from './grade8cm11'
+import { CONTEST as CCM12 } from './grade8cm12'
+import { CONTEST as CCM13 } from './grade8cm13'
+import { KINDS as KCM14 } from './grade8cm14'
+import { KINDS as KCM15 } from './grade8cm15'
+import { KINDS as KCM16 } from './grade8cm16'
+import { KINDS as KCM17 } from './grade8cm17'
+import { KINDS as KCM18 } from './grade8cm18'
+import { KINDS as KCM19 } from './grade8cm19'
+import { KINDS as KCM20 } from './grade8cm20'
+import { KINDS as KCM21 } from './grade8cm21'
+import { KINDS as KCM22 } from './grade8cm22'
+import { KINDS as KCM23 } from './grade8cm23'
+import { KINDS as KCM24 } from './grade8cm24'
+import { KINDS as KCM25 } from './grade8cm25'
+import { KINDS as KCM26 } from './grade8cm26'
+import { KINDS as KCM27 } from './grade8cm27'
 import { KINDS as KFIG, CONTEST as CFIG } from './grade5drawn'
 import { KINDS as K6B1 } from './grade6book1'
 import { KINDS as K6B2 } from './grade6book2'
@@ -1129,10 +1148,17 @@ export const GENERATORS: Generator[] = [
 
 /** A kind of grade VIII made only of forms, at least two at each level. */
 function fromForms(id: string, label: string, topic: Kind['topic'], forms: Record<1 | 2 | 3, Form[]>): Generator {
-  return withForms(
-    { id, grade: 8, topic, label, make: (rng, level) => forms[level as 1 | 2 | 3][0](rng) },
-    { 1: forms[1].slice(1), 2: forms[2].slice(1), 3: forms[3].slice(1) },
-  )
+  // a lesson of a book may have no exercise at a level: the page does not offer the kind there
+  const at = (level: Level): Form[] => (level === 4 ? [] : forms[level])
+  return {
+    id, grade: 8, topic, label,
+    forms: (level) => at(level).length,
+    make(rng, level, form) {
+      const list = at(level)
+      const i = form ?? Math.floor(rng() * list.length)
+      return list[((i % list.length) + list.length) % list.length](rng)
+    },
+  }
 }
 
 /**
@@ -1232,7 +1258,8 @@ export const FORM8 = new Map<Form, { gen: string; level: Level; form: number }>(
 // geometry8e.ts (27 November 2026): what the tests of chapter 5 of the same workbook ask, joined to the geometry kinds;
 // geometry8f.ts (28 November 2026): the same for chapter 6; geometry8g.ts (28 November 2026): lessons 5.1, 5.5–5.8
 // grade8cm1.ts (22 December 2026): Clubul matematicienilor VIII, part I, joined after all the forms above
-for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM2, ...KCM3, ...KCM4, ...KCM5, ...KCM6, ...KCM7, ...KCM8]) {
+for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM2, ...KCM3, ...KCM4, ...KCM5, ...KCM6, ...KCM7, ...KCM8, ...KCM9, ...KCM10, ...KCM11,
+  ...KCM14, ...KCM15, ...KCM16, ...KCM17, ...KCM18, ...KCM19, ...KCM20, ...KCM21, ...KCM22, ...KCM23, ...KCM24, ...KCM25, ...KCM26, ...KCM27]) {
   const i = k.joins ? GENERATORS.findIndex((g) => g.id === k.joins) : -1
   const g = i < 0 ? null : GENERATORS[i]
   for (const l of [1, 2, 3] as const) k.forms[l].forEach((f, n) => FORM8.set(f, { gen: g?.id ?? k.id, level: l, form: (g?.forms(l) ?? 0) + n }))
@@ -1251,6 +1278,9 @@ for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM
     },
   }
 }
+
+// Clubul matematicienilor VIII, the lessons "Probleme pentru performanță școlară și olimpiade"
+GENERATORS.push(...[...CCM12, ...CCM13].map((k) => contest(k.id, 8, k.label, k.forms, k.topic)))
 
 // ---------- high school, for the baccalaureate (from 12 November 2026) ----------
 

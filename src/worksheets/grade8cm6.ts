@@ -214,7 +214,8 @@ export function ratQuotients(rng: Rng): Made {
     const [a, b] = two(rng, [2, 3, 5, 6, 7, 10, 11]), s = pick(rng, [1, -1]), D = a - b
     const value = S([a + b, D, 1], [2 * s, D, a * b])
     const t = fr(w([1, a], [s, b]), w([1, a], [-s, b]))
-    return { t, s: chain(t, fr(`(${w([1, a], [s, b])})^2`, D), tx(value)), ok: near(val(value), nv([1, a], [s, b]) / nv([1, a], [-s, b])) }
+    const sq2 = `(${w([1, a], [s, b])})^2`, mid = `${D < 0 ? '-' : ''}${Math.abs(D) === 1 ? sq2 : fr(sq2, Math.abs(D))}`
+    return { t, s: chain(t, mid, tx(value)), ok: near(val(value), nv([1, a], [s, b]) / nv([1, a], [-s, b])) }
   }
   const common = (): Item => {
     const [a, b] = two(rng, [2, 3, 5, 7, 11]), p = pick(rng, [2, 3, 5, 6, 7].filter((n) => n !== a)), k = int(rng, 1, 3)
@@ -708,9 +709,9 @@ export function fcBracketPowers(rng: Rng): Made {
   }
   const power = (): Item => {
     const k = int(rng, 2, 7), n = nonZero(rng, -6, 6), e = int(rng, 2, 3)
-    const u = X([k, n])
+    const u = X([k, n], 'm')
     const t = `${k}m(${u})^${e} - (${u})^${e}`
-    return { t, s: `(${u})^${e}(${k}m - 1)`, ok: eq3((m) => k * m * (k * m + n) ** e - (k * m + n) ** e, (m) => ((k * m + n) ** e) * (k * m - 1)) }
+    return { t, s: n === -1 ? `(${u})^${e}(${u}) = (${u})^${e + 1}` : `(${u})^${e}(${k}m - 1)`, ok: eq3((m) => k * m * (k * m + n) ** e - (k * m + n) ** e, (m) => ((k * m + n) ** e) * (k * m - 1)) }
   }
   const letters = (): Item => {
     const k = int(rng, 1, 6), j = int(rng, 1, 6)
@@ -726,7 +727,7 @@ export function fcBracketProducts(rng: Rng): Made {
   const chainOne = (): Item => {
     const [a, b, c] = shuffle(rng, [1, 2, 3, 4, 5, 6, 7]).slice(0, 3)
     const s = a + c, g = s % 2 === 0 ? 2 : 1
-    const res = g === 2 ? `2(x + ${b})(x + ${s / 2})` : `(x + ${b})(2x + ${s})`
+    const res = g === 2 ? (s / 2 === b ? `2(x + ${b})^2` : `2(x + ${b})(x + ${s / 2})`) : `(x + ${b})(2x + ${s})`
     const t = `(x + ${a})(x + ${b}) + (x + ${b})(x + ${c})`
     return { t, s: `(x + ${b})(x + ${a} + x + ${c}) = ${res}`, ok: eq3((x) => (x + a) * (x + b) + (x + b) * (x + c), (x) => (x + b) * (2 * x + s)) }
   }
@@ -1207,8 +1208,8 @@ export function fcMinimum(rng: Rng): Made {
     return { t, s: `F(x) = \\left(x ${b < 0 ? '-' : '+'} ${q(Math.abs(b), 2)}\\right)^2 ${n < 0 ? '-' : '+'} ${q(Math.abs(n), d)}, \\text{ minimul este } ${q(n, d)}`, ok: near((-b / 2) ** 2 + b * (-b / 2) + c, n / d) }
   }
   const integer = (): Item => {
-    const k = int(rng, 1, 9), r = 2 * k - 1, d = pick(rng, [1, 3, 5])
-    // (2x − p)(2x − p − 2d) = (2x − p − d)² − d², with p + d odd
+    const k = int(rng, 1, 9), r = 2 * k - 1, d = pick(rng, [2, 4, 6])
+    // (2x − p)(2x − p − 2d) = (2x − p − d)² − d², with d even, so p is odd
     const p = r - d, q0 = r + d
     const f = (x: number) => (2 * x - p) * (2 * x - q0)
     const min = 1 - d * d

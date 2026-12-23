@@ -1,7 +1,7 @@
 // Clubul matematicienilor VIII, part I, lesson I.3 (inequations), pp. 27–31; answers on pp. 209–210.
 // Exersare = level 1, Consolidare = 2, Aprofundare = 3. "Șapte stele" (ex. 27–29) is skipped.
 // Book error: ex. 18 b answers 83 … 91, but 85 + 87 + 89 + 91 + 93 = 445 < 450 too.
-import { gcd, int, nonZero, pick, shuffle, type Rng } from './tex'
+import { de, gcd, int, nonZero, pick, shuffle, type Rng } from './tex'
 import type { Made } from './generators'
 import { FLIP, N, R, X, Z, cf, fr, holds, lines, q, range, setOf, sgn, show, type Kind8 } from './alg8'
 import { axis, cap, capT, choose, dec, f, mk, n, rt, tx, type E, type J } from './grade8cm2'
@@ -254,7 +254,7 @@ export function cmDwarfs(rng: Rng): Made {
     const ok = range(1, 99).filter((a) => (S - 21 - a) % 7 === 0 && (S - 21 - a) / 7 > 3 * a), a = Math.max(...ok), young = (S - 21 - a) / 7
     return {
       text: `Albă ca Zăpada și cei șapte pitici au împreună $${S}$ de ani. Vârstele piticilor sunt numere naturale consecutive, iar cel mai mic pitic are mai mult decât triplul vârstei Albei ca Zăpada. Aflați vârsta maximă pe care o poate avea Albă ca Zăpada.`.replace(/\$(\d*0[1-9]|\d*1\d)\$ de ani/, '$$$1$$ ani'),
-      solution: lines('Notăm cu $a$ vârsta ei și cu $n$ vârsta celui mai mic pitic:', show(`a + n + (n + 1) + \\ldots + (n + 6) = ${S} \\Rightarrow a + 7n = ${S - 21}`), `Din $n > 3a$ rezultă $${S - 21} > a + 21a = 22a$, deci $a < ${q(S - 21, 22)}$.`, `În plus, $${S - 21} - a$ trebuie să fie divizibil cu 7. Cea mai mare valoare este $a = ${a}$ (piticii au de la ${young} la ${young + 6} ani).`),
+      solution: lines('Notăm cu $a$ vârsta ei și cu $n$ vârsta celui mai mic pitic:', show(`a + n + (n + 1) + \\ldots + (n + 6) = ${S} \\Rightarrow a + 7n = ${S - 21}`), `Din $n > 3a$ rezultă $${S - 21} > a + 21a = 22a$, deci $a < ${q(S - 21, 22)}$.`, `În plus, $${S - 21} - a$ trebuie să fie divizibil cu 7. Cea mai mare valoare este $a = ${a}$ (piticii au de la ${young} la ${de(young + 6)} ani).`),
       verify: () => ok.length > 0 && a + 7 * young + 21 === S && young > 3 * a,
     }
   }
@@ -265,8 +265,8 @@ export function cmContest(rng: Rng): Made {
   const Q = pick(rng, [20, 25, 30, 40, 50]), p = pick(rng, [3, 4, 5]), m = pick(rng, [1, 2]), T = 5 * int(rng, Math.ceil((p * Q) / 15), Math.floor((p * Q) / 6))
   const w = Math.floor((p * Q - T) / (p + m))
   return {
-    text: `La un concurs sunt $${Q}$ de întrebări. Un răspuns corect aduce $${p}$ puncte, iar unul greșit scade $${m}$ ${m === 1 ? 'punct' : 'puncte'}. Pentru calificare sunt necesare cel puțin $${T}$ de puncte. Un elev răspunde la toate întrebările. Care este numărul maxim de răspunsuri greșite cu care se califică?`,
-    solution: lines('Notăm cu $n$ numărul răspunsurilor greșite; cele corecte sunt $' + `${Q} - n` + '$.', show(`${p}(${Q} - n) - ${cf(m)}n \\ge ${T} \\Leftrightarrow ${p + m}n \\le ${p * Q - T} \\Leftrightarrow n \\le ${q(p * Q - T, p + m)}`), `Cel mult ${w} răspunsuri greșite.`),
+    text: `La un concurs sunt $${Q}$ de întrebări. Un răspuns corect aduce $${p}$ puncte, iar unul greșit scade $${m}$ ${m === 1 ? 'punct' : 'puncte'}. Pentru calificare sunt necesare cel puțin $${T}$ ${de(T).endsWith(' de') ? 'de ' : ''}puncte. Un elev răspunde la toate întrebările. Care este numărul maxim de răspunsuri greșite cu care se califică?`,
+    solution: lines('Notăm cu $n$ numărul răspunsurilor greșite; cele corecte sunt $' + `${Q} - n` + '$.', show(`${p}(${Q} - n) - ${cf(m)}n \\ge ${T} \\Leftrightarrow ${p + m}n \\le ${p * Q - T} \\Leftrightarrow n \\le ${q(p * Q - T, p + m)}`), `Cel mult ${de(w)} răspunsuri greșite.`),
     verify: () => p * (Q - w) - m * w >= T && p * (Q - w - 1) - m * (w + 1) < T,
   }
 }
@@ -298,6 +298,9 @@ export function cmTriangleSides(rng: Rng): Made {
 
 // ---------- Aprofundare ----------
 
+/** u without the bounded interval v: what is left of u on each side of v. */
+const minus = (u: J, v: J) => [capT(u, mk(null, v.a, false, !v.l)), capT(u, mk(v.b, null, !v.r, false))].filter((t) => t !== '\\varnothing').join(' \\cup ') || '\\varnothing'
+
 /** p. 30, ex. 20 */
 export function cmSetsFromInequations(rng: Rng): Made {
   const c = nonZero(rng, -4, 4), r = int(rng, 3, 8), k = int(rng, 2, 5), s = nonZero(rng, -7, 7), t = int(rng, 1, 4)
@@ -308,8 +311,8 @@ export function cmSetsFromInequations(rng: Rng): Made {
   const A = mk(n(c - r), n(c + r), false, false), B = mk(lo, hi, true, true)
   const inB = (x: number) => Math.abs(k * x - s) <= t * d, ints = range(-40, 40).filter(inB)
   return {
-    text: `Fie $A$ mulțimea soluțiilor inecuației $|x${sgn(-c)}| < ${r}$ și $B$ mulțimea soluțiilor inecuației $\\left|${t === 1 ? X([k, -s]) : fr(X([k, -s]), t)}\\right| \\le ${d}$. Scrieți $A$ și $B$ ca intervale și determinați $A \\cap B$, $A \\cup B$, $A \\cap ${N}$, $B \\cap ${Z}$.`,
-    solution: lines(show(`A = ${tx(A)}, \\qquad B = ${tx(B)}`), show(`A \\cap B = ${capT(A, B)}, \\quad A \\cup B = ${cap(A, B) ? tx(mk(A.a!.v <= B.a!.v ? A.a : B.a, A.b!.v >= B.b!.v ? A.b : B.b, A.a!.v <= B.a!.v ? B.a!.v === A.a!.v : true, A.b!.v >= B.b!.v ? B.b!.v === A.b!.v : true)) : `${tx(A)} \\cup ${tx(B)}`}`), show(`A \\cap ${N} = ${setOf(range(Math.max(0, c - r + 1), c + r - 1))}, \\qquad B \\cap ${Z} = ${setOf(ints)}`)),
+    text: `Fie $A$ mulțimea soluțiilor inecuației $|x${sgn(-c)}| < ${r}$ și $B$ mulțimea soluțiilor inecuației $\\left|${t === 1 ? X([k, -s]) : fr(X([k, -s]), t)}\\right| \\le ${d}$. Scrieți $A$ și $B$ ca intervale și determinați $A \\cap B$, $A \\setminus B$, $B \\setminus A$, $A \\cap ${N}$, $B \\cap ${Z}$.`,
+    solution: lines(show(`A = ${tx(A)}, \\qquad B = ${tx(B)}`), show(`A \\cap B = ${capT(A, B)}`), show(`A \\setminus B = ${minus(A, B)}, \\qquad B \\setminus A = ${minus(B, A)}`), show(`A \\cap ${N} = ${setOf(range(Math.max(0, c - r + 1), c + r - 1))}, \\qquad B \\cap ${Z} = ${setOf(ints)}`)),
     verify: () => lo.v < hi.v && ints.every((x) => x >= lo.v && x <= hi.v),
   }
 }
