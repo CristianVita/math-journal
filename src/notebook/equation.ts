@@ -144,10 +144,11 @@ function readFactor(p: Reader): Factor | null {
     return { kind: 'root', terms: f.kind === 'group' && !f.exp ? f.terms : [{ neg: false, factors: [f], den: null }] }
   }
   if (p.c === '^') {
-    const e = /^\^\(?(\d+)\)?/.exec(p.s.slice(p.i))
+    // x^2 or x^(2): a bare exponent must leave the bracket that closes after it, as in (x + x²)
+    const e = /^\^(?:\((\d+)\)|(\d+))/.exec(p.s.slice(p.i))
     if (!e) return null
     p.i += e[0].length
-    f = { ...f, exp: e[1] }
+    f = { ...f, exp: e[1] ?? e[2] }
   }
   return f
 }
@@ -320,6 +321,121 @@ export function splitAt(e: Equation, layout: EqLayout, size: number, from: numbe
   return null
 }
 
+// ---------- common factor ----------
+
+/** A sum inside a side: the side itself (`path` empty) or a bracket, reached by pairs (term, factor). */
+export interface SumAt { side: 'l' | 'r'; path: number[] }
+/** Where such a sum is drawn: from x1 to x2, with its baseline at y. */
+export interface SumBox { at: SumAt; x1: number; x2: number; y: number }
+
+const gcd2 = (a: number, b: number): number => (b ? gcd2(b, a % b) : a)
+
+/**
+ * The common factor of the terms of a sum and what is left of them: x² + x → x and (x + 1); null when there is none.
+ * Powers of numbers stay powers (2¹⁰ + 2⁸ → 2⁸); a denominator stays with what is left of its term.
+ */
+export function commonFactor(terms: Term[]): { factor: Factor[]; rest: Term[] } | null {
+  if (terms.length < 2 || terms.some((t) => t.pm)) return null
+  // the numbers written somewhere as a power: a plain number is taken apart by them too (2⁵ + 8 → 2³)
+  const bases = new Set(terms.flatMap((t) => t.factors.flatMap((f) => (f.kind === 'num' && f.exp && /^\d+$/.test(f.n) && Number(f.n) > 1 ? [Number(f.n)] : []))))
+  // each term as a whole coefficient and powers of what else it holds (letters, brackets, roots), matched as written
+  const split = terms.map((t) => {
+    let coef = 1
+    const powers = new Map<string, { base: Factor; n: number }>(), others: Factor[] = []
+    const count = (base: Factor, n: number) => {
+      const key = factorText(base)
+      powers.set(key, { base, n: (powers.get(key)?.n ?? 0) + n })
+    }
+    for (const f of t.factors) {
+      if (f.kind === 'num') {
+        if (!/^\d+$/.test(f.n)) others.push(f)
+        else if (bases.has(Number(f.n))) count(NUM(f.n), Number(f.exp ?? 1))
+        else if (f.exp) others.push(f)
+        else coef *= Number(f.n)
+        continue
+      }
+      const { exp, ...rest } = f
+      count(rest as Factor, Number(exp ?? 1))
+    }
+    // the largest base first, so that 8 is not taken for 2·2·2 where 4 is a base
+    for (const b of [...bases].sort((x, y) => y - x)) while (coef > 0 && coef % b === 0) { coef /= b; count(NUM(String(b)), 1) }
+    return { neg: t.neg, coef, powers, others, den: t.den }
+  })
+  const g = split.reduce((a, t) => gcd2(a, t.coef), 0)
+  if (!g) return null
+  const common = [...split[0].powers].map(([key, p]) => ({ key, base: p.base, n: Math.min(...split.map((t) => t.powers.get(key)?.n ?? 0)) })).filter((c) => c.n > 0)
+  if (g === 1 && !common.length) return null
+  const power = (base: Factor, n: number): Factor => (n > 1 ? { ...base, exp: String(n) } : base)
+  // numbers first, as they are written
+  const numbersFirst = (fs: Factor[]) => [...fs.filter((f) => f.kind === 'num'), ...fs.filter((f) => f.kind !== 'num')]
+  const factor = numbersFirst([...(g > 1 ? [NUM(String(g))] : []), ...common.map((c) => power(c.base, c.n))])
+  // a minus on every term goes out in front with the factor
+  const minus = split.every((t) => t.neg)
+  const rest = split.map((t): Term => {
+    const left = [...t.powers].map(([key, p]) => ({ base: p.base, n: p.n - (common.find((c) => c.key === key)?.n ?? 0) })).filter((p) => p.n > 0)
+    const coef = t.coef / g
+    const factors = numbersFirst([...t.others, ...left.map((p) => power(p.base, p.n))])
+    if (coef !== 1 || !factors.length) factors.unshift(NUM(String(coef)))
+    return { neg: minus ? false : t.neg, factors, den: t.den }
+  })
+  return { factor, rest }
+}
+
+/** The terms of the sum at `at`. */
+function sumAt(e: Equation, at: SumAt): Term[] | null {
+  let terms: Term[] = e[at.side]
+  for (let k = 0; k < at.path.length; k += 2) {
+    const f = terms[at.path[k]]?.factors[at.path[k + 1]]
+    if (f?.kind !== 'group') return null
+    terms = f.terms
+  }
+  return terms
+}
+
+/** The sum at `at` written as its common factor times a bracket. */
+export function factorOut(e: Equation, at: SumAt): Equation | null {
+  const terms = sumAt(e, at), c = terms && commonFactor(terms)
+  if (!c) return null
+  const minus = terms!.every((t) => t.neg)
+  const product: Factor[] = [...c.factor, { kind: 'group', terms: c.rest }]
+  // the whole side: it becomes a single term
+  if (!at.path.length) return { ...e, [at.side]: [{ neg: minus, factors: product, den: null }] }
+  const rebuild = (list: Term[], path: number[]): Term[] => list.map((t, i) => {
+    if (i !== path[0]) return t
+    const k = path[1], f = t.factors[k] as Extract<Factor, { kind: 'group' }>
+    if (path.length > 2) return { ...t, factors: t.factors.map((x, j) => (j === k ? { ...f, terms: rebuild(f.terms, path.slice(2)) } : x)) }
+    // a bracket with an exponent keeps its brackets around the product
+    const next: Factor[] = f.exp ? [{ ...f, terms: [{ neg: minus, factors: product, den: null }] }] : product
+    return { ...t, neg: f.exp ? t.neg : t.neg !== minus, factors: [...t.factors.slice(0, k), ...next, ...t.factors.slice(k + 1)] }
+  })
+  return { ...e, [at.side]: rebuild(e[at.side], at.path) }
+}
+
+/** What would be taken out in front of the sum at `at`, as written. */
+export function factorLabel(e: Equation, at: SumAt): string {
+  const terms = sumAt(e, at), c = terms && commonFactor(terms)
+  return c ? (terms!.every((t) => t.neg) ? '−' : '') + productText(c.factor) : ''
+}
+
+/** Whether some sum of the side has a common factor. */
+const factorable = (terms: Term[]): boolean => !!commonFactor(terms) || terms.some((t) => t.factors.some((f) => f.kind === 'group' && factorable(f.terms)))
+
+/**
+ * The sum whose factor is taken out when something in it is let go in front of it, to the left of its bracket
+ * (asked for on 24 December 2026). Both points from the top left corner of the equation.
+ */
+export function factorAt(e: Equation, layout: EqLayout, size: number, from: number[], to: number[]): SumAt | null {
+  // the innermost sum first: the narrowest
+  const inside = layout.sums.filter((s) => from[0] >= s.x1 - 2 && from[0] <= s.x2 + 2 && commonFactor(sumAt(e, s.at) ?? []))
+    .sort((a, b) => a.x2 - a.x1 - (b.x2 - b.x1))
+  for (const s of inside) {
+    // on the other side of the equals sign it is a term moved across
+    if (e.r.length && (s.at.side === 'l' ? to[0] >= layout.eqX : to[0] <= layout.eqX)) continue
+    if (to[0] < s.x1 + size * 0.6 && to[0] > s.x1 - size * 4 && to[0] < from[0] - size * 0.4 && Math.abs(to[1] - (s.y - size * 0.3)) < size * 1.5) return s.at
+  }
+  return null
+}
+
 // ---------- drawing ----------
 
 /** A piece of the drawn equation: text at a baseline (`small` = an exponent), or a fraction bar. From the top left. */
@@ -330,11 +446,11 @@ export type Piece =
   /** the sign of a square root, a broken line ending over what is under it; `part` = what drags with it */
   | { kind: 'radical'; points: number[][]; part?: Part }
 
-export interface EqLayout { w: number; h: number; pieces: Piece[]; /** the middle of the equals sign */ eqX: number }
+export interface EqLayout { w: number; h: number; pieces: Piece[]; /** the sums, for taking a factor out */ sums: SumBox[]; /** the middle of the equals sign */ eqX: number }
 
 type Measure = (text: string) => number
-type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]]; of?: Part } | { root: Item[]; part?: Part; n?: string }
-interface Built { w: number; up: number; down: number; pieces: Piece[] }
+type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]]; of?: Part } | { open: SumAt } | { close: SumAt } | { root: Item[]; part?: Part; n?: string }
+interface Built { w: number; up: number; down: number; pieces: Piece[]; sums: SumBox[] }
 
 const MINUS = '−'
 /** An exponent's size, against the line's. */
@@ -343,27 +459,28 @@ export const SUP_SCALE = 0.62
 /** The equation laid out in lines of text, exponents and fraction bars, at this font size. */
 export function layoutEquation(e: Equation, size: number, measure: Measure): EqLayout {
   const gap = size * 0.28
-  const factorItems = (f: Factor, part: Part | undefined, bare: boolean, expPart?: Part): Item[] => {
+  const marked = (at: SumAt | undefined, items: Item[]): Item[] => (at ? [{ open: at }, ...items, { close: at }] : items)
+  const factorItems = (f: Factor, part: Part | undefined, bare: boolean, expPart?: Part, at?: SumAt): Item[] => {
     const exp: Item[] = f.exp ? [{ text: f.exp, sup: true, part: expPart ?? part }] : []
     if (f.kind === 'num') return [{ text: f.n, part }, ...exp]
     if (f.kind === 'var') return [{ text: f.v, part }, ...exp]
     if (f.kind === 'root') return [{ root: sumItems(f.terms, () => part), part, n: f.n }, ...exp]
-    const inner = sumItems(f.terms, () => part)
+    const inner = sumItems(f.terms, () => part, undefined, at)
     // a bracket alone over or under a fraction bar needs no brackets
-    return bare && !f.exp ? inner : [{ text: '(', part }, ...inner, { text: ')', part }, ...exp]
+    return bare && !f.exp ? marked(at, inner) : [...marked(at, [{ text: '(', part }, ...inner, { text: ')', part }]), ...exp]
   }
-  const productItems = (fs: Factor[], partOf: (k: number) => Part | undefined, inFraction: boolean, expOf?: (k: number) => Part | undefined): Item[] =>
+  const productItems = (fs: Factor[], partOf: (k: number) => Part | undefined, inFraction: boolean, expOf?: (k: number) => Part | undefined, atOf?: (k: number) => SumAt | undefined): Item[] =>
     fs.flatMap((f, k) => [
       ...(needsDot(fs, k) ? [{ text: '·', gap: gap * 0.5, part: partOf(k) }] : []),
-      ...factorItems(f, partOf(k), inFraction && fs.length === 1, expOf?.(k)),
+      ...factorItems(f, partOf(k), inFraction && fs.length === 1, expOf?.(k), atOf?.(k)),
     ])
   /** The terms of a sum; `whole(i)` is what a term drags, `own` the parts of its numbers and denominator, if any. */
-  function sumItems(terms: Term[], whole: (i: number) => Part | undefined, own?: (i: number, kind: 'fac' | 'den' | 'exp', j: number) => Part): Item[] {
+  function sumItems(terms: Term[], whole: (i: number) => Part | undefined, own?: (i: number, kind: 'fac' | 'den' | 'exp', j: number) => Part, at?: SumAt): Item[] {
     return terms.flatMap((t, i) => {
       const part = whole(i)
       const fac = (k: number) => (own && isConst(t.factors[k]) ? own(i, 'fac', k) : part)
       const sign: Item[] = i > 0 ? [{ text: t.pm ? '±' : t.neg ? MINUS : '+', part, gap }] : []
-      const num = productItems(t.factors, fac, !!t.den, (k) => (own && t.factors[k].exp ? own(i, 'exp', k) : undefined))
+      const num = productItems(t.factors, fac, !!t.den, (k) => (own && t.factors[k].exp ? own(i, 'exp', k) : undefined), (k) => at && { side: at.side, path: [...at.path, i, k] })
       let lead: Item[] = []
       if (i === 0 && t.pm) lead = [{ text: '±', part }]
       else if (i === 0 && t.neg) {
@@ -377,25 +494,28 @@ export function layoutEquation(e: Equation, size: number, measure: Measure): EqL
       return [...sign, ...lead, { frac: [num, den], of: own ? part : undefined }]
     })
   }
-  const side = (s: Side, name: 'l' | 'r') => build(sumItems(s, (i) => ({ side: name, kind: 'term', i, j: 0 }), (i, kind, j) => ({ side: name, kind, i, j })), size, measure)
-  // an expression alone: no equals sign and no parts, so nothing can be dragged
+  const side = (s: Side, name: 'l' | 'r') => build(marked({ side: name, path: [] }, sumItems(s, (i) => ({ side: name, kind: 'term', i, j: 0 }), (i, kind, j) => ({ side: name, kind, i, j }), { side: name, path: [] })), size, measure)
+  // an expression alone: no equals sign; something can be dragged only to take a common factor out
   if (!e.r.length) {
-    const only = build(sumItems(e.l, () => undefined), size, measure)
+    const only = factorable(e.l) ? side(e.l, 'l') : build(sumItems(e.l, () => undefined), size, measure)
     const up = Math.max(only.up, size * 0.95), down = Math.max(only.down, size * 0.3)
-    return { w: only.w, h: up + down, pieces: shift(only.pieces, 0, up), eqX: only.w }
+    return { w: only.w, h: up + down, pieces: shift(only.pieces, 0, up), sums: shiftSums(only.sums, 0, up), eqX: only.w }
   }
   const left = side(e.l, 'l')
   const eq = build([{ text: '=', gap: size * 0.4 }], size, measure)
   const right = side(e.r, 'r')
   const up = Math.max(left.up, right.up, size * 0.95), down = Math.max(left.down, right.down, size * 0.3)
-  const pieces: Piece[] = []
+  const pieces: Piece[] = [], sums: SumBox[] = []
   let x = 0
   for (const b of [left, eq, right]) {
+    sums.push(...shiftSums(b.sums, x, up))
     pieces.push(...shift(b.pieces, x, up))
     x += b.w
   }
-  return { w: x, h: up + down, pieces, eqX: left.w + eq.w / 2 }
+  return { w: x, h: up + down, pieces, sums, eqX: left.w + eq.w / 2 }
 }
+
+const shiftSums = (sums: SumBox[], dx: number, dy: number) => sums.map((s) => ({ ...s, x1: s.x1 + dx, x2: s.x2 + dx, y: s.y + dy }))
 
 function shift(pieces: Piece[], dx: number, dy: number): Piece[] {
   return pieces.map((p) => (p.kind === 'text' ? { ...p, x: p.x + dx, y: p.y + dy }
@@ -405,9 +525,11 @@ function shift(pieces: Piece[], dx: number, dy: number): Piece[] {
 
 /** A row of items, with its baseline at y = 0. */
 function build(items: Item[], size: number, measure: Measure): Built {
-  const pieces: Piece[] = []
+  const pieces: Piece[] = [], sums: SumBox[] = [], open = new Map<SumAt, number>()
   let x = 0, up = size * 0.75, down = size * 0.25
   for (const it of items) {
+    if ('open' in it) { open.set(it.open, x); continue }
+    if ('close' in it) { sums.push({ at: it.close, x1: open.get(it.close)!, x2: x, y: 0 }); continue }
     if ('frac' in it) {
       const num = build(it.frac[0], size, measure), den = build(it.frac[1], size, measure)
       const pad = size * 0.15, w = Math.max(num.w, den.w) + 2 * pad
@@ -415,6 +537,7 @@ function build(items: Item[], size: number, measure: Measure): Built {
       const bar = -size * 0.3
       const numBase = bar - size * 0.2 - (num.down - size * 0.25)
       const denBase = bar + size * 0.18 + den.up
+      sums.push(...shiftSums(num.sums, x + (w - num.w) / 2, numBase))
       pieces.push(...shift(num.pieces, x + (w - num.w) / 2, numBase))
       pieces.push({ kind: 'bar', x1: x + pad * 0.4, x2: x + w - pad * 0.4, y: bar, of: it.of })
       pieces.push(...shift(den.pieces, x + (w - den.w) / 2, denBase))
@@ -453,7 +576,7 @@ function build(items: Item[], size: number, measure: Measure): Built {
     pieces.push({ kind: 'text', x: x + g, y: 0, w, text: it.text, part: it.part })
     x += w + 2 * g
   }
-  return { w: x, up, down, pieces }
+  return { w: x, up, down, pieces, sums }
 }
 
 const samePart = (a: Part, b: Part) => a.side === b.side && a.kind === b.kind && a.i === b.i && a.j === b.j

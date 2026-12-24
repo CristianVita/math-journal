@@ -20,7 +20,7 @@ import { InstrumentsBar, linePoints, round, useInstruments } from './useInstrume
 import { SHAPES, shapePoints, shapeStrokes, type ShapeId } from './shapes'
 import { SOLIDS, solidObjects, solidStrokes, type SolidId } from './solids'
 import { fieldLabel, fitCorners, measureShape, SHAPE_FIELDS, solveShape } from './fitShape'
-import { carried, denText, equationText, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, splitAt, splitFraction, SUP_SCALE, type EqLayout, type Part } from './equation'
+import { carried, denText, equationText, factorAt, factorLabel, factorOut, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, splitAt, splitFraction, SUP_SCALE, type EqLayout, type Part } from './equation'
 
 type Tool = 'pen' | 'marker' | 'text' | 'eq' | 'shape' | 'geometry' | 'eraser' | 'select'
 type Paper = 'grid' | 'lines' | 'blank'
@@ -280,11 +280,13 @@ function TermGhost({ note: n, part, from, x, y }: { note: Note; part: Part; from
     return { x: Math.min(...xs), y: Math.min(...ys) - 2, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) + 4 }
   }).filter((b) => b !== null)
   if (!pieces.length) return null
-  const across = part.side === 'l' ? x > n.x + l.eqX : x < n.x + l.eqX
+  const across = !!e.r.length && (part.side === 'l' ? x > n.x + l.eqX : x < n.x + l.eqX)
   // what is carried: as written while on its own side, with the opposite operation once over the equals sign
   // over the denominator of its own fraction: letting go splits the fraction
   const split = splitAt(e, l, n.size, [from[0] - n.x, from[1] - n.y], [x - n.x, y - n.y])
-  const shown = split ? '/ ' + denText(e, split) : carried(e, part, across)
+  // in front of a sum it came from: letting go takes the common factor out
+  const factor = split ? null : factorAt(e, l, n.size, [from[0] - n.x, from[1] - n.y], [x - n.x, y - n.y])
+  const shown = split ? '/ ' + denText(e, split) : factor ? factorLabel(e, factor) : carried(e, part, across)
   measurer ??= document.createElement('canvas').getContext('2d')
   if (measurer) measurer.font = `${n.size}px ${NOTE_FONT}`
   const w = measurer?.measureText(shown).width ?? shown.length * n.size * 0.6
@@ -293,8 +295,8 @@ function TermGhost({ note: n, part, from, x, y }: { note: Note; part: Part; from
       {/* the term has left its place: a gap of paper where it was */}
       {pieces.map((b, i) => <rect key={i} className="nb-eq-from" x={n.x + b.x - 2} y={n.y + b.y} width={b.w + 4} height={b.h} rx={3} />)}
       <line className={'nb-eq-sign' + (across ? ' across' : '')} x1={n.x + l.eqX} x2={n.x + l.eqX} y1={n.y - 4} y2={n.y + l.h + 4} />
-      <rect className={'nb-eq-carry' + (across || split ? ' across' : '')} x={x - w / 2 - 6} y={y - n.size * 0.55} width={w + 12} height={n.size * 1.2} rx={6} />
-      <text x={x - w / 2} y={y + n.size * 0.35} fontFamily={NOTE_FONT} fontSize={n.size} className={'nb-eq-ghost' + (across || split ? ' across' : '')}>{shown}</text>
+      <rect className={'nb-eq-carry' + (across || split || factor ? ' across' : '')} x={x - w / 2 - 6} y={y - n.size * 0.55} width={w + 12} height={n.size * 1.2} rx={6} />
+      <text x={x - w / 2} y={y + n.size * 0.35} fontFamily={NOTE_FONT} fontSize={n.size} className={'nb-eq-ghost' + (across || split || factor ? ' across' : '')}>{shown}</text>
     </g>
   )
 }
@@ -1198,9 +1200,19 @@ export default function NotebookPage() {
       if (!l || !before || e.type !== 'pointerup') return
       // a term of a sum over a fraction bar let go under it: the fraction is split
       const split = splitAt(before, l, n.size, [a.start[0] - n.x, a.start[1] - n.y], [ux - n.x, uy - n.y])
-      // else, dropped on its own side: nothing happens
-      if (!split && (a.part.side === 'l' ? ux <= n.x + l.eqX : ux >= n.x + l.eqX)) return
-      const after = split ? splitFraction(before, split)! : moveAcross(before, a.part)
+      // or let go in front of its sum: the common factor comes out
+      const factor = split ? null : factorAt(before, l, n.size, [a.start[0] - n.x, a.start[1] - n.y], [ux - n.x, uy - n.y])
+      if (!split && !factor) {
+        // an expression has nowhere to send a term: the drag moves the line, as it does elsewhere on it
+        if (!before.r.length) {
+          const moved = { ...n, x: round(Math.max(0, n.x + ux - a.start[0])), y: round(Math.max(0, n.y + uy - a.start[1])) }
+          remember(nb.current, a.before)
+          return setPage(nb.current, a.before.map((s) => (s === n ? moved : s)))
+        }
+        // else, dropped on its own side: nothing happens
+        if (a.part.side === 'l' ? ux <= n.x + l.eqX : ux >= n.x + l.eqX) return
+      }
+      const after = split ? splitFraction(before, split)! : factor ? factorOut(before, factor)! : moveAcross(before, a.part)
       if (typeof after === 'string') return void ask(after, '', true)
       // the new line under it, as on paper, with the equals signs one under the other
       const text = equationText(after)

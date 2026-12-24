@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, type Part, splitAt, splitFraction } from './equation'
+import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, type Part, splitAt, splitFraction, factorAt, factorOut, type Factor, type Term } from './equation'
 
 const eq = (s: string) => parseEquation(s)!
 const P = (side: 'l' | 'r', kind: Part['kind'], i: number, j = 0): Part => ({ side, kind, i, j })
@@ -195,5 +195,92 @@ describe('splitting a fraction', () => {
     expect(splitAt(e, l, size, [mid, bar.y - 12], [mid, bar.y - 10])).toBeNull()
     expect(splitAt(e, l, size, [mid, bar.y + 12], [mid, bar.y + 14])).toBeNull()
     expect(splitAt(e, l, size, [mid, bar.y - 12], [l.w, bar.y + 14])).toBeNull()
+  })
+})
+
+describe('taking a common factor out', () => {
+  const take = (text: string, path: number[] = [], side: 'l' | 'r' = 'l') => {
+    const e = factorOut(parseEquation(text)!, { side, path })
+    return e && equationText(e)
+  }
+  it('takes out numbers, letters and brackets', () => {
+    expect(take('x² + x = 0')).toBe('x(x + 1) = 0')
+    expect(take('(x² + x)', [0, 0])).toBe('x(x + 1)')
+    expect(take('(4xy + 2y)', [0, 0])).toBe('2y(2x + 1)')
+    expect(take('(8x + 4)', [0, 0])).toBe('4(2x + 1)')
+    expect(take('7 = 6x³ − 9x²', [], 'r')).toBe('7 = 3x²(2x − 3)')
+    expect(take('−4x − 8 = 0')).toBe('−4(x + 2) = 0')
+    expect(take('x(x + 1) + 2(x + 1) = 0')).toBe('(x + 1)(x + 2) = 0')
+    expect(take('3(8x + 4) = 1', [0, 1])).toBe('3·4(2x + 1) = 1')
+    expect(take('(2x + 4)/6 = 1', [0, 0])).toBe('2(x + 2)/6 = 1')
+  })
+  it('says nothing is common when it is so', () => {
+    expect(take('x + 1 = 0')).toBeNull()
+  })
+  it('is asked for by dragging in front of the sum', () => {
+    const size = 20, measure = (t: string) => t.length * 10
+    for (const text of ['(8x + 4)', '8x + 4 = 0', '3 = 8x + 4']) {
+      const e = parseEquation(text)!, l = layoutEquation(e, size, measure)
+      const box = l.sums.find((s) => s.x2 - s.x1 > 30)!
+      const y = box.y - 6
+      expect(factorAt(e, l, size, [box.x2 - 5, y], [box.x1 - 3, y])).toEqual(box.at)
+      expect(factorAt(e, l, size, [box.x2 - 5, y], [box.x1 + 30, y])).toBeNull()
+      expect(factorAt(e, l, size, [box.x2 - 5, y], [box.x1 - 3, y + 60])).toBeNull()
+    }
+  })
+})
+
+describe('common factor, any exponents and like terms', () => {
+  const take = (text: string) => {
+    const e = factorOut(parseEquation(text)!, { side: 'l', path: [] })
+    return e && equationText(e)
+  }
+  it('reads a bracket that ends in an exponent', () => {
+    for (const text of ['(x + x²) = 0', '(x + x^2)', '2(x^10 + x^(12))']) expect(parseEquation(text), text).not.toBeNull()
+  })
+  it('keeps powers of numbers as powers', () => {
+    expect(take('2^10 + 2^8 = 0')).toBe('2⁸(2² + 1) = 0')
+    expect(take('2^5 + 8 = 0')).toBe('2³(2² + 1) = 0')
+    expect(take('3^7 − 3^6 + 3^5')).toBe('3⁵(3² − 3 + 1)')
+    expect(take('5^12·2 + 5^11')).toBe('5¹¹(2·5 + 1)')
+  })
+  it('takes the smallest power of each letter, and works on like terms', () => {
+    expect(take('x^15 + x^12')).toBe('x¹²(x³ + 1)')
+    expect(take('4x²y³ − 6x³y')).toBe('2x²y(2y² − 3x)')
+    expect(take('3x² + 5x²')).toBe('x²(3 + 5)')
+    expect(take('x + x')).toBe('x(1 + 1)')
+    expect(take('2x + 4x − 6x')).toBe('2x(1 + 2 − 3)')
+    expect(take('x/2 + x/4')).toBe('x(1/2 + 1/4)')
+  })
+  it('never changes the value: random sums, read back from what is written', () => {
+    let seed = 7
+    const rnd = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n }
+    const value = (terms: Term[], v: Record<string, number>): number => terms.reduce((sum, t) => {
+      const product = (fs: Factor[]) => fs.reduce((p, f) => p * (f.kind === 'num' ? Number(f.n.replace(',', '.')) : f.kind === 'var' ? v[f.v] : f.kind === 'group' ? value(f.terms, v) : Math.sqrt(value(f.terms, v))) ** Number(f.exp ?? 1), 1)
+      return sum + (t.neg ? -1 : 1) * product(t.factors) / (t.den ? product(t.den) : 1)
+    }, 0)
+    const power = (s: string) => (rnd(3) ? s : s + '^' + (2 + rnd(9)))
+    const term = () => {
+      const parts = [rnd(2) ? String(1 + rnd(24)) : rnd(2) ? [2, 3, 5][rnd(3)] + '^' + (1 + rnd(9)) : '']
+      for (const l of ['x', 'y', '(x + 1)']) if (!rnd(3)) parts.push(power(l))
+      const top = parts.filter(Boolean).join('·') || String(1 + rnd(9))
+      return rnd(6) ? top : top + '/' + (2 + rnd(7))
+    }
+    let factored = 0
+    for (let k = 0; k < 6000; k++) {
+      let text = (rnd(4) ? '' : '−') + term()
+      for (let i = rnd(3); i >= 0; i--) text += (rnd(2) ? ' + ' : ' − ') + term()
+      const before = parseEquation(text)!
+      const after = factorOut(before, { side: 'l', path: [] })
+      if (!after) continue
+      factored++
+      const written = parseEquation(equationText(after))!
+      expect(written, text + " -> " + equationText(after)).not.toBeNull()
+      for (const v of [{ x: 1.3, y: 0.7 }, { x: -0.6, y: 1.9 }]) {
+        const want = value(before.l, v), got = value(written.l, v)
+        expect(Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want), 1e4), text + ' -> ' + equationText(after)).toBe(true)
+      }
+    }
+    expect(factored).toBeGreaterThan(1000)
   })
 })
