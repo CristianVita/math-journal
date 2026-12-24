@@ -342,29 +342,32 @@ function PaperBackground({ paper }: { paper: Paper }) {
 }
 
 /**
- * One page as a picture for export: the paper and the strokes, without the instruments. It is as wide as the
- * sheet on screen and tall enough for everything written on it (pages may have been written on a taller window).
+ * One page as a picture for export: the paper and the strokes, without the instruments. It is as wide and as tall
+ * as what is on it, whatever the window and its zoom (24 December 2026: writing made zoomed out was cut off).
  */
 // what is only there while editing a construction, as on the board's own export
 const EDIT_ONLY = '[data-ui], .halo, .halo-pt, .halo-box, .snap-halo, .ghost, .preview'
 
-/** How far down the sheet a page's constructions go, in pixels. */
-function sceneBottom(scene: Scene) {
+/** How far right and down the sheet a page's constructions go, in pixels. */
+function sceneReach(scene: Scene) {
   const { points } = resolve(scene)
-  const toSheet = (y: number) => 300 - y * 40
-  let bottom = 0
-  const see = (y: number) => { bottom = Math.max(bottom, toSheet(y)) }
+  const far = [0, 0]
+  const see = (x: number, y: number) => {
+    far[0] = Math.max(far[0], SHEET_ORIGIN.x + x * 40)
+    far[1] = Math.max(far[1], SHEET_ORIGIN.y - y * 40)
+  }
   for (const o of scene.objects) {
-    if (o.type === 'point') { const p = points.get(o.id); if (p) see(p.y) }
-    else if (o.type === 'text') see(o.y)
-    else if (o.type === 'path') o.points.forEach(([, y]) => see(y))
+    if (o.type === 'point') { const p = points.get(o.id); if (p) see(p.x, p.y) }
+    // the text starts here; a few units are left for what it says
+    else if (o.type === 'text') see(o.x + 5, o.y - 0.5)
+    else if (o.type === 'path') o.points.forEach(([x, y]) => see(x, y))
     else if (o.type === 'circle' || o.type === 'arc') {
       const c = points.get(o.center)
       const t = points.get(o.through)
-      if (c && t) see(c.y - dist(c, t))
+      if (c && t) see(c.x + dist(c, t), c.y - dist(c, t))
     }
   }
-  return bottom
+  return far
 }
 
 /** Paint a page's constructions over its picture: they are drawn by the board itself, off-screen, formulas included. */
@@ -393,14 +396,22 @@ async function paintScene(ctx: CanvasRenderingContext2D, scene: Scene, width: nu
   }
 }
 
-async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, width: number, minHeight: number, title: string) {
+async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, title: string) {
   const { renderToStaticMarkup } = await import('react-dom/server')
-  let bottom = 0
+  let [right, bottom] = sceneReach(scene)
   for (const s of strokes) {
-    if (s.tool === 'text') bottom = Math.max(bottom, s.y + textBox(s).h)
-    else for (const p of s.points) bottom = Math.max(bottom, p[1] + s.size)
+    if (s.tool === 'text') {
+      const box = textBox(s)
+      right = Math.max(right, s.x + box.w)
+      bottom = Math.max(bottom, s.y + box.h)
+    } else for (const [x, y] of s.points) {
+      right = Math.max(right, x + s.size)
+      bottom = Math.max(bottom, y + s.size)
+    }
   }
-  const height = Math.max(minHeight, Math.ceil(Math.max(bottom, sceneBottom(scene)) + 40))
+  // room around the writing; a page with a few words is not blown up to fill the paper
+  const width = Math.max(1000, Math.ceil(right + 40))
+  const height = Math.max(600, Math.ceil(bottom + 40))
   const markup = renderToStaticMarkup(
     <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height}>
       <PaperBackground paper={paper} />
@@ -1233,7 +1244,7 @@ export default function NotebookPage() {
   }
 
   const exportAs = async (kind: 'pdf' | 'docx' | 'png') => {
-    // the size of the sheet at 100%, whatever the zoom; larger only if something was written beyond it while zoomed out
+    // for a plane not on screen: the size of the sheet at 100%, whatever the zoom
     const sheet = bounds ?? { w: 1200, h: 800 }
     const far = reachOf(nb.pages.flat())
     const width = Math.min(sheet.w, Math.max(frame?.w ?? sheet.w, far[0]))
@@ -1248,7 +1259,7 @@ export default function NotebookPage() {
         const shown = i === nb.current ? planeRef.current?.querySelector<SVGSVGElement>('.board-canvas svg') : null
         pictures.push(shown ? await svgElementPicture(shown, EDIT_ONLY, title)
           : nb.scenes[i].plane ? await planePicture(nb.scenes[i], width, height, title)
-          : await pagePicture(nb.pages[i], nb.scenes[i], nb.paper, width, height, title))
+          : await pagePicture(nb.pages[i], nb.scenes[i], nb.paper, title))
       }
       const name = `caiet-${today()}`
       if (kind === 'png') await saveFile(`${name}-pagina-${nb.current + 1}.png`, pictures[0].blob)
