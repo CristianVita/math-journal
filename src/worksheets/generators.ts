@@ -132,6 +132,7 @@ import { KINDS as KCM10 } from './grade8cm10'
 import { KINDS as KCM11 } from './grade8cm11'
 import { CONTEST as CCM12 } from './grade8cm12'
 import { CONTEST as CCM13 } from './grade8cm13'
+import { CONTEST as CCM42 } from './grade8cm42'
 import { KINDS as KCM14 } from './grade8cm14'
 import { KINDS as KCM15 } from './grade8cm15'
 import { KINDS as KCM16 } from './grade8cm16'
@@ -146,6 +147,20 @@ import { KINDS as KCM24 } from './grade8cm24'
 import { KINDS as KCM25 } from './grade8cm25'
 import { KINDS as KCM26 } from './grade8cm26'
 import { KINDS as KCM27 } from './grade8cm27'
+import { KINDS as KCM28 } from './grade8cm28'
+import { KINDS as KCM29 } from './grade8cm29'
+import { KINDS as KCM30 } from './grade8cm30'
+import { KINDS as KCM31 } from './grade8cm31'
+import { KINDS as KCM32 } from './grade8cm32'
+import { KINDS as KCM33 } from './grade8cm33'
+import { KINDS as KCM34 } from './grade8cm34'
+import { KINDS as KCM35 } from './grade8cm35'
+import { KINDS as KCM36 } from './grade8cm36'
+import { KINDS as KCM37 } from './grade8cm37'
+import { KINDS as KCM38 } from './grade8cm38'
+import { KINDS as KCM39 } from './grade8cm39'
+import { KINDS as KCM40 } from './grade8cm40'
+import { KINDS as KCM41 } from './grade8cm41'
 import { KINDS as KFIG, CONTEST as CFIG } from './grade5drawn'
 import { KINDS as K6B1 } from './grade6book1'
 import { KINDS as K6B2 } from './grade6book2'
@@ -977,7 +992,7 @@ const factoring: Kind = {
 }
 
 const quadratic: Kind = {
-  id: 'viii-quadratic', grade: 8, topic: 'Algebră', label: 'Ecuații de gradul II (prin descompunere)',
+  id: 'viii-quadratic', grade: 8, topic: 'Algebră', label: 'Ecuații de gradul II',
   make(rng, level) {
     if (level === 1) {
       const a = int(rng, 1, 12)
@@ -1259,7 +1274,9 @@ export const FORM8 = new Map<Form, { gen: string; level: Level; form: number }>(
 // geometry8f.ts (28 November 2026): the same for chapter 6; geometry8g.ts (28 November 2026): lessons 5.1, 5.5–5.8
 // grade8cm1.ts (22 December 2026): Clubul matematicienilor VIII, part I, joined after all the forms above
 for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM2, ...KCM3, ...KCM4, ...KCM5, ...KCM6, ...KCM7, ...KCM8, ...KCM9, ...KCM10, ...KCM11,
-  ...KCM14, ...KCM15, ...KCM16, ...KCM17, ...KCM18, ...KCM19, ...KCM20, ...KCM21, ...KCM22, ...KCM23, ...KCM24, ...KCM25, ...KCM26, ...KCM27]) {
+  ...KCM14, ...KCM15, ...KCM16, ...KCM17, ...KCM18, ...KCM19, ...KCM20, ...KCM21, ...KCM22, ...KCM23, ...KCM24, ...KCM25, ...KCM26, ...KCM27,
+  // part II (24 December 2026)
+  ...KCM28, ...KCM29, ...KCM30, ...KCM31, ...KCM32, ...KCM33, ...KCM34, ...KCM35, ...KCM36, ...KCM37, ...KCM38, ...KCM39, ...KCM40, ...KCM41]) {
   const i = k.joins ? GENERATORS.findIndex((g) => g.id === k.joins) : -1
   const g = i < 0 ? null : GENERATORS[i]
   for (const l of [1, 2, 3] as const) k.forms[l].forEach((f, n) => FORM8.set(f, { gen: g?.id ?? k.id, level: l, form: (g?.forms(l) ?? 0) + n }))
@@ -1280,7 +1297,7 @@ for (const k of [...K8A, ...K8B, ...K8C, ...K8E, ...K8F, ...K8G, ...KCM1, ...KCM
 }
 
 // Clubul matematicienilor VIII, the lessons "Probleme pentru performanță școlară și olimpiade"
-GENERATORS.push(...[...CCM12, ...CCM13].map((k) => contest(k.id, 8, k.label, k.forms, k.topic)))
+GENERATORS.push(...[...CCM12, ...CCM13, ...CCM42].map((k) => contest(k.id, 8, k.label, k.forms, k.topic)))
 
 // ---------- high school, for the baccalaureate (from 12 November 2026) ----------
 
