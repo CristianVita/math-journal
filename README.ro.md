@@ -83,6 +83,8 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - **⧉ Fereastră nouă:** deschide aplicația într-o a doua fereastră (pe al doilea ecran, de exemplu); Caietul de acolo e separat, deci fiecare ecran are paginile lui, iar celelalte pagini își împart datele
 - **☾ Mod întunecat:** un buton în dreapta barei de sus; pe ecran, foaia fișei și figurile devin deschise pe fond închis, iar PDF-ul și Word-ul tipărite rămân albe. Caietul rămâne alb, ca culorile cernelii să fie aceleași pe ecranul partajat, iar literele punctelor, măsurile și explicațiile uneltelor de pe ele rămân închise la culoare și se citesc
 - **Iconiță în zona de notificări** (Windows): clic stânga readuce aplicația; meniul de la clic dreapta o afișează, îi ascunde ferestrele sau o închide pe loc, după ce salvează tot (butonul X întreabă în continuare)
+- Clic pe litera unui punct și îi schimbi numele, cu orice unealtă în mână (nu Șterge sau Radiera), în Caiet și pe planul cu axe
+- Ecuație: tragi un termen de la numărător sub linia de fracție și fracția se desface în fracții cu același numitor
 
 **Fișe de lucru** (clasele V–VIII, până la Evaluarea Națională)
 - Exerciții generate de aplicație, pe clasă, tip și nivel (ușor, mediu, greu), fiecare cu rezolvarea scrisă în română: ordinea operațiilor, puteri, fracții, zecimale, procente, proporții, numere întregi, radicali, ecuații și inecuații de gradul I, sisteme, descompuneri în factori, ecuații de gradul II prin descompunere; unghiuri, dreptunghiul, Pitagora, arii de patrulatere, Thales și asemănarea, rapoarte trigonometrice în triunghiul dreptunghic, arii și volume ale corpurilor, distanțe și unghiuri în spațiu (teorema celor trei perpendiculare, unghiul diedru), trunchiuri, sfera și secțiuni paralele cu baza

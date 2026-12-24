@@ -1237,6 +1237,119 @@ export function fcMinimum(rng: Rng): Made {
   return build('Determinați valoarea minimă a expresiilor:', [real(), half(), integer()])
 }
 
+/** p. 65, ex. 24: differences of squares with brackets */
+export function fcBracketSquares(rng: Rng): Made {
+  /** A polynomial with its common integer factor taken out, in brackets. */
+  const part = (c: number[]) => {
+    let g = c.reduce((a, b) => gcd(a, Math.abs(b)), 0)
+    if (c[0] < 0) g = -g
+    return { g, t: '(' + X(c.map((v) => v / g)) + ')' }
+  }
+  const both = (l: number[], r: number[]) => {
+    const u = part(l), v = part(r), g = u.g * v.g
+    return (g === 1 ? '' : g === -1 ? '-' : String(g)) + u.t + v.t
+  }
+  const number = (): Item => {
+    const a = nonZero(rng, -9, 9), b = int(rng, 2, 12)
+    const t = '(' + X([1, a]) + ')^2 - ' + b * b
+    const l = [1, a - b], r = [1, a + b]
+    if (a === b || a === -b) return number()
+    return { t, s: t + ' = (' + X(l) + ')(' + X(r) + ')', ok: eq3((x) => (x + a) ** 2 - b * b, (x) => (x + a - b) * (x + a + b)) }
+  }
+  const two = (): Item => {
+    const a = int(rng, 3, 9), b = nonZero(rng, -9, 9), c = int(rng, 1, a - 1), d = nonZero(rng, -9, 9)
+    if (b === d || b === -d) return two()
+    const t = '(' + X([a, b]) + ')^2 - (' + X([c, d]) + ')^2'
+    return { t, s: t + ' = (' + X([a - c, b - d]) + ')(' + X([a + c, b + d]) + ') = ' + both([a - c, b - d], [a + c, b + d]), ok: eq3((x) => (a * x + b) ** 2 - (c * x + d) ** 2, (x) => ((a - c) * x + b - d) * ((a + c) * x + b + d)) }
+  }
+  const square = (): Item => {
+    const a = int(rng, 2, 9), b = int(rng, 1, 9)
+    const t = '(' + X([a, b]) + ')^2 - (' + X([1, -a, 0]) + ')^2'
+    return { t, s: t + ' = (' + X([-1, 2 * a, b]) + ')(' + X([1, 0, b]) + ')', ok: eq3((x) => (a * x + b) ** 2 - (x * x - a * x) ** 2, (x) => (-x * x + 2 * a * x + b) * (x * x + b)) }
+  }
+  return build(INTRO, [number(), two(), square()])
+}
+
+/** p. 67, ex. 46: the same expression in both brackets, noted with one letter */
+export function fcSubstitution(rng: Rng): Made {
+  const item = (equal: boolean): Item => {
+    for (;;) {
+      const k = int(rng, 1, 7), m = nonZero(rng, -7, 7), p = int(rng, 1, 9), r = equal ? p : int(rng, 1, 9)
+      if (!equal && p === r) continue
+      // two equal factors come from brackets that differ by 2t: u(u + 2t) + t²
+      const h = equal ? int(rng, 1, 5) : 0
+      const low = equal ? p - h : 0, d = equal ? 2 * h : p + r, e = equal ? h * h : p * r
+      if (equal && low < 0) continue
+      // the factors found must not split further over the integers
+      const stuck = (c: number) => {
+        const D = m * m - 4 * k * c
+        return (D < 0 || !Number.isInteger(Math.sqrt(D))) && gcd(gcd(k, Math.abs(m)), c) === 1
+      }
+      if (!stuck(p) || !stuck(r)) continue
+      const u = X([k, m, low])
+      const first = '(' + u + ')', second = '(' + X([k, m, low + d]) + ')'
+      const t = first + second + ' + ' + e
+      const res = equal ? '(' + X([k, m, p]) + ')^2' : '(' + X([k, m, p]) + ')(' + X([k, m, r]) + ')'
+      const mid = equal ? '(a + ' + h + ')^2' : '(a + ' + p + ')(a + ' + r + ')'
+      const U = (x: number) => k * x * x + m * x + low
+      return {
+        t,
+        s: 'a = ' + u + ': \\ a(a + ' + d + ') + ' + e + ' = ' + mid + ' = ' + res,
+        ok: eq3((x) => U(x) * (U(x) + d) + e, (x) => (k * x * x + m * x + p) * (k * x * x + m * x + r)),
+      }
+    }
+  }
+  return build('Descompuneți în factori, notând cu $a$ expresia care se repetă:', [item(true), item(false)])
+}
+
+/** p. 67, ex. 50 */
+export function fcPrimeFourth(rng: Rng): Made {
+  const a = int(rng, 1, 15), k = int(rng, 2, 6)
+  const P = (n: number, s: number, c: number) => (n - s) ** 4 + c
+  const prime = (v: number) => v > 1 && Array.from({ length: Math.floor(Math.sqrt(v)) - 1 }, (_, i) => i + 2).every((d) => v % d !== 0)
+  const found = (s: number, c: number) => Array.from({ length: 41 }, (_, n) => n).filter((n) => prime(P(n, s, c)))
+  const good = [a - 1, a + 1]
+  const N = '(n - ' + a + ')'
+  return build('Determinați numerele naturale $n$ pentru care numărul este prim:', [
+    {
+      t: 'P = ' + N + '^4 + 4',
+      s: 'Cu $m = n - ' + a + '$: $m^4 + 4 = (m^2 + 2)^2 - (2m)^2 = (m^2 - 2m + 2)(m^2 + 2m + 2)$. Factorii sunt $(m - 1)^2 + 1$ și $(m + 1)^2 + 1$; numărul e prim doar dacă unul este $1$, adică $m = 1$ sau $m = -1$. Deci $n \\in \\{' + good.join('; ') + '\\}$ și $P = 5$.',
+      ok: found(a, 4).join() === good.join(),
+    },
+    {
+      t: 'Q = n^4 + ' + 4 * k ** 4,
+      s: '$Q = (n^2 - ' + 2 * k + 'n + ' + 2 * k * k + ')(n^2 + ' + 2 * k + 'n + ' + 2 * k * k + ')$. Factorul mai mic este $(n - ' + k + ')^2 + ' + k * k + ' \\ge ' + k * k + ' > 1$, deci $Q$ nu este prim pentru niciun $n$.',
+      ok: found(0, 4 * k ** 4).length === 0,
+    },
+  ])
+}
+
+/** p. 67–68, ex. 51 b, 52 b, d */
+export function fcMinimumMore(rng: Rng): Made {
+  const product = (): Item => {
+    const k = int(rng, 1, 5), m = int(rng, Math.ceil((k * k) / 2), Math.ceil((k * k) / 2) + 6)
+    const t = 'E(x) = (' + X([1, k, m]) + ')(' + X([1, -k, m]) + '), \\ x \\in \\mathbb{R}'
+    const c = 2 * m - k * k
+    const E = (x: number) => (x * x + k * x + m) * (x * x - k * x + m)
+    return { t, s: 'E(x) = ' + poly([[1, 'x^4'], [c, 'x^2'], [m * m, '']]) + ' \\ge ' + m * m + ', \\text{ minimul este } ' + m * m + ', \\text{ pentru } x = 0', ok: Array.from({ length: 201 }, (_, i) => E((i - 100) / 20)).every((v) => v >= m * m - 1e-9) && E(0) === m * m }
+  }
+  const rational = (): Item => {
+    const a = int(rng, 2, 5), h = nonZero(rng, -5, 5), d = int(rng, 2, 7)
+    const t = 'F(x) = (' + X([a, h - d]) + ')(' + X([a, h + d]) + '), \\ x \\in \\mathbb{Q}'
+    if (h === d || h === -d) return rational()
+    const F = (x: number) => (a * x + h - d) * (a * x + h + d)
+    return { t, s: 'F(x) = (' + X([a, h]) + ')^2 - ' + d * d + ' \\ge ' + -d * d + ', \\text{ minimul este } ' + -d * d + ', \\text{ pentru } x = ' + q(-h, a), ok: near(F(-h / a), -d * d) }
+  }
+  const natural = (): Item => {
+    const s = pick(rng, [2, 3, 5, 6, 7, 8, 10, 11, 12]), d = int(rng, 1, 5)
+    const H = (x: number) => (x * x - s) ** 2 - d * d
+    const low = Math.floor(Math.sqrt(s)), x0 = s - low * low <= (low + 1) ** 2 - s ? low : low + 1
+    const t = 'H(x) = ' + poly([[1, 'x^4'], [-2 * s, 'x^2'], [s * s - d * d, '']]) + ', \\ x \\in \\mathbb{N}'
+    return { t, s: 'H(x) = (x^2 - ' + s + ')^2 - ' + d * d + '; \\ x^2 \\text{ cel mai apropiat de } ' + s + ' \\text{ este } ' + x0 * x0 + ', \\text{ deci minimul este } H(' + x0 + ') = ' + H(x0), ok: Math.min(...Array.from({ length: 30 }, (_, i) => H(i))) === H(x0) }
+  }
+  return build('Determinați valoarea minimă a expresiilor:', [product(), rational(), natural()])
+}
+
 /** p. 68, ex. 54 */
 export function fcZeroSquares(rng: Rng): Made {
   const first = (): Item => {

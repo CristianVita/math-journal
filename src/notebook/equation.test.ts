@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, type Part } from './equation'
+import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, type Part, splitAt, splitFraction } from './equation'
 
 const eq = (s: string) => parseEquation(s)!
 const P = (side: 'l' | 'r', kind: Part['kind'], i: number, j = 0): Part => ({ side, kind, i, j })
@@ -166,5 +166,34 @@ describe('an expression without an equals sign', () => {
     expect(l.w).toBeGreaterThan(0)
     expect(partAt(l, 20, l.w - 2, l.h * 0.7)).toBeNull()
     expect(parseEquation('x=1=2')).toBeNull()
+  })
+})
+
+describe('splitting a fraction', () => {
+  const split = (text: string, i = 0, side: 'l' | 'r' = 'l') => {
+    const e = splitFraction(parseEquation(text)!, { side, kind: 'term', i, j: 0 })
+    return e && equationText(e)
+  }
+  it('writes a sum over a bar as fractions with the same denominator', () => {
+    expect(split('(x + 3)/4 = 5')).toBe('x/4 + 3/4 = 5')
+    expect(split('(2x − 6 + y)/2 = 5')).toBe('2x/2 − 6/2 + y/2 = 5')
+    expect(split('7 = (x + 1)/3', 0, 'r')).toBe('7 = x/3 + 1/3')
+    expect(split('2 − (x − 3)/4 = 0', 1)).toBe('2 − x/4 + 3/4 = 0')
+  })
+  it('leaves what is not a sum over a bar', () => {
+    expect(split('3x/4 = 5')).toBeNull()
+    expect(split('2(x + 1)/4 = 5')).toBeNull()
+    expect(split('(x + 1) + 2 = 5')).toBeNull()
+  })
+  it('is asked for by dragging from over the bar to under it', () => {
+    const e = parseEquation('(x + 3)/4 = 5')!, size = 20
+    const l = layoutEquation(e, size, (t) => t.length * 10)
+    const bar = l.pieces.find((p) => p.kind === 'bar')!
+    if (bar.kind !== 'bar') throw new Error('no bar')
+    const mid = (bar.x1 + bar.x2) / 2
+    expect(splitAt(e, l, size, [mid, bar.y - 12], [mid, bar.y + 14])).toMatchObject({ side: 'l', i: 0 })
+    expect(splitAt(e, l, size, [mid, bar.y - 12], [mid, bar.y - 10])).toBeNull()
+    expect(splitAt(e, l, size, [mid, bar.y + 12], [mid, bar.y + 14])).toBeNull()
+    expect(splitAt(e, l, size, [mid, bar.y - 12], [l.w, bar.y + 14])).toBeNull()
   })
 })

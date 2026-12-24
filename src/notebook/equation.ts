@@ -284,19 +284,56 @@ export function carried(e: Equation, part: Part, across: boolean): string {
   return ': ' + (t.neg ? `(−${n})` : n)
 }
 
+// ---------- splitting a fraction ----------
+
+/** The sum over the fraction bar of a term, when the term is such a fraction: (a + b)/d or −(a − b)/d. */
+function sumOver(t: Term | undefined): Term[] | null {
+  const f = t?.factors[0]
+  return t && t.den && !t.pm && t.factors.length === 1 && f?.kind === 'group' && !f.exp && f.terms.length > 1 ? f.terms : null
+}
+
+/** The fraction of a term written as a sum of fractions with the same denominator: (x + 3)/4 → x/4 + 3/4. */
+export function splitFraction(e: Equation, at: Part): Equation | null {
+  const side = e[at.side], t = side[at.i], top = sumOver(t)
+  if (!top) return null
+  // a minus before the fraction changes every sign
+  const parts: Term[] = top.map((u) => ({ ...u, neg: !u.pm && u.neg !== t.neg, den: [...(u.den ?? []), ...t.den!] }))
+  const next = [...side.slice(0, at.i), ...parts, ...side.slice(at.i + 1)]
+  return { ...e, [at.side]: next }
+}
+
+/** The denominator of the fraction of a term, as written. */
+export const denText = (e: Equation, at: Part) => {
+  const den = e[at.side][at.i]?.den
+  return den ? productText(den) : ''
+}
+
+/**
+ * The fraction to split when something taken from over its bar is let go under it (asked for on 24 December 2026).
+ * Both points from the top left corner of the equation.
+ */
+export function splitAt(e: Equation, layout: EqLayout, size: number, from: number[], to: number[]): Part | null {
+  for (const p of layout.pieces) {
+    if (p.kind !== 'bar' || !p.of || !sumOver(e[p.of.side][p.of.i])) continue
+    if (from[0] >= p.x1 - 2 && from[0] <= p.x2 + 2 && from[1] < p.y && to[1] > p.y + size * 0.15 && to[0] >= p.x1 - size && to[0] <= p.x2 + size) return p.of
+  }
+  return null
+}
+
 // ---------- drawing ----------
 
 /** A piece of the drawn equation: text at a baseline (`small` = an exponent), or a fraction bar. From the top left. */
 export type Piece =
   | { kind: 'text'; x: number; y: number; w: number; text: string; small?: boolean; part?: Part }
-  | { kind: 'bar'; x1: number; x2: number; y: number }
+  /** `of`: the term of a side that this is the main bar of */
+  | { kind: 'bar'; x1: number; x2: number; y: number; of?: Part }
   /** the sign of a square root, a broken line ending over what is under it; `part` = what drags with it */
   | { kind: 'radical'; points: number[][]; part?: Part }
 
 export interface EqLayout { w: number; h: number; pieces: Piece[]; /** the middle of the equals sign */ eqX: number }
 
 type Measure = (text: string) => number
-type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]] } | { root: Item[]; part?: Part; n?: string }
+type Item = { text: string; part?: Part; gap?: number; sup?: boolean } | { frac: [Item[], Item[]]; of?: Part } | { root: Item[]; part?: Part; n?: string }
 interface Built { w: number; up: number; down: number; pieces: Piece[] }
 
 const MINUS = '−'
@@ -337,7 +374,7 @@ export function layoutEquation(e: Equation, size: number, measure: Measure): EqL
       }
       if (!t.den) return [...sign, ...lead, ...num]
       const den = productItems(t.den, (k) => (own ? own(i, 'den', k) : part), true)
-      return [...sign, ...lead, { frac: [num, den] }]
+      return [...sign, ...lead, { frac: [num, den], of: own ? part : undefined }]
     })
   }
   const side = (s: Side, name: 'l' | 'r') => build(sumItems(s, (i) => ({ side: name, kind: 'term', i, j: 0 }), (i, kind, j) => ({ side: name, kind, i, j })), size, measure)
@@ -379,7 +416,7 @@ function build(items: Item[], size: number, measure: Measure): Built {
       const numBase = bar - size * 0.2 - (num.down - size * 0.25)
       const denBase = bar + size * 0.18 + den.up
       pieces.push(...shift(num.pieces, x + (w - num.w) / 2, numBase))
-      pieces.push({ kind: 'bar', x1: x + pad * 0.4, x2: x + w - pad * 0.4, y: bar })
+      pieces.push({ kind: 'bar', x1: x + pad * 0.4, x2: x + w - pad * 0.4, y: bar, of: it.of })
       pieces.push(...shift(den.pieces, x + (w - den.w) / 2, denBase))
       up = Math.max(up, -(numBase - num.up))
       down = Math.max(down, denBase + den.down)

@@ -20,7 +20,7 @@ import { InstrumentsBar, linePoints, round, useInstruments } from './useInstrume
 import { SHAPES, shapePoints, shapeStrokes, type ShapeId } from './shapes'
 import { SOLIDS, solidObjects, solidStrokes, type SolidId } from './solids'
 import { fieldLabel, fitCorners, measureShape, SHAPE_FIELDS, solveShape } from './fitShape'
-import { carried, equationText, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, SUP_SCALE, type EqLayout, type Part } from './equation'
+import { carried, denText, equationText, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, splitAt, splitFraction, SUP_SCALE, type EqLayout, type Part } from './equation'
 
 type Tool = 'pen' | 'marker' | 'text' | 'eq' | 'shape' | 'geometry' | 'eraser' | 'select'
 type Paper = 'grid' | 'lines' | 'blank'
@@ -268,7 +268,7 @@ function EqText({ n, l }: { n: Note; l: EqLayout }) {
 }
 
 /** While a term is dragged: where it was, marked, and the term itself under the pointer. */
-function TermGhost({ note: n, part, x, y }: { note: Note; part: Part; x: number; y: number }) {
+function TermGhost({ note: n, part, from, x, y }: { note: Note; part: Part; from: number[]; x: number; y: number }) {
   const l = eqLayout(n.text, n.size)
   const e = parseEquation(n.text)
   if (!l || !e) return null
@@ -282,7 +282,9 @@ function TermGhost({ note: n, part, x, y }: { note: Note; part: Part; x: number;
   if (!pieces.length) return null
   const across = part.side === 'l' ? x > n.x + l.eqX : x < n.x + l.eqX
   // what is carried: as written while on its own side, with the opposite operation once over the equals sign
-  const shown = carried(e, part, across)
+  // over the denominator of its own fraction: letting go splits the fraction
+  const split = splitAt(e, l, n.size, [from[0] - n.x, from[1] - n.y], [x - n.x, y - n.y])
+  const shown = split ? '/ ' + denText(e, split) : carried(e, part, across)
   measurer ??= document.createElement('canvas').getContext('2d')
   if (measurer) measurer.font = `${n.size}px ${NOTE_FONT}`
   const w = measurer?.measureText(shown).width ?? shown.length * n.size * 0.6
@@ -291,8 +293,8 @@ function TermGhost({ note: n, part, x, y }: { note: Note; part: Part; x: number;
       {/* the term has left its place: a gap of paper where it was */}
       {pieces.map((b, i) => <rect key={i} className="nb-eq-from" x={n.x + b.x - 2} y={n.y + b.y} width={b.w + 4} height={b.h} rx={3} />)}
       <line className={'nb-eq-sign' + (across ? ' across' : '')} x1={n.x + l.eqX} x2={n.x + l.eqX} y1={n.y - 4} y2={n.y + l.h + 4} />
-      <rect className={'nb-eq-carry' + (across ? ' across' : '')} x={x - w / 2 - 6} y={y - n.size * 0.55} width={w + 12} height={n.size * 1.2} rx={6} />
-      <text x={x - w / 2} y={y + n.size * 0.35} fontFamily={NOTE_FONT} fontSize={n.size} className={'nb-eq-ghost' + (across ? ' across' : '')}>{shown}</text>
+      <rect className={'nb-eq-carry' + (across || split ? ' across' : '')} x={x - w / 2 - 6} y={y - n.size * 0.55} width={w + 12} height={n.size * 1.2} rx={6} />
+      <text x={x - w / 2} y={y + n.size * 0.35} fontFamily={NOTE_FONT} fontSize={n.size} className={'nb-eq-ghost' + (across || split ? ' across' : '')}>{shown}</text>
     </g>
   )
 }
@@ -454,7 +456,7 @@ export default function NotebookPage() {
   const [editing, setEditing] = useState<NoteEdit | null>(null)
   const [overNote, setOverNote] = useState(false)
   // a part of an equation being dragged, and where the pointer is
-  const [termDrag, setTermDrag] = useState<{ note: Note; part: Part; x: number; y: number } | null>(null)
+  const [termDrag, setTermDrag] = useState<{ note: Note; part: Part; from: number[]; x: number; y: number } | null>(null)
   const noteInput = useRef<HTMLTextAreaElement>(null)
   // opened on click, not on press: on a touch screen the events after the press would take the focus away again
   const toOpen = useRef<NoteEdit | null>(null)
@@ -1016,7 +1018,7 @@ export default function NotebookPage() {
       const hit = n && l ? partAt(l, n.size, p[0] - n.x, p[1] - n.y) : null
       if (n && hit) {
         active.current = { ...base, mode: 'term', note: n, part: hit.part }
-        setTermDrag({ note: n, part: hit.part, x: p[0], y: p[1] })
+        setTermDrag({ note: n, part: hit.part, from: [p[0], p[1]], x: p[0], y: p[1] })
       } else active.current = { ...base, mode: 'note', note: n ?? undefined }
     } else if (tool === 'shape') {
       // the second click of a segment: it ends where this press lets go
@@ -1182,9 +1184,12 @@ export default function NotebookPage() {
       }
       const l = eqLayout(n.text, n.size)
       const before = parseEquation(n.text)
-      // dropped on its own side: nothing happens
-      if (!l || !before || e.type !== 'pointerup' || (a.part.side === 'l' ? ux <= n.x + l.eqX : ux >= n.x + l.eqX)) return
-      const after = moveAcross(before, a.part)
+      if (!l || !before || e.type !== 'pointerup') return
+      // a term of a sum over a fraction bar let go under it: the fraction is split
+      const split = splitAt(before, l, n.size, [a.start[0] - n.x, a.start[1] - n.y], [ux - n.x, uy - n.y])
+      // else, dropped on its own side: nothing happens
+      if (!split && (a.part.side === 'l' ? ux <= n.x + l.eqX : ux >= n.x + l.eqX)) return
+      const after = split ? splitFraction(before, split)! : moveAcross(before, a.part)
       if (typeof after === 'string') return void ask(after, '', true)
       // the new line under it, as on paper, with the equals signs one under the other
       const text = equationText(after)
@@ -1453,6 +1458,7 @@ export default function NotebookPage() {
               // the Cursor works on the constructions too: one Cursor on the page (27 November 2026)
               active: tool === 'geometry' || tool === 'select',
               cursor: tool === 'select',
+              renames: tool !== 'eraser',
               toPage: (e, empty) => {
                 if (!empty) {
                   const [x, y] = pointAt(e)

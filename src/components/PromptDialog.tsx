@@ -6,6 +6,8 @@ export interface PromptField {
   placeholder?: string
   /** the input type: date, time… */
   type?: string
+  /** the value comes selected, so typing replaces it */
+  selected?: boolean
   hint?: string
   /** makes the field a choice instead of a text box */
   options?: { value: string; label: string }[]
@@ -93,7 +95,7 @@ export function usePrompt() {
                   {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
-                <input type={f.type} autoFocus={i === 0} value={state.values[i]} placeholder={f.placeholder} onChange={(e) => set(e.target.value)} />
+                <input type={f.type} autoFocus={i === 0} onFocus={f.selected ? (e) => e.target.select() : undefined} value={state.values[i]} placeholder={f.placeholder} onChange={(e) => set(e.target.value)} />
               )}
               {f.hint && <span className="muted small">{f.hint}</span>}
             </label>

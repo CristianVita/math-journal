@@ -172,6 +172,8 @@ interface Props {
     toPage?: (e: React.PointerEvent, empty: boolean) => boolean
     /** the board went back to its Cursor by itself (Esc): the page's Cursor is chosen */
     onCursor?: () => void
+    /** false while the page's eraser is in hand: a click on a letter is then not a renaming */
+    renames?: boolean
   }
 }
 
@@ -520,6 +522,23 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
     setPast((p) => [...p.slice(-80), before])
     setFuture([])
   }
+  /** A click on the letter of a point renames it, whatever tool is in hand (but not Delete or the eraser). */
+  const canRename = tool !== 'delete' && sheet?.renames !== false
+  const renamePoint = async (id: string) => {
+    const point = sceneRef.current.objects.find((o) => o.id === id) as PointObj | undefined
+    if (!point) return
+    const clean = (v: string) => v.trim().replace(/['’]/g, '′')
+    const values = await askForm('Numele punctului', [{ label: 'Litera', value: point.label, selected: true }], ([v]) => {
+      const name = clean(v)
+      if (!name) return 'Scrie o literă.'
+      if (name.length > 6) return 'Cel mult 6 semne.'
+      return sceneRef.current.objects.some((o) => o.type === 'point' && o.id !== id && o.label === name) ? `Litera ${name} e deja folosită.` : null
+    })
+    const name = values && clean(values[0])
+    if (!name || name === point.label) return
+    commit(sceneRef.current.objects.map((o) => (o.id === id ? { ...o, label: name } as GObj : o)))
+  }
+
   const commit = (objects: GObj[], v = sceneRef.current.view) => {
     remember()
     const next = { objects, view: v }
@@ -2668,7 +2687,13 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
       <g key={o.id} {...(quiet ? { 'data-ui': true, opacity: 0.45 } : {})}>
         {isSel(o.id) && <circle cx={s.x} cy={s.y} r={9} className="halo-pt" />}
         <circle cx={s.x} cy={s.y} r={free ? 4.5 : 3.5} fill={free ? o.color : '#fff'} stroke={o.color} strokeWidth={free ? 1 : 2} />
-        <text x={at.x} y={at.y + letterPx / 3} textAnchor="middle" className="pt-label" fill={o.color} style={{ fontSize: letterPx }}>{text}</text>
+        <text x={at.x} y={at.y + letterPx / 3} textAnchor="middle" className="pt-label" fill={o.color} style={{ fontSize: letterPx, ...(canRename ? { pointerEvents: 'all' as const, cursor: 'text' } : {}) }}
+          onPointerDown={canRename ? (e) => {
+            if (e.button !== 0) return
+            e.stopPropagation()
+            e.preventDefault()
+            void renamePoint(o.id)
+          } : undefined}>{text}</text>
       </g>
     )
   }
@@ -3112,7 +3137,7 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
           setSelected(null)
         }} />}
       </div>
-      {dialog}
+      {sheet ? createPortal(dialog, document.body) : dialog}
     </div>
   )
 }

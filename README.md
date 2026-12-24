@@ -89,6 +89,8 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - **⧉ New window:** open a second window of the app (on a second screen, say); the notebook there is a separate one, so each screen has its own pages, while the other pages share their data
 - **☾ Dark mode:** a button at the right of the top bar; the worksheet paper and the figures turn light on dark on screen, while the printed PDF and Word copies stay white. The notebook stays white, so the ink colours are the same on a shared screen, and the letters of the points, the measures and the tool hints on them stay dark and readable
 - **Icon in the notification area** (Windows): a left click brings the app back; the right-click menu shows it, hides its windows or closes it at once, saving everything first (the X button still asks)
+- A click on the letter of a point renames it, whatever tool is in hand (not Delete or the eraser), in the notebook and on the coordinate plane
+- Equations: drag a term of the numerator under the fraction bar and the fraction is split into fractions with the same denominator
 
 **Worksheets** (grades V–VIII, up to the national exam)
 - Exercises made by the app, by grade, type and level (easy, medium, hard), each with its worked solution in Romanian: order of operations, powers, fractions, decimals, percentages, proportions, integers, radicals, linear equations and inequalities, systems, factoring, quadratic equations by factoring; angles, rectangles, Pythagoras, areas of quadrilaterals, Thales and similarity, trigonometric ratios in a right triangle, areas and volumes of solids, distances and angles in space (the theorem of the three perpendiculars, dihedral angles), frustums, the sphere and sections parallel to the base
