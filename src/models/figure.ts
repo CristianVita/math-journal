@@ -152,6 +152,7 @@ function figureBody(fig: Fig, box?: Box): string {
     lines.push([[x[0], o[1]], [x[1], o[1]]], [[o[0], y[0]], [o[0], y[1]]])
   }
   const rings = (fig.c ?? []).map((c) => ({ o: at(fig, c.at), r: c.r }))
+  const ovals = (fig.e ?? []).map((e) => ({ o: at(fig, e.at), rx: e.rx, ry: e.ry }))
   const placed: Pt[] = []
   const dots = names.filter((n) => fig.l?.[n] !== '').map((n) => fig.p[n])
   /** how much a letter centred at q is in the way (0: free) */
@@ -160,9 +161,42 @@ function figureBody(fig: Fig, box?: Box): string {
     let bad = 0
     for (const [a, b] of lines) bad += Math.max(0, R - distToSegment(q, a, b)) ** 2
     for (const { o, r } of rings) bad += Math.max(0, R - Math.abs(Math.hypot(q[0] - o[0], q[1] - o[1]) - r)) ** 2
+    // an ellipse: the distance measured along the line from its centre (near enough for a letter)
+    for (const { o, rx, ry } of ovals) {
+      const dx = q[0] - o[0], dy = q[1] - o[1], t = Math.hypot(dx / rx, dy / ry)
+      bad += Math.max(0, R - (t ? (Math.abs(t - 1) * Math.hypot(dx, dy)) / t : ry)) ** 2
+    }
     for (const d of dots) if (d !== own) bad += Math.max(0, R + 1 - Math.hypot(q[0] - d[0], q[1] - d[1])) ** 2
     for (const p of placed) bad += Math.max(0, 2 * R - Math.hypot(q[0] - p[0], q[1] - p[1])) ** 2
     return bad
+  }
+  /** the directions in which lines and curves leave a point */
+  const raysAt = (p: Pt) => {
+    const rays: number[] = []
+    const add = (dx: number, dy: number) => rays.push((Math.atan2(dy, dx) + 2 * Math.PI) % (2 * Math.PI))
+    for (const [a, b] of lines) {
+      if (distToSegment(p, a, b) > 1) continue
+      for (const [x, y] of [a, b]) if (Math.hypot(x - p[0], y - p[1]) > 1) add(x - p[0], y - p[1])
+    }
+    for (const { o, rx, ry } of [...rings.map((c) => ({ o: c.o, rx: c.r, ry: c.r })), ...ovals]) {
+      const dx = p[0] - o[0], dy = p[1] - o[1]
+      if (Math.abs(Math.hypot(dx / rx, dy / ry) - 1) * Math.min(rx, ry) > 1) continue
+      add(-dy / (ry * ry), dx / (rx * rx))
+      add(dy / (ry * ry), -dx / (rx * rx))
+    }
+    return rays.sort((a, b) => a - b)
+  }
+  /** 0 in a half-plane free of lines; more, the narrower the angle between the two lines around a direction */
+  const hemmed = (rays: number[], o: Pt) => {
+    if (!rays.length) return 0
+    const t = (Math.atan2(o[1], o[0]) + 2 * Math.PI) % (2 * Math.PI)
+    const i = rays.findIndex((r) => r > t)
+    const above = i < 0 ? rays[0] + 2 * Math.PI : rays[i]
+    const below = i < 0 ? rays[rays.length - 1] : i === 0 ? rays[rays.length - 1] - 2 * Math.PI : rays[i - 1]
+    const wide = Math.min(above - below, Math.PI)
+    // and off the middle of its angle, towards one of the two lines
+    const near = Math.max(0, Math.min(wide / 2, 0.8) - Math.min(above - t, t - below))
+    return (1 - wide / Math.PI) * 3 + near * 2
   }
   for (const name of names) {
     const want = fig.l?.[name]
@@ -171,24 +205,35 @@ function figureBody(fig: Fig, box?: Box): string {
     const [x, y] = own
     let off: Pt
     if (want === 'c') off = [0, 0]
-    else if (want) off = OFF[want]
     else {
+      // a place asked for by the figure is only the one tried first: where it would sit on something, the letter
+      // goes to the nearest free place, like the others
       const dx = x - mid[0]
       const dy = y - mid[1]
       const len = Math.hypot(dx, dy) || 1
-      off = [dx / len, dy / len]
+      off = want ? OFF[want] : [dx / len, dy / len]
       const away = off
-      const score = (o: Pt, k: number) => clash([x + o[0] * k, y + o[1] * k], own) * 4 - (o[0] * away[0] + o[1] * away[1]) - (k - 10) * 0.1
-      let best = { o: off, k: 10, s: score(off, 10) }
-      if (best.s > -1 + 1e-9) {
-        for (const k of [10, 13]) {
-          for (let i = 0; i < 24; i++) {
-            const o: Pt = [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)]
-            const s = score(o, k)
-            if (s < best.s) best = { o, k, s }
+      const rays = raysAt(own)
+      // free: it sits on nothing and is not squeezed between two lines
+      const free = (o: Pt, k: number) => clash([x + o[0] * k, y + o[1] * k], own) <= 6 && hemmed(rays, o) <= 1.5
+      const search = (extra: (o: Pt) => number) => {
+        const score = (o: Pt, k: number) =>
+          clash([x + o[0] * k, y + o[1] * k], own) * 4 + extra(o) - (o[0] * away[0] + o[1] * away[1]) - (k - 10) * 0.1
+        let best = { o: off, k: 10, s: score(off, 10) }
+        if (best.s > -1 + 1e-9) {
+          for (const k of [10, 13]) {
+            for (let i = 0; i < 24; i++) {
+              const o: Pt = [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)]
+              const s = score(o, k)
+              if (s < best.s) best = { o, k, s }
+            }
           }
         }
+        return best
       }
+      // first the nearest place to the one meant; only if that one is not free, one in the widest angle at the point
+      let best = want ? { o: off, k: 10 } : search(() => 0)
+      if (!free(best.o, best.k)) best = search((o) => hemmed(rays, o))
       off = [best.o[0] * (best.k / 10), best.o[1] * (best.k / 10)]
     }
     const lx = x + off[0] * 10

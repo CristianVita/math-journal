@@ -140,11 +140,11 @@ function cylinder(text: string, sphere = false): Fig {
   const { R, H, G } = roundDims(text)
   const height = H ?? G
   const ratio = sphere ? 2 : R && height ? clamp(height / R, 0.8, 3) : 2
-  const rx = 55, ry = 13, m = 10, h = rx * ratio
+  const rx = 55, ry = 18, m = 10, h = rx * ratio
   const p: Pts = { "O'": [m + rx, m + ry], O: [m + rx, m + ry + h], "A'": [m, m + ry], "B'": [m + 2 * rx, m + ry], A: [m, m + ry + h], B: [m + 2 * rx, m + ry + h] }
   const axisDiagonal = /diagonal\S* secțiunii axiale/.test(text)
   return {
-    w: 2 * (m + rx), h: Math.ceil(h + 2 * m + 2 * ry), p, l: { O: 'n', "O'": 'n' },
+    w: 2 * (m + rx), h: Math.ceil(h + 2 * m + 2 * ry), p,
     e: [{ at: 'O', rx, ry, back: true }, { at: "O'", rx, ry }], s: "A-A' B-B' A'-B'",
     d: axisDiagonal ? "A-B O-O' A-B'" : "A-B O-O'", dot: "O O'",
     c: sphere ? [{ at: [m + rx, m + ry + h / 2], r: rx }] : undefined,
