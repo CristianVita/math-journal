@@ -992,7 +992,7 @@ const factoring: Kind = {
 }
 
 const quadratic: Kind = {
-  id: 'viii-quadratic', grade: 8, topic: 'Algebră', label: 'Ecuații de gradul II',
+  id: 'viii-quadratic', grade: 8, topic: 'Algebră', label: 'Ecuații de gradul II (prin descompunere)',
   make(rng, level) {
     if (level === 1) {
       const a = int(rng, 1, 12)

@@ -41,13 +41,54 @@ function repeatIn(html: Element) {
   }
 }
 
-/** The formulas that can break: in the text, not on a drawing. */
+/** The formulas that can break: in the text, not on a drawing. On a printed page, those on their own line too. */
 const formulasIn = (root: ParentNode) => [...root.querySelectorAll('.katex-html')].filter((h) =>
-  h.children.length > 1 && !h.closest('.katex-display') && !h.closest('svg'))
+  h.children.length > 1 && (!h.closest('.katex-display') || !!h.closest('.ws-print-page')) && !h.closest('svg'))
 
 /** Writes the signs again in all the formulas of an element that is laid out in the page. */
 export function repeatOperators(root: ParentNode) {
   for (const h of formulasIn(root)) repeatIn(h)
+}
+
+/**
+ * Lets a long list or set go on the next line: KaTeX never breaks after a comma. The piece is cut after the commas
+ * between the elements, not after those inside a pair.
+ */
+function breakAtCommas(base: Element) {
+  const strut = base.querySelector(':scope > .strut')
+  let depth = 0, piece = base, cut = false
+  for (const child of [...base.children]) {
+    if (child === strut) continue
+    if (cut && !child.classList.contains('mspace')) {
+      const next = base.cloneNode(false) as Element
+      if (strut) next.append(strut.cloneNode(true))
+      piece.after(next)
+      piece = next
+      cut = false
+    }
+    if (piece !== base) piece.append(child)
+    if (child.classList.contains('mopen')) depth++
+    else if (child.classList.contains('mclose')) depth--
+    else if (child.classList.contains('mpunct') && depth <= 1) cut = true
+  }
+}
+
+/**
+ * For a printed page, where nothing can be scrolled and what passes the margin is cut off: the formulas have broken
+ * onto more lines where they can (styles.css), and one with a piece still wider than the text is made smaller.
+ */
+export function fitFormulas(root: ParentNode) {
+  repeatOperators(root)
+  for (const katex of root.querySelectorAll<HTMLElement>('.katex')) {
+    const box = katex.closest<HTMLElement>('p, li, td, th, div')
+    if (!box || katex.closest('svg')) continue
+    const room = box.getBoundingClientRect().width
+    const bases = () => [...katex.querySelectorAll('.katex-html > .base')]
+    for (const base of bases()) if (room > 0 && base.getBoundingClientRect().width > room) breakAtCommas(base)
+    const widest = Math.max(0, ...bases().map((b) => b.getBoundingClientRect().width))
+    if (room > 0 && widest > room) katex.style.fontSize = `${parseFloat(getComputedStyle(katex).fontSize) * (room / widest) * 0.99}px`
+  }
+  repeatOperators(root)
 }
 
 /** Keeps the signs right everywhere in the page: new formulas, and those whose place changes its width. */
