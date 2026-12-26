@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, localDate, onLocalChange, readLocal, saveSheetOnStudent, writeLocal } from '../db'
+import { db, localDate, onLocalChange, readLocal, saveSheetOnStudent, type SavedSheet, writeLocal } from '../db'
 import MathText from '../components/MathText'
 import RichEdit from './RichEdit'
 import { usePrompt } from '../components/PromptDialog'
@@ -19,6 +19,9 @@ import { CHAPTERS, chapterBookExercises, chapterForms, fitsChapter, type BookExe
 import { figureSvg } from '../models/figure'
 import { isDesktop } from '../platform'
 import katex from 'katex'
+import KindSearch from './KindSearch'
+
+const RECENT_KINDS = 'math-journal:recent-kinds'
 
 const katexCheck = (tex: string, display: boolean) => { katex.renderToString(tex, { throwOnError: true, displayMode: display }) }
 
@@ -28,7 +31,7 @@ export const BANK_KEY = 'math-journal:exercises'
 /** Where an exercise on the sheet came from: made by a generator (and can be made again), or taken from the bank. */
 type Source = { gen: string; level: Level; seed: number; form?: number } | { bank: string } | { own: true } | { model: string; n: number }
 
-export interface SheetItem { id: string; text: string; solution: string; source: Source; grade?: Grade; figure?: string; solutionFigure?: string; hiddenFigure?: string }
+export interface SheetItem { id: string; text: string; solution: string; source: Source; grade?: Grade; figure?: string; solutionFigure?: string; hiddenFigure?: string; /** ticked by the teacher: the student got it wrong */ wrong?: boolean }
 interface Sheet {
   title: string; studentId: number | null; date: string; items: SheetItem[]; space: 0 | 1 | 2; solutions: boolean
   /** fingerprints of the last RECENT exercises made for this sheet, removed ones included, so that none comes again */
@@ -175,10 +178,18 @@ export default function WorksheetsPage() {
   const ofGrade = useMemo(() => ofClass.filter((g) => g.forms(level) > 0), [ofClass, level])
   const [genId, setGenId] = useState<string>('mix')
   const [count, setCount] = useState(5)
+  // the kinds used lately, at the top of the list
+  const [recentKinds, setRecentKinds] = useState<string[]>(() => (localStorage.getItem(RECENT_KINDS) ?? '').split(' ').filter(Boolean))
+  const recentHere = recentKinds.flatMap((id) => ofGrade.filter((g) => g.id === id)).slice(0, 4)
   useEffect(() => setGenId((id) => (ofGrade.some((g) => g.id === id) ? id : 'mix')), [ofGrade])
 
   const generate = async () => {
     if (!ofGrade.length) return
+    if (genId !== 'mix') {
+      const next = [genId, ...recentKinds.filter((id) => id !== genId)].slice(0, 12)
+      setRecentKinds(next)
+      localStorage.setItem(RECENT_KINDS, next.join(' '))
+    }
     const made: SheetItem[] = []
     // no exercise comes twice on a sheet (asked for on 10 November 2026), nor one just taken off it with "↻ Altul"
     const avoid = new Set([...(sheet.recent ?? []), ...sheet.items.map((x) => fingerprint(x.text))])
@@ -297,6 +308,38 @@ export default function WorksheetsPage() {
     const made = next
     setSheet((s) => ({ ...s, items: s.items.map((x) => (x.id === item.id ? { ...made, id: item.id } : x)), recent: remember(s.recent, [made]) }))
   }
+  /** The sheet as it is kept on its student. */
+  const forStudent = (of: Sheet): SavedSheet => {
+    const { recent: _recent, ...keep } = of
+    return { id: of.items.map((x) => x.id).join(','), title: of.title, date: localDate(), count: of.items.length, data: JSON.stringify(keep) }
+  }
+  // the ticks go on the sheet the student already has too, so that opening it again shows them
+  const toggleWrong = (id: string) => {
+    const next = { ...sheet, items: sheet.items.map((x) => (x.id === id ? { ...x, wrong: !x.wrong || undefined } : x)) }
+    setSheet(next)
+    const saved = student?.sheets?.find((f) => f.id === forStudent(next).id)
+    if (saved) void db.students.update(student!.id!, { sheets: student!.sheets!.map((f) => (f === saved ? { ...f, data: forStudent(next).data } : f)) })
+  }
+  const wrong = sheet.items.filter((x) => x.wrong)
+  /** A new sheet with the same kinds as the ticked ones, with other numbers (asked for on 26 December 2026). */
+  const fromMistakes = async () => {
+    const kept = student ? `Cea de acum rămâne la ${student.name}.` : 'Cea de acum nu se mai păstrează (alege un elev ca s-o ții).'
+    if (!(await confirm(`Fișa se înlocuiește cu una nouă, cu exerciții ca cele ${wrong.length === 1 ? 'greșit' : 'greșite'}. ${kept}`, 'Fișă din greșeli'))) return
+    if (sheet.studentId != null) await saveSheetOnStudent(sheet.studentId, forStudent(sheet))
+    const avoid = new Set([...(sheet.recent ?? []), ...sheet.items.map((x) => fingerprint(x.text))])
+    const items = wrong.map((item): SheetItem => {
+      // one typed, from the bank or from a book is done again as it is; so is one with no other numbers left
+      let next: SheetItem | null = null
+      if ('gen' in item.source) {
+        const { gen, level: lv, form } = item.source
+        next = makeFresh(gen, lv, form ?? nextForm(gen, lv, []), avoid)
+      }
+      if (next) avoid.add(fingerprint(next.text))
+      return next ?? { ...item, id: uid(), wrong: undefined }
+    })
+    setSheet((s) => ({ ...s, title: 'Exerciții din greșeli', date: todayRo(), items, recent: remember(s.recent, items) }))
+    setOpen(new Set())
+  }
   const clearAll = async () => {
     if (!sheet.items.length) return
     if (await confirm(`Scoți toate cele ${sheet.items.length} exerciții de pe fișă? Elevul și data rămân, la fel și titlul scris de tine; exercițiile din bancă nu se ating.`, 'Golește lista')) {
@@ -397,12 +440,7 @@ export default function WorksheetsPage() {
       const name = `fisa-${(sheet.title || 'de-lucru').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${today()}`
       const saved = kind === 'pdf' ? await savePdf(pages, name + '.pdf') : await saveDocx(pages, name + '.docx', sheet.title, true)
       // a sheet made for a student stays with them, to be opened and printed again (asked for on 18 December 2026)
-      if (saved && sheet.studentId != null) {
-        const { recent: _recent, ...keep } = sheet
-        await saveSheetOnStudent(sheet.studentId, {
-          id: sheet.items.map((x) => x.id).join(','), title: sheet.title, date: localDate(), count: sheet.items.length, data: JSON.stringify(keep),
-        })
-      }
+      if (saved && sheet.studentId != null) await saveSheetOnStudent(sheet.studentId, forStudent(sheet))
     } catch (e) {
       await ask('Exportul nu a reușit: ' + (e as Error).message, '', true)
     } finally {
@@ -450,9 +488,15 @@ export default function WorksheetsPage() {
                 </label>
               )}
               {!ofClass.length && <p className="muted small">Încă nu sunt exerciții pentru clasa {GRADE_NAMES[grade]}{highSchool ? `, profilul ${PROFILES[profile]}` : ''}. Deocamdată sunt doar la M1, clasele a IX-a și a X-a (Subiectul I).</p>}
+              <KindSearch kinds={ofGrade} onPick={setGenId} />
               <label className="field">Tipul
                 <select value={genId} onChange={(e) => setGenId(e.target.value)}>
                   <option value="mix">Amestec din toată clasa</option>
+                  {!!recentHere.length && (
+                    <optgroup label="Ultimele folosite">
+                      {recentHere.map((g) => <option key={'r' + g.id} value={g.id}>{g.label}</option>)}
+                    </optgroup>
+                  )}
                   {TOPICS.filter((t) => ofGrade.some((g) => g.topic === t)).map((t) => (
                     <optgroup key={t} label={t}>
                       {ofGrade.filter((g) => g.topic === t).map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
@@ -669,7 +713,10 @@ export default function WorksheetsPage() {
           {/* stays at the top while the list scrolls, so that a long sheet can be emptied from anywhere */}
           <div className="ws-listbar">
             <span>{sheet.items.length ? `${sheet.items.length} ${sheet.items.length === 1 ? 'exercițiu' : 'exerciții'} pe fișă` : 'Fișa e goală'}</span>
-            <button className="btn small danger" disabled={!sheet.items.length} onClick={clearAll}>Golește lista</button>
+            <span className="ws-listbar-actions">
+              {!!wrong.length && <button className="btn small primary" onClick={fromMistakes} title="Fișă nouă cu exerciții ca cele bifate, cu alte numere">Fișă din greșeli ({wrong.length})</button>}
+              <button className="btn small danger" disabled={!sheet.items.length} onClick={clearAll}>Golește lista</button>
+            </span>
           </div>
           <div className="ws-paper">
             <div className="ws-paper-title">{sheet.title || 'Fișă de lucru'}</div>
@@ -677,7 +724,7 @@ export default function WorksheetsPage() {
             {!sheet.items.length && <p className="muted ws-empty">Fișa e goală. Generează exerciții din stânga sau adaugă din banca ta.</p>}
             <ol className="ws-items">
               {sheet.items.map((item, i) => (
-                <li key={item.id} className="ws-item">
+                <li key={item.id} className={'ws-item' + (item.wrong ? ' wrong' : '')}>
                   <div className="ws-item-body">
                     <span className="ws-num">{i + 1}.</span>
                     {editingItem === item.id
@@ -695,6 +742,7 @@ export default function WorksheetsPage() {
                     {item.figure && <div className="ws-fig" dangerouslySetInnerHTML={{ __html: item.figure }} />}
                   </div>
                   <div className="ws-item-tools">
+                    <button className={'btn small ws-wrong' + (item.wrong ? ' on' : '')} aria-pressed={!!item.wrong} onClick={() => toggleWrong(item.id)} title="Bifează ce a greșit elevul, apoi „Fișă din greșeli”">✗ Greșit</button>
                     {'gen' in item.source && <button className="btn small" onClick={() => another(item)} title="Același fel de exercițiu, cu alte numere">↻ Altul</button>}
                     {!('gen' in item.source) && editingItem !== item.id && <button className="btn small" onClick={() => setEditingItem(item.id)} title="Corectează enunțul: textul direct, formulele în căsuța lor">✎ Modifică</button>}
                     {item.figure

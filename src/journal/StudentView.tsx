@@ -7,6 +7,7 @@ import ParentSummary from './ParentSummary'
 import { calendarUrl } from './calendar'
 import { openCalendar } from '../platform'
 import { usePrompt } from '../components/PromptDialog'
+import { HOMEWORK_SAID, homeworkState } from './homework'
 
 const fmtDate = (d: string) =>
   new Date(d + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
@@ -133,7 +134,7 @@ export default function StudentView({ studentId, onOpenSession, onOpenSheet, onD
             <div className="session-preview muted">{s.notes.replace(/\$+/g, '').slice(0, 140) || 'Fără notițe'}</div>
             <div className="session-flags">
               {isUpcoming(s) ? <span className="tag">programată</span> : <span title="Evaluare">{'★'.repeat(s.rating)}{'☆'.repeat(5 - s.rating)}</span>}
-              {s.homework.trim() && <span className={'hw ' + (s.homeworkDone ? 'done' : '')}>{s.homeworkDone ? 'temă făcută' : 'temă de verificat'}</span>}
+              {s.homework.trim() && <span className={'hw ' + (s.homeworkDone ? 'done' : '')}>{homeworkState(s) ? `temă ${HOMEWORK_SAID[homeworkState(s)!]}` : 'temă de verificat'}</span>}
               {!!s.price && !isUpcoming(s) && <span className={'hw ' + (s.paid ? 'done' : '')}>{s.paid ? 'plătit' : 'neplătit'} · {s.price} lei</span>}
               {s.drawings.length > 0 && <span className="muted">{s.drawings.length} desen(e)</span>}
               {!!s.photos?.length && <span className="muted">{s.photos.length === 1 ? '1 poză' : `${s.photos.length} poze`}</span>}

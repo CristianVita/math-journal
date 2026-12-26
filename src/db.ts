@@ -47,6 +47,8 @@ export interface Session {
   notes: string // markdown + LaTeX ($...$, $$...$$)
   homework: string
   homeworkDone: boolean
+  /** looked at and not (all) done; unset when not looked at yet */
+  homeworkState?: 'partial' | 'none'
   /** pictures for the homework, as JPEG data URLs, so that the backup carries them */
   photos?: string[]
   /** lei for this session */

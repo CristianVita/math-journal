@@ -33,6 +33,9 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - Google Calendar: booking a session opens a new event already filled in; press Save there (no account is linked to the app)
 - Homework photos: added from a file or pasted with Ctrl+V, kept in the backup; "Text din poză" helps have the text typed out by the free claude.ai chat and put into the homework box
 - Worksheets used in a session are kept on the student (saved automatically when exported to PDF or Word); "Deschide" puts one back on the Worksheets page
+- A new session shows the homework of the time before, to tick as done, partly done or not done; the message for the parent says how it turned out
+- Worksheets: tick "✗ Greșit" on what the student got wrong, then "Fișă din greșeli" makes a new sheet with the same kinds of exercises and other numbers
+- Worksheets: a search box over the exercise types, and the types used lately at the top of the list
 - A student can have several goals
 - Message for the parent: ready to send after the last session (its day, topics, how it went, homework) or for a month, with the phrases you tick; copy and paste it
 - Appointments: "Programează" sets a date and time; the next ones are listed above the students, and count only once held

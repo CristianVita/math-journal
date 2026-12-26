@@ -126,12 +126,12 @@ function cone(text: string): Fig {
   if (R && !H && G && G > R) H = Math.sqrt(G * G - R * R)
   if (!R && H && G && G > H) R = Math.sqrt(G * G - H * H)
   const ratio = R && H ? clamp(H / R, 0.8, 3) : 1.6
-  const rx = 62, ry = 14, m = 10, h = rx * ratio
+  const rx = 62, ry = 19, m = 10, h = rx * ratio
   const down = /vârful în jos/.test(text)
   const by = down ? m + ry : m + h, vy = down ? m + ry + h : m
   const p: Pts = { V: [m + rx, vy], O: [m + rx, by], A: [m, by], B: [m + 2 * rx, by] }
   return {
-    w: 2 * (m + rx), h: Math.ceil(h + 2 * m + 2 * ry), p, l: { O: 'n', V: down ? 's' : 'n' },
+    w: 2 * (m + rx), h: Math.ceil(h + 2 * m + 2 * ry), p, l: { V: down ? 's' : 'n' },
     e: [{ at: 'O', rx, ry, back: !down }], s: 'V-A V-B', d: 'A-B V-O', dot: 'O',
   }
 }

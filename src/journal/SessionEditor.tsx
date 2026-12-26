@@ -7,6 +7,7 @@ import { emptyScene, type Scene } from '../geometry/types'
 import { uid } from '../geometry/engine'
 import { usePrompt } from '../components/PromptDialog'
 import HomeworkPhotos from './HomeworkPhotos'
+import { HOMEWORK_STATES, homeworkPatch, homeworkState, previousHomework, type HomeworkState } from './homework'
 
 const TOPIC_SUGGESTIONS = [
   'Trigonometrie', 'Cercul trigonometric', 'Ecuații trigonometrice', 'Geometrie plană', 'Vectori', 'Geometrie analitică',
@@ -28,6 +29,8 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
   const [palette, setPalette] = useState(true)
   const [openDrawing, setOpenDrawing] = useState<Drawing | null>(null)
   const [saved, setSaved] = useState(true)
+  // the homework given at the session before, to be ticked now
+  const [last, setLast] = useState<Session>()
   // in-app dialog: window.confirm may return at once without showing anything inside the app's webview
   const { confirm, dialog } = usePrompt()
   const timer = useRef<number>()
@@ -38,6 +41,7 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
       if (!x) return
       setS(x)
       setStudentName((await db.students.get(x.studentId))?.name ?? '')
+      setLast(previousHomework(await db.sessions.where('studentId').equals(x.studentId).toArray(), x))
     })
   }, [sessionId])
 
@@ -63,6 +67,13 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
   }, [])
 
   if (!s) return <div className="page muted">Se încarcă…</div>
+
+  const markLast = (state: HomeworkState) => {
+    if (!last) return
+    const next = { ...last, ...homeworkPatch(homeworkState(last) === state ? undefined : state), updatedAt: Date.now() }
+    setLast(next)
+    db.sessions.put(next)
+  }
 
   const addTopic = (t: string) => {
     const v = t.trim()
@@ -137,6 +148,21 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
         </div>
       </div>
 
+      {last && (
+        <div className="card last-homework">
+          <div className="last-homework-head">
+            <strong>Tema de data trecută</strong>
+            <span className="muted small">{last.date.split('-').reverse().join('.')}</span>
+            <div className="seg">
+              {HOMEWORK_STATES.map(([state, label]) => (
+                <button key={state} className={homeworkState(last) === state ? 'active' : ''} aria-pressed={homeworkState(last) === state} onClick={() => markLast(state)}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <MathText className="small" text={last.homework} />
+        </div>
+      )}
+
       <div className="section-head">
         <h2>Notițe</h2>
         <div className="seg">
@@ -183,7 +209,7 @@ export default function SessionEditor({ sessionId, onBack, onDeleted }: {
       </div>
 
       <div className="section-head"><h2>Temă</h2>
-        <label className="chk"><input type="checkbox" checked={s.homeworkDone} onChange={(e) => update({ homeworkDone: e.target.checked })} /> Făcută</label>
+        <label className="chk"><input type="checkbox" checked={s.homeworkDone} onChange={(e) => update(homeworkPatch(e.target.checked ? 'done' : undefined))} /> Făcută</label>
       </div>
       <textarea data-math className="homework" rows={3} value={s.homework} onChange={(e) => update({ homework: e.target.value })} placeholder="Exerciții date pentru acasă (poți folosi și formule $...$)" />
       {s.homework.trim() && <MathText className="notes-preview small" text={s.homework} />}

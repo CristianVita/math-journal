@@ -1,5 +1,6 @@
 // The text sent to a parent: only what happened, nothing that sounds like a promise (no plans, no expected marks).
 import { isUpcoming, localDate, readLocal, unpaidTotal, writeLocal, type Session } from '../db'
+import { HOMEWORK_SAID, homeworkState, previousHomework } from './homework'
 
 /** [id, label on the chip, words in the text] */
 export type Chip = [string, string, string]
@@ -123,11 +124,15 @@ export function parentSummary({ name, period, sessions, good, work, money, now =
   if (marks.length) lines.push('', ...marks)
 
   // the homework of the latest session may not be due yet: it counts only once it is done
-  const withHw = range ? held.filter((s, i) => s.homework.trim() && (s.homeworkDone || i < held.length - 1)) : []
+  const withHw = range ? held.filter((s, i) => s.homework.trim() && (homeworkState(s) || i < held.length - 1)) : []
   const end: string[] = []
-  // after one session, what there is to do at home
+  // after one session, how the homework from the time before turned out, and what there is to do at home
+  const before = !range && held[0] ? previousHomework(past, held[0]) : undefined
+  const turned = before && homeworkState(before)
+  if (turned) end.push(`Tema de data trecută: ${HOMEWORK_SAID[turned]}.`)
   if (!range && held[0]?.homework.trim()) end.push(`Temă pentru acasă: ${held[0].homework.trim()}`)
-  if (withHw.length) end.push(`Teme făcute: ${withHw.filter((s) => s.homeworkDone).length} din ${withHw.length}.`)
+  const partly = withHw.filter((s) => homeworkState(s) === 'partial').length
+  if (withHw.length) end.push(`Teme făcute: ${withHw.filter((s) => s.homeworkDone).length} din ${withHw.length}${partly ? ` (și ${partly} parțial)` : ''}.`)
   const owed = money ? unpaidTotal(sessions, now) : 0
   if (owed) end.push(`Rest de plată: ${owed} lei.`)
   if (end.length) lines.push('', ...end)

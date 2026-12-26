@@ -78,3 +78,8 @@ it('the periods', () => {
   expect(periodRange('lastMonth', new Date(2027, 0, 5))).toEqual({ from: '2026-12-01', to: '2026-12-31', label: 'decembrie' })
   expect(periodRange('days30', now).from).toBe('2026-11-18')
 })
+
+it('says how the homework of the time before turned out', () => {
+  const sessions = [s('2026-12-10', { homework: 'ex. 1', homeworkState: 'partial' }), s('2026-12-17')]
+  expect(parentSummary({ ...base, period: 'last', sessions })).toContain('Tema de data trecută: făcută parțial.')
+})

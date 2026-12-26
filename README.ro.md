@@ -27,6 +27,9 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Google Calendar: la programarea unei ședințe se deschide un eveniment gata completat; apeși „Salvează” acolo (aplicația nu se leagă la cont)
 - Poze la temă: din fișier sau lipite cu Ctrl+V, păstrate în backup; „Text din poză” ajută ca textul să fie scris de chatul gratuit claude.ai și pus în căsuța de temă
 - Fișele folosite la o ședință se păstrează la elev (automat, la export în PDF sau Word); „Deschide” o pune înapoi pe pagina Fișe
+- Ședința nouă arată tema de data trecută, de bifat ca făcută, parțial sau nefăcută; mesajul pentru părinte spune cum a ieșit
+- Fișe: bifezi cu „✗ Greșit” ce a greșit elevul, apoi „Fișă din greșeli” face o fișă nouă cu aceleași tipuri de exerciții și alte numere
+- Fișe: căutare în lista de tipuri de exerciții, iar tipurile folosite recent sunt sus în listă
 - Un elev poate avea mai multe obiective
 - Mesaj pentru părinte: gata de trimis după ultima ședință (ziua, subiectele, cum a mers, tema) sau pentru o lună, cu expresiile pe care le bifezi; îl copiezi și îl lipești
 - Programări: „Programează” alege data și ora; următoarele apar deasupra elevilor și se numără abia după ce au avut loc

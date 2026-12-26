@@ -668,3 +668,18 @@ div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 
 .student-sheets { display: grid; gap: 6px; margin-bottom: 14px; }
 .sheet-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* the homework of the session before, ticked in the new one */
+.last-homework { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.last-homework-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* the search over the kinds of exercises */
+.kind-search { display: flex; flex-direction: column; gap: 4px; }
+.kind-found { display: flex; flex-direction: column; align-items: stretch; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.kind-found button { border: 0; background: none; text-align: left; padding: 4px 8px; border-radius: 6px; color: inherit; }
+.kind-found button:hover, .kind-found button:first-child { background: var(--accent-soft); }
+
+/* an exercise the student got wrong: marked on the screen only, not on the printed pages */
+.ws-item.wrong .ws-num { color: #dc2626; }
+.ws-item.wrong { box-shadow: -3px 0 0 #dc2626; }
+.ws-listbar-actions { display: inline-flex; gap: 8px; }
+.ws-wrong.on, :root[data-theme="dark"] .ws-wrong.on { background: #dc2626; border-color: #dc2626; color: #fff; }
