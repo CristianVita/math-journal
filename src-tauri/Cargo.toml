@@ -1,6 +1,6 @@
 [package]
 name = "math-journal"
-version = "0.12.4"
+version = "0.13.0"
 description = "Jurnal pentru meditatii de matematica"
 authors = ["CristianVita"]
 license = ""
