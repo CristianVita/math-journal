@@ -113,7 +113,7 @@ export function layoutSheet(host: HTMLElement, sheet: PrintSheet): HTMLElement[]
 }
 
 /** One exercise (text and figure, as printed) as a picture on a see-through background, for the notebook. */
-export async function exercisePicture(item: Pick<PrintItem, 'text' | 'figure'>, width = 640) {
+export async function exercisePicture(item: Pick<PrintItem, 'text' | 'figure'>, width = 720, zoom = 1.3) {
   const { default: html2canvas } = await import('html2canvas')
   const host = document.createElement('div')
   host.className = 'ws-print-host'
@@ -128,8 +128,9 @@ export async function exercisePicture(item: Pick<PrintItem, 'text' | 'figure'>, 
     splitLines(el)
     fitFormulas(el)
     const height = page.offsetHeight
-    const canvas = await html2canvas(page, { backgroundColor: null, scale: 2, logging: false, width, height })
-    return { src: canvas.toDataURL('image/png'), w: width, h: height }
+    const canvas = await html2canvas(page, { backgroundColor: null, scale: 2 * zoom, logging: false, width, height })
+    // shown larger than on paper, to be read from the shared screen next to the handwriting
+    return { src: canvas.toDataURL('image/png'), w: Math.round(width * zoom), h: Math.round(height * zoom) }
   } finally {
     host.remove()
   }

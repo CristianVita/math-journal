@@ -28,9 +28,9 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Poze la temă: din fișier sau lipite cu Ctrl+V, păstrate în backup; „Text din poză” ajută ca textul să fie scris de chatul gratuit claude.ai și pus în căsuța de temă
 - Fișele folosite la o ședință se păstrează la elev (automat, la export în PDF sau Word); „Deschide” o pune înapoi pe pagina Fișe
 - Ședința nouă arată tema de data trecută, de bifat ca făcută, parțial sau nefăcută; mesajul pentru părinte spune cum a ieșit
-- Fișe: bifezi cu „✗ Greșit” ce a greșit elevul, apoi „Fișă din greșeli” face o fișă nouă cu aceleași tipuri de exerciții și alte numere
+- Fișe: bifezi cu „✗ Greșit” ce a greșit elevul, apoi „Fișă din greșeli” face o fișă nouă cu aceleași tipuri de exerciții și alte numere; „↩ Fișa de dinainte” te întoarce la fișa din care s-a făcut
 - Fișe: la final, pe pagini separate, pui rezolvările, doar răspunsurile (făcute din exercițiile de pe fișă) sau nimic
-- Fișe: „✍️ În Caiet” pune un exercițiu, cu formulele și figura lui, pe o pagină goală de Caiet, ca să-l rezolvați acolo
+- Fișe: „✍️ În Caiet” pune un exercițiu, cu formulele și figura lui, pe o pagină goală de Caiet, ca să-l rezolvați acolo; cu Cursorul, tragi de mânerul din colț ca să-l mărești sau să-l micșorezi
 - Fișe: căutare în lista de tipuri de exerciții, iar tipurile folosite recent sunt sus în listă
 - Un elev poate avea mai multe obiective
 - Mesaj pentru părinte: gata de trimis după ultima ședință (ziua, subiectele, cum a mers, tema) sau pentru o lună, cu expresiile pe care le bifezi; îl copiezi și îl lipești

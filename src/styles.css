@@ -383,6 +383,7 @@ math-field.math-input:focus-within { outline: 2px solid var(--accent-soft); bord
 .notebook-sheet.tool-text { cursor: text; }
 .notebook-sheet.tool-select { cursor: crosshair; }
 .nb-marquee { fill: rgba(37, 99, 235, .08); stroke: #2563eb; stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
+.nb-resize { fill: #2563eb; stroke: #fff; stroke-width: 1.5; pointer-events: none; }
 .nb-selection { fill: none; stroke: #2563eb; stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
 .notebook-sheet.tool-text.over-note { cursor: move; }
 /* Ecuație: terms are grabbed and dragged over the equals sign */

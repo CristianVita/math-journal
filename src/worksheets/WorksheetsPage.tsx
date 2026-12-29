@@ -37,6 +37,8 @@ interface Sheet {
   title: string; studentId: number | null; date: string; items: SheetItem[]; space: 0 | 1 | 2; solutions: boolean; answersOnly?: boolean
   /** fingerprints of the last RECENT exercises made for this sheet, removed ones included, so that none comes again */
   recent?: string[]
+  /** the sheet a sheet of mistakes was made from, to go back to it */
+  before?: Sheet
 }
 interface BankItem { id: string; grade: Grade | null; text: string; solution: string; createdAt: number; figure?: string; solutionFigure?: string }
 
@@ -311,7 +313,7 @@ export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () 
   }
   /** The sheet as it is kept on its student. */
   const forStudent = (of: Sheet): SavedSheet => {
-    const { recent: _recent, ...keep } = of
+    const { recent: _recent, before: _before, ...keep } = of
     return { id: of.items.map((x) => x.id).join(','), title: of.title, date: localDate(), count: of.items.length, data: JSON.stringify(keep) }
   }
   // the ticks go on the sheet the student already has too, so that opening it again shows them
@@ -325,7 +327,7 @@ export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () 
   /** A new sheet with the same kinds as the ticked ones, with other numbers (asked for on 26 December 2026). */
   const fromMistakes = async () => {
     const kept = student ? `Cea de acum rămâne la ${student.name}.` : 'Cea de acum nu se mai păstrează (alege un elev ca s-o ții).'
-    if (!(await confirm(`Fișa se înlocuiește cu una nouă, cu exerciții ca cele ${wrong.length === 1 ? 'greșit' : 'greșite'}. ${kept}`, 'Fișă din greșeli'))) return
+    if (!(await confirm(`Fișa se înlocuiește cu una nouă, ${wrong.length === 1 ? 'cu un exercițiu ca cel greșit' : 'cu exerciții ca cele greșite'}. ${kept}`, 'Fișă din greșeli'))) return
     if (sheet.studentId != null) await saveSheetOnStudent(sheet.studentId, forStudent(sheet))
     const avoid = new Set([...(sheet.recent ?? []), ...sheet.items.map((x) => fingerprint(x.text))])
     const items = wrong.map((item): SheetItem => {
@@ -338,7 +340,15 @@ export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () 
       if (next) avoid.add(fingerprint(next.text))
       return next ?? { ...item, id: uid(), wrong: undefined }
     })
-    setSheet((s) => ({ ...s, title: 'Exerciții din greșeli', date: todayRo(), items, recent: remember(s.recent, items) }))
+    setSheet((s) => ({ ...s, title: 'Exerciții din greșeli', date: todayRo(), items, recent: remember(s.recent, items), before: { ...s, before: undefined } }))
+    setOpen(new Set())
+  }
+  const goBack = async () => {
+    if (!sheet.before) return
+    // the sheet of mistakes stays with its student; with none chosen there is nowhere to keep it
+    if (sheet.studentId != null && sheet.items.length) await saveSheetOnStudent(sheet.studentId, forStudent(sheet))
+    else if (sheet.items.length && !(await confirm('Fișa de acum nu se mai păstrează (alege un elev ca s-o ții). Te întorci la cea de dinainte?', 'Înapoi'))) return
+    setSheet((s) => s.before ? { ...s.before, recent: s.recent } : s)
     setOpen(new Set())
   }
   const clearAll = async () => {
@@ -733,6 +743,7 @@ export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () 
           <div className="ws-listbar">
             <span>{sheet.items.length ? `${sheet.items.length} ${sheet.items.length === 1 ? 'exercițiu' : 'exerciții'} pe fișă` : 'Fișa e goală'}</span>
             <span className="ws-listbar-actions">
+              {sheet.before && <button className="btn small" onClick={goBack} title="Fișa din care s-a făcut cea cu greșeli">↩ Fișa de dinainte</button>}
               {!!wrong.length && <button className="btn small primary" onClick={fromMistakes} title="Fișă nouă cu exerciții ca cele bifate, cu alte numere">Fișă din greșeli ({wrong.length})</button>}
               <button className="btn small danger" disabled={!sheet.items.length} onClick={clearAll}>Golește lista</button>
             </span>

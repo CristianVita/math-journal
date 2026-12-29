@@ -85,7 +85,9 @@ interface Notebook {
 }
 
 /** What the pointer is doing between pointerdown and pointerup; 'inst' = an instrument has it. */
-interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefore?: Scene; mode: 'draw' | 'erase' | 'inst' | 'note' | 'shape' | 'lasso' | 'drag' | 'corner' | 'term'; note?: Note
+interface Active { pointerId: number; start: number[]; before: Item[]; sceneBefore?: Scene; mode: 'draw' | 'erase' | 'inst' | 'note' | 'shape' | 'lasso' | 'drag' | 'resize' | 'corner' | 'term'; note?: Note
+  /** a picture being enlarged or shrunk by its handle, as it was when pressed */
+  pic?: Picture
   /** a part of an equation dragged across its equals sign */
   part?: Part
   /** a corner of a figure being dragged: the figure (its group), which corner, and whether it has moved yet */
@@ -1043,6 +1045,10 @@ export default function NotebookPage() {
     })
   }
 
+  // a picture selected alone has a handle in its bottom right corner, to make it larger or smaller
+  const sizable = tool === 'select' && selected.length === 1 ? strokes.find((s): s is Picture => s.id === selected[0] && s.tool === 'image') : undefined
+  const onHandle = (x: number, y: number) => !!sizable && Math.hypot(sizable.x + sizable.w - x, sizable.y + sizable.h - y) <= 16
+
   const onPointerDown = (e: React.PointerEvent<Element>) => {
     toOpen.current = null
     // a press outside the text box only ends the typing: the box loses the focus right after this
@@ -1077,7 +1083,8 @@ export default function NotebookPage() {
       // a press on a corner of a figure: a click opens its panel, a drag changes its shape; on the selection it drags
       // the selection; anywhere else it starts a new rectangle
       const corner = cornerAt(p[0], p[1])
-      if (corner) {
+      if (onHandle(p[0], p[1])) active.current = { ...base, mode: 'resize', pic: sizable }
+      else if (corner) {
         const index = figureCorners(nb.scenes[nb.current].objects, corner.group!).findIndex((q) => q.id === corner.id)
         active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'corner', fig: { group: corner.group!, index, moved: false } }
       } else if (selBox && inside(selBox, p[0], p[1])) active.current = { ...base, sceneBefore: nb.scenes[nb.current], mode: 'drag', points: figurePointsOf(selected) }
@@ -1123,6 +1130,13 @@ export default function NotebookPage() {
       const r = reshape(a.fig.group, next, a.before, a.sceneBefore)
       if (r) showReshaped(r)
       return
+    }
+    if (a.mode === 'resize' && a.pic) {
+      const pic = a.pic
+      // how far along its diagonal the pointer is: the proportions stay
+      const along = ((px - pic.x) * pic.w + (py - pic.y) * pic.h) / (pic.w * pic.w + pic.h * pic.h)
+      const k = Math.min(2400, Math.max(160, pic.w * along)) / pic.w
+      return setPage(nb.current, a.before.map((s) => (s === pic ? { ...pic, w: round(pic.w * k), h: round(pic.h * k) } : s)))
     }
     if (a.mode === 'drag') {
       const [dx, dy] = [px - a.start[0], py - a.start[1]]
@@ -1217,6 +1231,10 @@ export default function NotebookPage() {
         }
         return takesLine(r, s.points)
       }).map((s) => s.id).concat(scene.objects.filter((o) => freeInk(o) && takesLine(r, o.points.map(toPx))).map((o) => o.id)))
+      return
+    }
+    if (a.mode === 'resize') {
+      if (nb.pages[nb.current] !== a.before) remember(nb.current, a.before)
       return
     }
     if (a.mode === 'drag') {
@@ -1503,6 +1521,7 @@ export default function NotebookPage() {
           {draft.map((d) => <StrokePath key={d.id} s={d} />)}
           {marquee && <rect className="nb-marquee" x={marquee.x0} y={marquee.y0} width={marquee.x1 - marquee.x0} height={marquee.y1 - marquee.y0} />}
           {tool === 'select' && selBox && <rect className="nb-selection" x={selBox.x0} y={selBox.y0} width={selBox.x1 - selBox.x0} height={selBox.y1 - selBox.y0} />}
+          {sizable && <rect className="nb-resize" x={sizable.x + sizable.w - 8} y={sizable.y + sizable.h - 8} width={16} height={16} rx={3} />}
           {tool === 'eraser' && cursor && (
             <circle className="eraser-cursor" cx={cursor.x} cy={cursor.y} r={size} fill="rgba(255,255,255,.6)" stroke="#6b7280" strokeDasharray="3 3" />
           )}
@@ -1521,7 +1540,7 @@ export default function NotebookPage() {
               toPage: (e, empty) => {
                 if (!empty) {
                   const [x, y] = pointAt(e)
-                  if (!inst.hits(x, y, instDraw) && !cornerAt(x, y) && !(selBox && inside(selBox, x, y))) return false
+                  if (!inst.hits(x, y, instDraw) && !cornerAt(x, y) && !onHandle(x, y) && !(selBox && inside(selBox, x, y))) return false
                 }
                 onPointerDown(e)
                 return true
