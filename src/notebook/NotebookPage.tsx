@@ -20,6 +20,7 @@ import { InstrumentsBar, linePoints, round, useInstruments } from './useInstrume
 import { SHAPES, shapePoints, shapeStrokes, type ShapeId } from './shapes'
 import { SOLIDS, solidObjects, solidStrokes, type SolidId } from './solids'
 import { fieldLabel, fitCorners, measureShape, SHAPE_FIELDS, solveShape } from './fitShape'
+import { clearWaiting, waitingPicture } from './inbox'
 import { carried, denText, equationText, factorAt, factorLabel, factorOut, layoutEquation, moveAcross, parseEquation, partAt, partPieces, resolvePart, splitAt, splitFraction, SUP_SCALE, type EqLayout, type Part } from './equation'
 
 type Tool = 'pen' | 'marker' | 'text' | 'eq' | 'shape' | 'geometry' | 'eraser' | 'select'
@@ -49,11 +50,22 @@ interface Note {
   eq?: boolean
 }
 
-type Item = Stroke | Note
+/** A picture put on the page (an exercise sent from a worksheet); (x, y) is its top left corner. */
+interface Picture {
+  id: string
+  tool: 'image'
+  x: number
+  y: number
+  w: number
+  h: number
+  src: string
+}
+
+type Item = Stroke | Note | Picture
 
 /** How far the writing goes, right and down, with a little room: [x, y] in the sheet's pixels. */
 const reachOf = (items: Item[]) => items.reduce((m, it) => {
-  const pts = it.tool === 'text' ? [[it.x + 40, it.y + it.size * 2]] : it.points
+  const pts = it.tool === 'text' ? [[it.x + 40, it.y + it.size * 2]] : it.tool === 'image' ? [[it.x + it.w, it.y + it.h]] : it.points
   return pts.reduce(([x, y], p) => [Math.max(x, p[0] + 20), Math.max(y, p[1] + 20)], m)
 }, [0, 0])
 /**
@@ -155,8 +167,23 @@ const ZOOM_MIN = 0.5
 const ZOOM_MAX = 3
 const ZOOM_STEP = 1.1
 
+/** Puts a picture sent from a worksheet on a page with nothing on it: the last one if empty, else a new one. */
+function takeSent(nb: Notebook): Notebook {
+  const sent = waitingPicture()
+  if (!sent) return nb
+  const last = nb.pages.length - 1
+  const empty = !nb.pages[last].length && !nb.scenes[last].objects.length && !nb.scenes[last].plane
+  const item: Picture = { id: uid(), tool: 'image', x: 40, y: 48, ...sent }
+  const pages = [...(empty ? nb.pages.slice(0, last) : nb.pages), [item]]
+  const scenes = empty ? nb.scenes : [...nb.scenes, newScene()]
+  const next = { ...nb, pages, scenes, current: pages.length - 1 }
+  writeLocal(KEY, JSON.stringify(next))
+  clearWaiting()
+  return next
+}
+
 function load(): Notebook {
-  return takeInbox(saved())
+  return takeSent(takeInbox(saved()))
 }
 
 function saved(): Notebook {
@@ -313,10 +340,13 @@ const NoteText = memo(function NoteText({ n }: { n: Note }) {
   )
 })
 
-const PageItem = ({ s }: { s: Item }) => (s.tool === 'text' ? <NoteText n={s} /> : <StrokePath s={s} />)
+const PageItem = ({ s }: { s: Item }) => (s.tool === 'text' ? <NoteText n={s} />
+  : s.tool === 'image' ? <image href={s.src} x={s.x} y={s.y} width={s.w} height={s.h} />
+    : <StrokePath s={s} />)
 
 function touches(s: Item, x: number, y: number, r: number) {
   if (s.tool === 'text') return onNote(s, x, y, r)
+  if (s.tool === 'image') return x >= s.x - r && x <= s.x + s.w + r && y >= s.y - r && y <= s.y + s.h + r
   const reach = r + s.size / 2
   const p = s.points
   if (p.length === 1) return Math.hypot(p[0][0] - x, p[0][1] - y) <= reach
@@ -406,6 +436,9 @@ async function pagePicture(strokes: Item[], scene: Scene, paper: Paper, title: s
       const box = textBox(s)
       right = Math.max(right, s.x + box.w)
       bottom = Math.max(bottom, s.y + box.h)
+    } else if (s.tool === 'image') {
+      right = Math.max(right, s.x + s.w)
+      bottom = Math.max(bottom, s.y + s.h)
     } else for (const [x, y] of s.points) {
       right = Math.max(right, x + s.size)
       bottom = Math.max(bottom, y + s.size)
@@ -615,7 +648,7 @@ export default function NotebookPage() {
   const blankPage = !strokes.length && !scene.objects.length
   // the edge of a solid drawn as ink breaks the lines behind it only where it was not rubbed out;
   // 7 px reaches over the gap between two dashes of a hidden edge
-  const inkNear = useMemo(() => (x: number, y: number) => strokes.some((s) => s.tool !== 'text'
+  const inkNear = useMemo(() => (x: number, y: number) => strokes.some((s) => s.tool !== 'text' && s.tool !== 'image'
     && s.points.some((p, i) => i > 0 ? segDist(x, y, s.points[i - 1][0], s.points[i - 1][1], p[0], p[1]) <= 7 : Math.hypot(p[0] - x, p[1] - y) <= 7)), [strokes])
   const size = SIZES[tool][sizeIdx[tool]]
   const drawsOn = tool === 'pen' || tool === 'marker'
@@ -630,6 +663,7 @@ export default function NotebookPage() {
       const b = textBox(s)
       return { x0: s.x, y0: s.y, x1: s.x + b.w, y1: s.y + b.h }
     }
+    if (s.tool === 'image') return { x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.h }
     return unionOf([boxOf(s.points)], s.size / 2)
   }
   // the free drawing of the Constructions row is writing too (the user writes whole pages with it): the Cursor takes
@@ -648,7 +682,7 @@ export default function NotebookPage() {
     }),
   })
   const moveItem = (s: Item, dx: number, dy: number): Item =>
-    s.tool === 'text' ? { ...s, x: round(s.x + dx), y: round(s.y + dy) } : { ...s, points: shifted(s.points, dx, dy).map((p) => p.map((v) => round(v, 2))) }
+    s.tool === 'text' || s.tool === 'image' ? { ...s, x: round(s.x + dx), y: round(s.y + dy) } : { ...s, points: shifted(s.points, dx, dy).map((p) => p.map((v) => round(v, 2))) }
   const newStroke = (points: number[][], pressure: boolean): Stroke =>
     ({ id: uid(), tool: tool as Stroke['tool'], color: colors[tool as Stroke['tool']], size, points, pressure })
 
@@ -662,20 +696,20 @@ export default function NotebookPage() {
   const figurePoints = (objects: GObj[]) => objects.flatMap((o) => (o.type === 'point' && o.group && !o.at3 ? [{ group: o.group, at: toPx([o.x, o.y]) }] : []))
   /** The lines and texts to move when (x, y) is pressed: the whole figure, or the one line or text there. */
   const grabAt = (x: number, y: number): string[] => {
-    const hit = [...strokes].reverse().find((s) => (s.tool === 'text'
+    const hit = [...strokes].reverse().find((s) => (s.tool === 'text' || s.tool === 'image'
       ? inside(itemBox(s)!, x, y)
       : s.points.some((p, i) => segDist(x, y, ...((s.points[i - 1] ?? p).slice(0, 2) as [number, number]), p[0], p[1]) <= Math.max(7, s.size))))
     if (!hit) return []
     const corners = figurePoints(scene.objects)
-    const group = hit.tool !== 'text' ? figureGroup(hit.points, corners) : null
-    return group ? strokes.filter((s) => s.tool !== 'text' && figureGroup(s.points, corners) === group).map((s) => s.id) : [hit.id]
+    const group = hit.tool !== 'text' && hit.tool !== 'image' ? figureGroup(hit.points, corners) : null
+    return group ? strokes.filter((s) => s.tool !== 'text' && s.tool !== 'image' && figureGroup(s.points, corners) === group).map((s) => s.id) : [hit.id]
   }
   /** The points of the figures whose lines are all taken: they go with the ink. */
   const figurePointsOf = (ids: string[]) => {
     const corners = figurePoints(scene.objects)
     const taken = new Map<string, boolean>()
     for (const s of strokes) {
-      const group = s.tool !== 'text' ? figureGroup(s.points, corners) : null
+      const group = s.tool !== 'text' && s.tool !== 'image' ? figureGroup(s.points, corners) : null
       if (group) taken.set(group, (taken.get(group) ?? true) && ids.includes(s.id))
     }
     return scene.objects.flatMap((o) => (o.type === 'point' && o.group && taken.get(o.group) ? [o.id] : []))
@@ -699,7 +733,7 @@ export default function NotebookPage() {
     const redrawn = new Map<string, number[][]>()
     for (let i = 0; i < (n === 2 ? 1 : n); i++) {
       const [p, q] = [old[i], old[(i + 1) % n]]
-      const side = page.find((it) => it.tool !== 'text' && !redrawn.has(it.id) && it.points.length > 1
+      const side = page.find((it): it is Stroke => it.tool !== 'text' && it.tool !== 'image' && !redrawn.has(it.id) && it.points.length > 1
         && ((near(it.points[0], p) && near(it.points[it.points.length - 1], q)) || (near(it.points[0], q) && near(it.points[it.points.length - 1], p))))
       if (!side) return null
       const to = next[(i + 1) % n]
@@ -707,7 +741,7 @@ export default function NotebookPage() {
     }
     const moved = new Map(pts.map((p, i) => [p.id, toWorld(next[i])]))
     return {
-      page: page.map((it) => (it.tool !== 'text' && redrawn.has(it.id) ? { ...it, points: redrawn.get(it.id)! } : it)),
+      page: page.map((it) => (it.tool !== 'text' && it.tool !== 'image' && redrawn.has(it.id) ? { ...it, points: redrawn.get(it.id)! } : it)),
       scene: { ...before, objects: before.objects.map((o) => (o.type === 'point' && moved.has(o.id) ? { ...o, x: moved.get(o.id)![0], y: moved.get(o.id)![1] } : o)) },
     }
   }
@@ -975,6 +1009,8 @@ export default function NotebookPage() {
       const page = n.pages[n.current]
       let changed = false
       const kept = page.flatMap((s): Item[] => {
+        // a picture stays under what is rubbed out on it; the Cursor moves or deletes it
+        if (s.tool === 'image') return [s]
         if (s.tool === 'text') {
           if (!touches(s, x, y, size)) return [s]
           changed = true
@@ -1175,7 +1211,7 @@ export default function NotebookPage() {
       const r = rectOf(a.start, [ux, uy])
       setMarquee(null)
       setSelected(strokes.filter((s) => {
-        if (s.tool === 'text') {
+        if (s.tool === 'text' || s.tool === 'image') {
           const b = itemBox(s)
           return !!b && takesBox(r, b)
         }
@@ -1540,7 +1576,7 @@ export default function NotebookPage() {
         })()}
         </div>
       </div>
-      {saving && <SaveToSession scene={plane ? scene : sheetToScene(strokes, scene)} onClose={() => setSaving(false)} />}
+      {saving && <SaveToSession scene={plane ? scene : sheetToScene(strokes.filter((s) => s.tool !== 'image'), scene)} onClose={() => setSaving(false)} />}
       {dialog}
     </div>
   )

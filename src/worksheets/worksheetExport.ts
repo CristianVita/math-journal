@@ -112,6 +112,29 @@ export function layoutSheet(host: HTMLElement, sheet: PrintSheet): HTMLElement[]
   return pages
 }
 
+/** One exercise (text and figure, as printed) as a picture on a see-through background, for the notebook. */
+export async function exercisePicture(item: Pick<PrintItem, 'text' | 'figure'>, width = 640) {
+  const { default: html2canvas } = await import('html2canvas')
+  const host = document.createElement('div')
+  host.className = 'ws-print-host'
+  document.body.appendChild(host)
+  try {
+    await document.fonts?.ready
+    const page = block(`<div class="ws-print-item"><div class="ws-print-text">${renderMathMarkdown(item.text)}</div>${item.figure ? `<div class="ws-print-fig">${item.figure}</div>` : ''}</div>`, 'ws-print-page')
+    Object.assign(page.style, { width: width + 'px', background: 'transparent', padding: '0 4px 6px', margin: '0' })
+    host.appendChild(page)
+    const el = page.firstElementChild as HTMLElement
+    el.style.paddingTop = '0'
+    splitLines(el)
+    fitFormulas(el)
+    const height = page.offsetHeight
+    const canvas = await html2canvas(page, { backgroundColor: null, scale: 2, logging: false, width, height })
+    return { src: canvas.toDataURL('image/png'), w: width, h: height }
+  } finally {
+    host.remove()
+  }
+}
+
 /** The pages as pictures, at twice the size for print. */
 export const sheetPictures = (sheet: PrintSheet) => pagePictures((host) => layoutSheet(host, sheet))
 

@@ -169,7 +169,7 @@ export default function App() {
         )}
         {page === 'calculus' && <main className="content full"><CalculusPage /></main>}
         {page === 'notebook' && <main className="content full"><NotebookPage /></main>}
-        {page === 'worksheets' && <main className="content full"><WorksheetsPage /></main>}
+        {page === 'worksheets' && <main className="content full"><WorksheetsPage onOpenNotebook={() => setPage('notebook')} /></main>}
         {page === 'models' && <main className="content full"><ModelsPage /></main>}
         {page === 'symbols' && <main className="content full"><SymbolsPage /></main>}
       </div>

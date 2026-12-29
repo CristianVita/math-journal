@@ -10,7 +10,8 @@ import { usePrompt } from '../components/PromptDialog'
 import { saveDocx, savePdf, today } from '../export/exportDoc'
 import { GENERATORS, LEVELS, PROFILES, type Grade, type Level, type Profile } from './generators'
 import { seeded } from './tex'
-import { sheetPictures } from './worksheetExport'
+import { exercisePicture, sheetPictures } from './worksheetExport'
+import { sendToNotebook } from '../notebook/inbox'
 import { PHOTO_PROMPT, brokenFormulas, spacedLines, splitExercises } from './fromPhoto'
 import { statementFigure } from './figures'
 import { TESTS8 } from './tests8'
@@ -149,7 +150,7 @@ function nextForm(genId: string, level: Level, used: SheetItem[]): number {
   return choices[Math.floor(Math.random() * choices.length)]
 }
 
-export default function WorksheetsPage() {
+export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () => void }) {
   const [sheet, setSheet] = useState<Sheet>(loadSheet)
   const [bank, setBank] = useState<BankItem[]>(() => load(BANK_KEY, () => ({ items: [] as BankItem[] })).items)
   useEffect(() => writeLocal(SHEET_KEY, JSON.stringify(sheet)), [sheet])
@@ -429,6 +430,18 @@ export default function WorksheetsPage() {
 
   // ---------- printing ----------
   const [busy, setBusy] = useState(false)
+  // the exercise as it is on the sheet, on a page of the notebook, to be solved there with the student
+  const toNotebook = async (item: SheetItem) => {
+    setBusy(true)
+    try {
+      sendToNotebook(await exercisePicture(item))
+      onOpenNotebook()
+    } catch (e) {
+      await ask('Exercițiul nu a putut fi pus în Caiet: ' + (e as Error).message, '', true)
+    } finally {
+      setBusy(false)
+    }
+  }
   const exportAs = async (kind: 'pdf' | 'docx') => {
     if (!sheet.items.length) return void (await ask('Fișa este goală: adaugă întâi exerciții.', '', true))
     setBusy(true)
@@ -749,6 +762,7 @@ export default function WorksheetsPage() {
                   </div>
                   <div className="ws-item-tools">
                     <button className={'btn small ws-wrong' + (item.wrong ? ' on' : '')} aria-pressed={!!item.wrong} onClick={() => toggleWrong(item.id)} title="Bifează ce a greșit elevul, apoi „Fișă din greșeli”">✗ Greșit</button>
+                    <button className="btn small" disabled={busy} onClick={() => toNotebook(item)} title="Pune exercițiul pe o pagină de Caiet, ca să-l rezolvați acolo">✍️ În Caiet</button>
                     {'gen' in item.source && <button className="btn small" onClick={() => another(item)} title="Același fel de exercițiu, cu alte numere">↻ Altul</button>}
                     {!('gen' in item.source) && editingItem !== item.id && <button className="btn small" onClick={() => setEditingItem(item.id)} title="Corectează enunțul: textul direct, formulele în căsuța lor">✎ Modifică</button>}
                     {item.figure
