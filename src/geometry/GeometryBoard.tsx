@@ -86,6 +86,9 @@ const MEASURE_H = 10
 // the size of the letters of the points, chosen by the user in the toolbar (23 November 2026); shared by the board and the
 // constructions of the notebook
 export const LETTERS_KEY = 'math-journal:letter-size'
+/** What styles.css decides on the drawing, written on the elements of an exported SVG or PNG. */
+const STYLED = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-style', 'font-weight', 'paint-order']
+
 export const LETTER_SIZES: [number, string][] = [[14, 'mici'], [18, 'normale'], [22, 'mari'], [28, 'foarte mari'], [34, 'uriașe']]
 
 function loadInstruments(): Instruments {
@@ -2184,6 +2187,13 @@ export default function GeometryBoard({ scene, onChange, height = 560, readOnly 
   const svgText = () => {
     const clone = svgRef.current!.cloneNode(true) as SVGSVGElement
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    // the file has no stylesheet: the grid, the axes and the letters take their look from styles.css
+    const live = svgRef.current!.querySelectorAll('*')
+    clone.querySelectorAll<SVGElement>('*').forEach((el, i) => {
+      if (!(el instanceof SVGElement) || !el.getAttribute('class')) return
+      const cs = getComputedStyle(live[i])
+      for (const p of STYLED) el.style.setProperty(p, cs.getPropertyValue(p))
+    })
     // only for editing: selection halos, previews, snap hints (as in the PDF/Word export, `EDIT_ONLY` in BoardPage)
     clone.querySelectorAll('[data-ui], .halo, .halo-pt, .halo-box, .snap-halo, .ghost, .preview').forEach((n) => n.remove())
     return new XMLSerializer().serializeToString(clone)

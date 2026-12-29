@@ -1,6 +1,7 @@
 // Export of the notebook pages and the board as PDF or Word: each page is drawn to a picture (PNG) first,
 // then placed on an A4 page. The libraries are loaded only when the user exports.
 import { saveFile } from '../platform'
+import { localDate } from '../db'
 
 export interface PageImage {
   title: string
@@ -154,5 +155,5 @@ export async function saveDocx(pages: PageImage[], fileName: string, heading: st
   return saveFile(fileName, await Packer.toBlob(doc))
 }
 
-/** "2026-11-01", for file names */
-export const today = () => new Date().toISOString().slice(0, 10)
+/** The local day, for file names (toISOString gives yesterday just after midnight). */
+export const today = () => localDate()

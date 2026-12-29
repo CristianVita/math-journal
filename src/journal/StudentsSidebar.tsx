@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, byTime, exportBackup, importBackup, isUpcoming } from '../db'
+import { db, byTime, exportBackup, importBackup, isUpcoming, localDate } from '../db'
 import StudentForm from './StudentForm'
 import { saveFile } from '../platform'
 import { usePrompt } from '../components/PromptDialog'
@@ -28,7 +28,7 @@ export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
   const filtered = students.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()))
 
   const doExport = async () => {
-    if (await saveFile(`jurnal-meditatii-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup())) noteBackup()
+    if (await saveFile(`jurnal-meditatii-${localDate()}.json`, await exportBackup())) noteBackup()
   }
 
   const doImport = async (f: File) => {
