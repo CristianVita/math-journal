@@ -683,3 +683,8 @@ div.en-fig { flex: none; margin-left: 10px; align-self: flex-start; }
 .ws-item.wrong { box-shadow: -3px 0 0 #dc2626; }
 .ws-listbar-actions { display: inline-flex; gap: 8px; }
 .ws-wrong.on, :root[data-theme="dark"] .ws-wrong.on { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+/* the sheet of answers only: closer together than the solutions, to fit a page */
+.ws-print-item.answer { padding-bottom: 4px; margin-bottom: 0; }
+.ws-print-item.answer p { margin: 2px 0; }
+.ws-print-item.answer .katex-display { margin: 4px 0; }

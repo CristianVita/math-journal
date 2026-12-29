@@ -3,6 +3,7 @@
 import { renderMathMarkdown } from '../components/MathText'
 import { fitFormulas } from '../components/repeatOperators'
 import type { PageImage } from '../export/exportDoc'
+import { shortAnswer } from './answers'
 
 /** A4 at 96 dpi, in CSS pixels, and the margin inside it. */
 export const A4 = { w: 794, h: 1123, margin: 56 }
@@ -17,6 +18,8 @@ export interface PrintSheet {
   /** room left under each exercise for the student to work in, in pixels */
   space: number
   solutions: boolean
+  /** at the end, only the answers instead of the whole solutions */
+  answersOnly?: boolean
 }
 
 const block = (html: string, className: string) => {
@@ -96,11 +99,12 @@ export function layoutSheet(host: HTMLElement, sheet: PrintSheet): HTMLElement[]
   // none at all there is no page of solutions (12 November 2026)
   if (sheet.solutions && sheet.items.some((item) => item.solution.trim())) {
     newPage()
-    place(block(`<div class="ws-print-title">Rezolvări — ${escape(sheet.title || 'Fișă de lucru')}</div>`, 'ws-print-head'))
+    place(block(`<div class="ws-print-title">${sheet.answersOnly ? 'Răspunsuri' : 'Rezolvări'} — ${escape(sheet.title || 'Fișă de lucru')}</div>`, 'ws-print-head'))
     sheet.items.forEach((item, i) => {
       if (!item.solution.trim()) return
-      const drawing = item.solutionFigure ? `<div class="ws-solution-figure">${item.solutionFigure}</div>` : ''
-      const sol = block(`<div class="ws-print-num">${i + 1}.</div><div class="ws-print-text">${drawing}${renderMathMarkdown(item.solution)}</div>`, 'ws-print-item solution')
+      const written = sheet.answersOnly ? shortAnswer(item.solution, item.text) : item.solution
+      const drawing = item.solutionFigure && !sheet.answersOnly ? `<div class="ws-solution-figure">${item.solutionFigure}</div>` : ''
+      const sol = block(`<div class="ws-print-num">${i + 1}.</div><div class="ws-print-text">${drawing}${renderMathMarkdown(written)}</div>`, 'ws-print-item solution' + (sheet.answersOnly ? ' answer' : ''))
       splitLines(sol)
       place(sol)
     })

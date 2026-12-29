@@ -33,7 +33,7 @@ type Source = { gen: string; level: Level; seed: number; form?: number } | { ban
 
 export interface SheetItem { id: string; text: string; solution: string; source: Source; grade?: Grade; figure?: string; solutionFigure?: string; hiddenFigure?: string; /** ticked by the teacher: the student got it wrong */ wrong?: boolean }
 interface Sheet {
-  title: string; studentId: number | null; date: string; items: SheetItem[]; space: 0 | 1 | 2; solutions: boolean
+  title: string; studentId: number | null; date: string; items: SheetItem[]; space: 0 | 1 | 2; solutions: boolean; answersOnly?: boolean
   /** fingerprints of the last RECENT exercises made for this sheet, removed ones included, so that none comes again */
   recent?: string[]
 }
@@ -435,7 +435,7 @@ export default function WorksheetsPage() {
     try {
       const pages = await sheetPictures({
         title: sheet.title, student: student?.name ?? '', date: sheet.date,
-        items: sheet.items, space: SPACE[sheet.space].px, solutions: sheet.solutions,
+        items: sheet.items, space: SPACE[sheet.space].px, solutions: sheet.solutions, answersOnly: sheet.answersOnly,
       })
       const name = `fisa-${(sheet.title || 'de-lucru').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${today()}`
       const saved = kind === 'pdf' ? await savePdf(pages, name + '.pdf') : await saveDocx(pages, name + '.docx', sheet.title, true)
@@ -707,7 +707,13 @@ export default function WorksheetsPage() {
                 {([0, 1, 2] as const).map((k) => <option key={k} value={k}>{SPACE[k].label}</option>)}
               </select>
             </label>
-            <label className="ws-check"><input type="checkbox" checked={sheet.solutions} onChange={(e) => setSheet({ ...sheet, solutions: e.target.checked })} /> Rezolvările pe pagini separate</label>
+            <label className="field">La final, pe pagini separate
+              <select value={!sheet.solutions ? 'none' : sheet.answersOnly ? 'answers' : 'full'} onChange={(e) => setSheet({ ...sheet, solutions: e.target.value !== 'none', answersOnly: e.target.value === 'answers' || undefined })}>
+                <option value="full">Rezolvările</option>
+                <option value="answers">Doar răspunsurile</option>
+                <option value="none">Nimic</option>
+              </select>
+            </label>
           </div>
 
           {/* stays at the top while the list scrolls, so that a long sheet can be emptied from anywhere */}
