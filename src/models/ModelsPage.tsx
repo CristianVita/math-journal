@@ -9,7 +9,6 @@ import { usePrompt } from '../components/PromptDialog'
 import { saveDocx, savePdf, today } from '../export/exportDoc'
 import type { SheetItem } from '../worksheets/WorksheetsPage'
 import { brokenFormulas, spacedLines, splitExercises } from '../worksheets/fromPhoto'
-import { isDesktop } from '../platform'
 import katex from 'katex'
 import { figureSvg } from './figure'
 import { itemHtml, modelPictures, subjectHtml } from './modelExport'
@@ -19,6 +18,7 @@ import RecapView from './RecapView'
 import { bookItem, bookKey, generateModel, GEN_KINDS, makeItem, seenBy, type GenKind } from './generated'
 import { seeded } from '../worksheets/tex'
 import { addSimilar, appendToSheet } from './sheet'
+import ClaudeLink from '../components/ClaudeLink'
 
 const katexCheck = (tex: string, display: boolean) => { katex.renderToString(tex, { throwOnError: true, displayMode: display }) }
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -299,7 +299,7 @@ export default function ModelsPage() {
                     <button className="btn small" onClick={copyPrompt}>{copied === 'yes' ? '✓ Instrucțiuni copiate' : 'Copiază instrucțiunile'}</button>
                     {copied === 'no' && <textarea readOnly rows={4} value={MODEL_PROMPT} onFocus={(e) => e.target.select()} title="Selectează și copiază (Ctrl+C)" />}
                   </li>
-                  <li>Deschide {isDesktop() ? <b>claude.ai</b> : <a href="https://claude.ai/new" target="_blank" rel="noreferrer">claude.ai</a>}, atașează pozele modelului și lipește instrucțiunile.</li>
+                  <li>Deschide <ClaudeLink />, atașează pozele modelului și lipește instrucțiunile.</li>
                   <li>Copiază răspunsul și lipește-l aici:</li>
                 </ol>
                 <textarea rows={4} value={adding.raw} placeholder="Răspunsul din chat…" onChange={(e) => setAdding({ ...adding, raw: e.target.value, items: splitExercises(e.target.value) })} />

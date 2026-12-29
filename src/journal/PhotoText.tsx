@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { isDesktop } from '../platform'
 import { HOMEWORK_PROMPT, pastedText } from './homeworkText'
+import ClaudeLink from '../components/ClaudeLink'
 
 /** The clipboard takes pictures only as PNG. The promise is handed over at once, while the click still counts. */
 function copyPhoto(src: string) {
@@ -37,7 +37,7 @@ export default function PhotoText({ photos, onText }: { photos: string[]; onText
     <div className="card photo-text">
       <ol>
         <li>
-          În claude.ai ({isDesktop() ? 'în browser' : <a href="https://claude.ai/new" target="_blank" rel="noreferrer">deschide</a>}) pune poza:{' '}
+          În <ClaudeLink /> pune poza:{' '}
           {photos.map((p, i) => (
             <button key={i} className="btn small" onClick={() => copy(`photo${i}`, async () => copyPhoto(p))}>
               {done === `photo${i}` ? '✓ Copiată' : photos.length > 1 ? `Copiază poza ${i + 1}` : 'Copiază poza'}

@@ -18,9 +18,9 @@ import { TESTS8 } from './tests8'
 import { dateNotOlder, headAfter, titleWhenEmpty } from './sheetTitle'
 import { CHAPTERS, chapterBookExercises, chapterForms, fitsChapter, type BookExercise } from './chapters'
 import { figureSvg } from '../models/figure'
-import { isDesktop } from '../platform'
 import katex from 'katex'
 import KindSearch from './KindSearch'
+import ClaudeLink from '../components/ClaudeLink'
 
 const RECENT_KINDS = 'math-journal:recent-kinds'
 
@@ -599,7 +599,7 @@ export default function WorksheetsPage({ onOpenNotebook }: { onOpenNotebook: () 
                     <button className="btn small" onClick={copyPrompt}>{copied === 'yes' ? '✓ Instrucțiuni copiate' : 'Copiază instrucțiunile'}</button>
                     {copied === 'no' && <textarea readOnly rows={4} value={PHOTO_PROMPT} onFocus={(e) => e.target.select()} title="Selectează și copiază (Ctrl+C)" />}
                   </li>
-                  <li>Deschide {isDesktop() ? <b>claude.ai</b> : <a href="https://claude.ai/new" target="_blank" rel="noreferrer">claude.ai</a>} în browser sau pe telefon, atașează poza și lipește instrucțiunile.</li>
+                  <li>Deschide <ClaudeLink /> în browser sau pe telefon, atașează poza și lipește instrucțiunile.</li>
                   <li>Copiază răspunsul (butonul de copiere al blocului de cod) și lipește-l aici:</li>
                 </ol>
                 <textarea rows={4} spellCheck={false} value={photo.raw} placeholder="Răspunsul din chat…"

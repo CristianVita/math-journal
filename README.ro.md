@@ -110,7 +110,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 - Un nivel **concurs** la fiecare clasă, după probleme de la olimpiada locală și județeană: sume Gauss, resturi, divizibilitate, sume telescopice, fracții ireductibile, radicali dubli, ecuații în numere întregi, minime prin pătrate, inegalități, funcția liniară
 - Până la 100 de exerciții odată, **fără niciun exercițiu repetat pe fișă**; un tipar revine abia după ce au fost folosite toate celelalte ale clasei și nivelului
 - O bancă cu exercițiile tale, cu formule, pe care le refolosești la orice elev
-- **Exerciții dintr-o poză a culegerii**, prin chatul gratuit claude.ai: copiezi instrucțiunile, le dai chatului cu poza, lipești răspunsul; exercițiile se deschid într-o fereastră lată, ca să le verifici cu poza, apoi merg pe fișă
+- **Exerciții dintr-o poză a culegerii**, prin chatul gratuit claude.ai: copiezi instrucțiunile, le dai chatului cu poza (un clic pe „claude.ai” îl deschide în browser), lipești răspunsul; exercițiile se deschid într-o fereastră lată, ca să le verifici cu poza, apoi merg pe fișă
 - **Corectezi un exercițiu de pe fișă fără LaTeX** (✎ Modifică): textul se modifică direct, fiecare formulă într-o căsuță în care scrii ca pe un calculator, cu un rând de simboluri pentru mulțimi și geometrie (∈ ∪ ℕ ℝ △ ∢ ∥ ⊥ ≡ …); codul LaTeX rămâne la un clic
 - **Din formulă în LaTeX** (pagina „Simboluri”): scrii formula ca pe un calculator; „Copiază” o dă cu semnele de dolar, gata de lipit în notițe sau la temă
 - Un exercițiu se poate înlocui cu altul de același fel, muta sau păstra în bancă

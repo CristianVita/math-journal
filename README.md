@@ -116,7 +116,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - A **contest** level for every grade, after local and county olympiad problems: Gauss sums, remainders, divisibility, telescoping sums, irreducible fractions, double radicals, equations in whole numbers, minimums by squares, inequalities, the linear function
 - Up to 100 exercises at once, with **none repeated on a sheet**; a pattern comes back only after all the others of the grade and level have been used
 - A bank of your own exercises, with formulas, to reuse with any student
-- **Exercises from a photo of a workbook**, through the free claude.ai chat: copy the instructions, give them to the chat with the photo, paste its answer; the exercises open in a wide window to be checked against the photo, then go on the sheet
+- **Exercises from a photo of a workbook**, through the free claude.ai chat: copy the instructions, give them to the chat with the photo (one click on "claude.ai" opens it in the browser), paste its answer; the exercises open in a wide window to be checked against the photo, then go on the sheet
 - **Fix an exercise on the sheet without LaTeX** (✎ Modifică): the text is edited as text, each formula in a formula box typed as on a calculator, with a row of symbols for sets and geometry (∈ ∪ ℕ ℝ △ ∢ ∥ ⊥ ≡ …); the LaTeX code stays one click away
 - **Formula to LaTeX** (page "Simboluri"): type a formula as on a calculator; "Copiază" gives it with its dollar signs, ready to paste into the notes or the homework
 - Swap an exercise for another of the same kind, reorder, keep it in the bank

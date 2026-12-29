@@ -30,6 +30,12 @@ export async function openCalendar(url: string) {
   await invoke('open_calendar', { url }).catch((e) => console.error('Calendarul nu s-a deschis', e))
 }
 
+/** Opens claude.ai in the default browser. Desktop: the command `open_claude` of `src-tauri`. */
+export async function openClaude() {
+  const { invoke } = await import('@tauri-apps/api/core')
+  await invoke('open_claude').catch((e) => console.error('claude.ai nu s-a deschis', e))
+}
+
 /**
  * Save a file chosen by the user. Desktop: native "Save as" dialog; web: regular browser download.
  * Returns false when the user cancelled the dialog.
