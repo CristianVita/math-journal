@@ -4,6 +4,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { asciiToInput } from '../calculus/expr'
+import { fieldLatex } from './plainLatex'
 
 // The KaTeX fonts are already loaded by the app's stylesheet; don't fetch a second copy. No click sounds.
 MathfieldElement.fontsDirectory = null
@@ -55,7 +56,7 @@ const MathInput = forwardRef<MathInputHandle, Props>(function MathInput({ text, 
   const emit = () => {
     const mf = mfRef.current
     if (!mf) return
-    const t = formatRef.current === 'latex' ? mf.getValue('latex') : asciiToInput(mf.getValue('ascii-math'))
+    const t = formatRef.current === 'latex' ? fieldLatex(mf) : asciiToInput(mf.getValue('ascii-math'))
     lastEmitted.current = t
     onChangeRef.current(t)
   }

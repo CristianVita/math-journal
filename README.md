@@ -118,6 +118,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 - A bank of your own exercises, with formulas, to reuse with any student
 - **Exercises from a photo of a workbook**, through the free claude.ai chat: copy the instructions, give them to the chat with the photo, paste its answer; the exercises open in a wide window to be checked against the photo, then go on the sheet
 - **Fix an exercise on the sheet without LaTeX** (✎ Modifică): the text is edited as text, each formula in a formula box typed as on a calculator, with a row of symbols for sets and geometry (∈ ∪ ℕ ℝ △ ∢ ∥ ⊥ ≡ …); the LaTeX code stays one click away
+- **Formula to LaTeX** (page "Simboluri"): type a formula as on a calculator; "Copiază" gives it with its dollar signs, ready to paste into the notes or the homework
 - Swap an exercise for another of the same kind, reorder, keep it in the bank
 - A sheet on one chapter (such as radicals, or problems with real-life situations) keeps to its subject, with exercises from the books and new ones
 - The parts of an exercise (a), b), c)…) are written one under another

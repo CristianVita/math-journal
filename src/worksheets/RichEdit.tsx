@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MathfieldElement } from 'mathlive'
 import MathText from '../components/MathText'
 import { toPieces } from './richText'
+import { fieldLatex } from '../components/plainLatex'
 
 MathfieldElement.fontsDirectory = null
 MathfieldElement.soundsDirectory = null
@@ -47,7 +48,7 @@ function mathBox(tex: string, display: boolean): HTMLSpanElement {
     mf.smartSuperscript = true
     mf.inlineShortcuts = { ...mf.inlineShortcuts, ...SHORTCUTS }
   }, { once: true })
-  mf.addEventListener('input', () => { box.dataset.tex = mf.getValue('latex') })
+  mf.addEventListener('input', () => { box.dataset.tex = fieldLatex(mf) })
   // the initial value as the element's content: a value set before it is in the page is lost
   mf.textContent = tex
   box.appendChild(mf)
@@ -123,7 +124,7 @@ export default function RichEdit({ text, onSave, onCancel, startInCode, note }: 
     if (!mf || document.activeElement !== mf) mf = document.activeElement === h || !mf ? addFormula() : mf
     if (!mf) return
     mf.insert(latex, { focus: true, insertionMode: 'replaceSelection', selectionMode: latex.includes('#?') ? 'placeholder' : 'after' })
-    ;(mf.parentElement as HTMLElement).dataset.tex = mf.getValue('latex')
+    ;(mf.parentElement as HTMLElement).dataset.tex = fieldLatex(mf)
     lastField.current = mf
   }
 

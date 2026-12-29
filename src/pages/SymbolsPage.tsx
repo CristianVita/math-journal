@@ -18,7 +18,8 @@ export default function SymbolsPage() {
   }
 
   const copy = async () => {
-    await navigator.clipboard?.writeText(formula)
+    // with the dollars, so that pasted into the notes or the homework it shows as a formula
+    await navigator.clipboard?.writeText(`$${formula}$`)
     flash('Copiat în clipboard')
   }
 
@@ -28,7 +29,9 @@ export default function SymbolsPage() {
     const start = el?.selectionStart ?? text.length
     const end = el?.selectionEnd ?? start
     const snippet = display ? `\n$$${formula}$$\n` : `$${formula}$`
-    setText(text.slice(0, start) + snippet + text.slice(end))
+    const [before, after] = [text.slice(0, start), text.slice(end)]
+    // two formulas stuck together make "$$", which starts a formula on its own line
+    setText(before + (before.endsWith('$') ? ' ' : '') + snippet + (after.startsWith('$') ? ' ' : '') + after)
     flash('Inserat în ciornă')
   }
 
