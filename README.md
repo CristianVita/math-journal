@@ -29,7 +29,7 @@ The Windows installer is not code-signed yet. If SmartScreen shows "Windows prot
 **Journal**
 - Students with grade, goal (national exams, olympiad…), contact and notes
 - Dated sessions: duration, topics, a 1–5 rating, notes, homework (tick it off when done), attached drawings
-- Payments: a price per session on the student, a sum and a "Paid" tick on each session, and the total still to be collected
+- Payments: a price per session on the student, a sum and a "Paid" tick on each session, and the total still to be collected; "Încasări pe lună" shows each month's sessions, sums and who still has to pay
 - Google Calendar: booking a session opens a new event already filled in; press Save there (no account is linked to the app)
 - Homework photos: added from a file or pasted with Ctrl+V, kept in the backup; "Text din poză" helps have the text typed out by the free claude.ai chat and put into the homework box
 - Worksheets used in a session are kept on the student (saved automatically when exported to PDF or Word); "Deschide" puts one back on the Worksheets page

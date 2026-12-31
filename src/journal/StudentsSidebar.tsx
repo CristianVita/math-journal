@@ -6,6 +6,7 @@ import { saveFile } from '../platform'
 import { usePrompt } from '../components/PromptDialog'
 import { noteBackup } from '../backup'
 import BackupPanel, { BackupStatus } from './BackupPanel'
+import EarningsPanel from './EarningsPanel'
 
 export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
   selected?: number
@@ -22,6 +23,7 @@ export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
   const [query, setQuery] = useState('')
   const [adding, setAdding] = useState(false)
   const [backups, setBackups] = useState(false)
+  const [earnings, setEarnings] = useState(false)
   const { ask, confirm, dialog } = usePrompt()
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -73,6 +75,7 @@ export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
         ))}
         {!students.length && <div className="empty muted">Niciun elev încă. Adaugă primul elev ca să începi jurnalul.</div>}
       </div>
+      <button className="btn small earnings-open" onClick={() => setEarnings(true)}>Încasări pe lună</button>
       <BackupStatus onOpen={() => setBackups(true)} />
       <div className="sidebar-foot">
         <button className="btn small" onClick={doExport} title="Salvează toate datele într-un fișier JSON">Backup</button>
@@ -89,6 +92,7 @@ export default function StudentsSidebar({ selected, onSelect, onOpenSession }: {
         />
       )}
       {backups && <BackupPanel onClose={() => setBackups(false)} onBackupNow={doExport} />}
+      {earnings && <EarningsPanel onClose={() => setEarnings(false)} onSelect={onSelect} />}
       {dialog}
     </aside>
   )

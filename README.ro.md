@@ -23,7 +23,7 @@ Installerul de Windows nu e semnat digital. Dacă apare SmartScreen, apasă „M
 **Jurnal**
 - Elevi cu clasă, obiectiv (Evaluare Națională, Bac M1/M2, olimpiadă…), contact și observații
 - Ședințe datate: durată, subiecte, evaluare 1–5, notițe, temă (bifată când e făcută), desene atașate
-- Plăți: preț pe ședință la elev, sumă și bifa „Plătit” la fiecare ședință și totalul de încasat
+- Plăți: preț pe ședință la elev, sumă și bifa „Plătit” la fiecare ședință și totalul de încasat; „Încasări pe lună” arată pentru fiecare lună ședințele, sumele și cine mai are de plătit
 - Google Calendar: la programarea unei ședințe se deschide un eveniment gata completat; apeși „Salvează” acolo (aplicația nu se leagă la cont)
 - Poze la temă: din fișier sau lipite cu Ctrl+V, păstrate în backup; „Text din poză” ajută ca textul să fie scris de chatul gratuit claude.ai și pus în căsuța de temă
 - Fișele folosite la o ședință se păstrează la elev (automat, la export în PDF sau Word); „Deschide” o pune înapoi pe pagina Fișe
